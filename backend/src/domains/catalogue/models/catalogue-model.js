@@ -1,10 +1,13 @@
 import { pool } from '../../../db/pool.js';
 
 const productSelect = `
-  SELECT p.demo_key AS id, p.name, c.name AS category, p.price_amount AS price,
-         p.currency, s.name AS store, s.city, s.locality AS distance,
-         p.demo_rating AS rating, p.demo_review_count AS reviews, p.tag,
-         p.image_url AS image, vp.display_name AS seller
+  SELECT p.demo_key AS id, p.name, p.description, c.name AS category, p.price_amount AS price,
+         p.currency, s.name AS store, s.slug AS store_slug, s.city, s.locality AS distance,
+         p.demo_rating AS rating, p.demo_review_count AS reviews, p.tag, p.availability,
+         COALESCE((SELECT pm.alt_text FROM product_media pm
+                    WHERE pm.product_id = p.id
+                    ORDER BY pm.is_primary DESC, pm.sort_order, pm.id LIMIT 1), p.name) AS image_alt_text,
+         p.image_url AS image, p.attributes, p.updated_at, vp.display_name AS seller
     FROM products p
     JOIN categories c ON c.id = p.category_id AND c.is_active = TRUE
     JOIN stores s ON s.id = p.store_id
@@ -17,6 +20,15 @@ const toProduct = (row) => ({
   price: Number(row.price),
   rating: Number(row.rating),
   reviews: Number(row.reviews),
+});
+
+const toVariant = (row) => ({
+  id: String(row.id),
+  sku: row.sku,
+  name: row.name,
+  attributes: row.attributes,
+  price: row.price === null ? null : Number(row.price),
+  currency: row.currency,
 });
 
 export function createCatalogueModel(database = pool) {
@@ -33,7 +45,18 @@ export function createCatalogueModel(database = pool) {
       return ['All goods', ...rows.map(({ name }) => name)];
     },
 
-    async list({ query, category, minPrice, maxPrice, limit, offset }) {
+    async findCategoryBySlug(slug) {
+      const result = await database.query(
+        `SELECT slug, name, attribute_schema
+           FROM categories
+          WHERE slug = $1 AND is_active = TRUE
+          LIMIT 1`,
+        [slug],
+      );
+      return result.rows[0] ?? null;
+    },
+
+    async list({ query, category, minPrice, maxPrice, availability, sort = 'recommended', attributeKey, attributeValue, limit, offset }) {
       const conditions = ['p.is_published = TRUE', 'c.is_active = TRUE'];
       const values = [];
       const add = (value) => {
@@ -42,12 +65,17 @@ export function createCatalogueModel(database = pool) {
       };
 
       if (category && category.toLocaleLowerCase() !== 'all goods') {
-        conditions.push(`lower(c.name) = lower(${add(category)})`);
+        const categoryParam = add(category);
+        conditions.push(`(lower(c.name) = lower(${categoryParam}) OR lower(c.slug) = lower(${categoryParam}))`);
       }
       if (minPrice !== null)
         conditions.push(`p.price_amount >= ${add(minPrice)}`);
       if (maxPrice !== null)
         conditions.push(`p.price_amount <= ${add(maxPrice)}`);
+      if (availability)
+        conditions.push(`p.availability = ${add(availability)}`);
+      if (attributeKey && attributeValue)
+        conditions.push(`p.attributes ->> ${add(attributeKey)} = ${add(attributeValue)}`);
       if (query) {
         const pattern = `%${query.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
         const placeholder = add(pattern);
@@ -63,8 +91,13 @@ export function createCatalogueModel(database = pool) {
       );
       const limitParam = add(limit);
       const offsetParam = add(offset);
+      const orderBy = {
+        recommended: 'p.created_at, p.id',
+        price_asc: 'p.price_amount, p.id',
+        rating_desc: 'p.demo_rating DESC, p.id',
+      }[sort] ?? 'p.created_at, p.id';
       const result = await database.query(
-        `${productSelect.replace('WHERE p.is_published = TRUE', `WHERE ${conditions.join(' AND ')}`)} ORDER BY p.created_at, p.id LIMIT ${limitParam} OFFSET ${offsetParam}`,
+        `${productSelect.replace('WHERE p.is_published = TRUE', `WHERE ${conditions.join(' AND ')}`)} ORDER BY ${orderBy} LIMIT ${limitParam} OFFSET ${offsetParam}`,
         values,
       );
       return {
@@ -78,7 +111,65 @@ export function createCatalogueModel(database = pool) {
         `${productSelect} AND p.demo_key = $1 LIMIT 1`,
         [id],
       );
-      return result.rows[0] ? toProduct(result.rows[0]) : null;
+      if (!result.rows[0]) return null;
+      const product = toProduct(result.rows[0]);
+      const variants = await database.query(
+        `SELECT v.id, v.sku, v.name, v.attributes, v.price_amount AS price, v.currency
+           FROM product_variants v
+           JOIN products p ON p.id = v.product_id
+          WHERE p.demo_key = $1 AND v.is_active = TRUE
+          ORDER BY v.name, v.id`,
+        [id],
+      );
+      const media = await database.query(
+        `SELECT id, provider, url, alt_text, media_type, sort_order, is_primary
+           FROM product_media
+          WHERE product_id = (SELECT id FROM products WHERE demo_key = $1)
+          ORDER BY sort_order, id`,
+        [id],
+      );
+      return { ...product, variants: variants.rows.map(toVariant), media: media.rows.map((item) => ({ ...item, id: String(item.id) })) };
+    },
+
+    async listStores({ query, limit, offset }) {
+      const values = [];
+      const conditions = ['p.is_published = TRUE'];
+      const add = (value) => { values.push(value); return `$${values.length}`; };
+      if (query) {
+        const pattern = `%${query.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+        conditions.push(`lower(concat_ws(' ', s.name, s.city, s.locality, vp.display_name)) LIKE lower(${add(pattern)}) ESCAPE '\\'`);
+      }
+      const from = `FROM stores s JOIN vendor_profiles vp ON vp.id = s.vendor_id JOIN products p ON p.store_id = s.id WHERE ${conditions.join(' AND ')}`;
+      const countResult = await database.query(`SELECT count(DISTINCT s.id)::int AS total ${from}`, values);
+      const limitParam = add(limit);
+      const offsetParam = add(offset);
+      const result = await database.query(
+        `SELECT s.slug, s.name, s.city, s.locality, vp.display_name AS seller, count(DISTINCT p.id)::int AS product_count
+           ${from} GROUP BY s.id, s.slug, s.name, s.city, s.locality, vp.display_name
+           ORDER BY s.name, s.id LIMIT ${limitParam} OFFSET ${offsetParam}`,
+        values,
+      );
+      return { data: result.rows, total: countResult.rows[0].total };
+    },
+
+    async findStoreBySlug(slug) {
+      const storeResult = await database.query(
+        `SELECT s.slug, s.name, s.city, s.locality, vp.display_name AS seller
+           FROM stores s
+           JOIN vendor_profiles vp ON vp.id = s.vendor_id
+          WHERE s.slug = $1
+          LIMIT 1`,
+        [slug],
+      );
+      if (!storeResult.rows[0]) return null;
+      const productsResult = await database.query(
+        `${productSelect} AND s.slug = $1 ORDER BY p.created_at, p.id`,
+        [slug],
+      );
+      return {
+        ...storeResult.rows[0],
+        products: productsResult.rows.map(toProduct),
+      };
     },
   };
 }

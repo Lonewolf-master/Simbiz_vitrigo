@@ -6,8 +6,8 @@
 |---|---|
 | Status | Working inventory for implementation planning; source approval remains governed by the source itself |
 | Inventory date | 2026-12-11 |
-| Repository branch | `arena/2ac0221c-simbiz-vitrigo` |
-| Snapshot commit | `ef39da2` — PostgreSQL/Docker/seed follow-on; PR #4 has merged and draft PR #5 is open |
+| Repository branch | `Wisdom` |
+| Snapshot commit | Current working tree after public catalogue, security/operations documentation, and ADR follow-on work; no new commit created |
 | Purpose | Record current source files, authority, scope, version/status, and implementation evidence for handoff and traceability |
 | Next review | Before starting any task that depends on a changed/new source, and at each material release |
 
@@ -28,7 +28,7 @@
 | [`docs/README.md`](../README.md) | Documentation navigation/index, not product authority | Current index; absent destinations are marked Planned | Use to discover files and expected documentation coverage. Planned entries describe backlog targets, not existing approved documents. |
 | [`doc_structure.md`](../../doc_structure.md) | Proposed/target documentation organization | Root document; no product approval metadata | Use as organizational guidance; adapt to current repository and avoid creating files without a documented need. |
 | Root [`README.md`](../../README.md) | Developer setup and current implementation-boundary guide | Current working-tree version may be uncommitted | Use for local commands, stack, and prototype caveats; it is implementation guidance, not an authoritative product decision. Re-check against package scripts. |
-| `frontend/`, `backend/`, package manifests, lockfile, and tests | Existing implementation evidence | Committed prototype plus uncommitted follow-up changes at this snapshot | Code proves only what the current implementation does. It does not authorize or supersede a product requirement. Inspect `git status` and run tests before relying on uncommitted code. |
+| `frontend/`, `backend/`, package manifests, lockfile, and tests | Existing implementation evidence | Working-tree implementation plus local PostgreSQL verification at this snapshot | Code proves only what the current implementation does. It does not authorize or supersede a product requirement. Inspect `git status` and run tests before relying on uncommitted code. |
 | GitHub PR #3 | Review/merge history for the initial prototype | PR #3 merged to `main`; commit `474c049` | Establishes that the first prototype is merged. Do not treat later uncommitted work as part of that PR. |
 
 ## 2. Current file inventory
@@ -110,14 +110,19 @@ Use these as capability detail and trace each item to canonical requirements. Ca
 ### 2.7 Decisions and delivery (`docs/07-decisions/`, `docs/08-delivery/`)
 
 - `docs/07-decisions/open-decisions.md` — unresolved questions and recommendations.
+- `docs/07-decisions/architecture-decision-records/README.md` — ADR navigation and relationship to the canonical decision log.
+- `docs/07-decisions/architecture-decision-records/ADR-0008-modular-monolith-first.md` — mirror of the confirmed modular-monolith direction.
+- `docs/07-decisions/architecture-decision-records/ADR-0009-postgresql-jsonb.md` — mirror of the confirmed PostgreSQL/JSONB direction.
+- `docs/07-decisions/architecture-decision-records/ADR-0010-pwa-primary-delivery.md` — mirror of the confirmed PWA delivery direction.
 - `docs/08-delivery/implementation-todo.md` — 134-task full-system backlog and source crosswalk.
 - `docs/08-delivery/README.md` — agent handoff and workflow.
 - `docs/08-delivery/CHANGELOG.md` — work history and next-task handoff.
+- `docs/08-delivery/acceptance-template.md` — designated team tester acceptance record.
 - This `source-inventory.md` — source authority and file inventory.
 
 ### 2.8 Missing/planned documentation targets
 
-The documentation index marks these as Planned; they are not present in the current source tree. Do not cite them as existing evidence until created:
+The previously missing documentation targets below now exist in the current source tree. They remain draft, open, or implementation-planning material where their own status says so; existence is not completion:
 
 - `docs/05-security-quality/security-privacy.md`
 - `docs/05-security-quality/legal-compliance.md`
@@ -130,14 +135,14 @@ The documentation index marks these as Planned; they are not present in the curr
 - `docs/06-operations/deployment-ci-cd.md`
 - `docs/06-operations/backup-recovery.md`
 - `docs/06-operations/runbook.md`
-- `docs/07-decisions/architecture-decision-records/` (index entry still requires ADR/history reconciliation)
+- `docs/07-decisions/architecture-decision-records/`
 
-See TODO-0011 and TODO-0108–TODO-0119 for their completion criteria.
+See the implementation TODO cross-check and TODO-0011/TODO-0108–TODO-0119 for their review and completion criteria. The documentation files are present, but their related TODOs remain open until the required traceability, decision, and review evidence is complete.
 
 ## 3. Other formats and non-Markdown artifacts
 
 - The repository has one source specification in DOCX: `Local_Goods_Platform_SRS_v0.1.docx`.
-- At this inventory pass, no PDF, PPTX, standalone image, SVG, Mermaid, or Draw.io diagrams were found in the repository.
+- Reference showcase images are present under `image/`; they communicate visual direction only and do not authorize functionality that conflicts with written scope.
 - No database dump or production dataset was found. Synthetic development fixtures now live in `backend/src/demo/catalogue.js` and are loaded into local PostgreSQL only by the guarded development seed. Do not infer that they represent real vendors or inventory.
 - The three README files present are root `README.md`, `docs/README.md`, and `docs/08-delivery/README.md` (the agent handoff).
 
@@ -145,10 +150,10 @@ See TODO-0011 and TODO-0108–TODO-0119 for their completion criteria.
 
 - **Branch:** `arena/2ac0221c-simbiz-vitrigo`; latest pushed commit before this inventory update `ef39da2`; PR #3 and PR #4 are merged; PostgreSQL follow-on is draft PR #5.
 - **Existing frontend/backend:** Vite + React responsive PWA and Node.js + Express API, with a relative `/api` proxy.
-- **Current implementation evidence (system acceptance deferred):** PostgreSQL pool, MVC-organized catalogue model/controllers/routes/JSON views, versioned migrations `0001_initial_catalogue.sql` and `0002_pilot_core_domains.sql`, repeatable local seed, PostgreSQL-backed browse/search/categories/price/detail routes, Docker Compose, Dockerfiles, root/backend `.env.example`, and backend-only Cloudinary SDK configuration. The Express `/api` gateway composes the domain routes; Swagger UI is at `/api/docs/` and its OpenAPI JSON covers only the four implemented operation paths. Migration 0002 adds variants, product-media metadata, follows, saves, likes and reviews tables, but corresponding APIs are not implemented. The frontend whole-price range validator is unit-tested. The sandbox has no Docker executable, so Docker Compose startup is not verified here. MVC, filter validation, and app-local ignore changes are uncommitted; TODOs remain open until later system testing.
+- **Current implementation evidence (system acceptance deferred):** PostgreSQL pool, MVC-organized catalogue model/controllers/routes/JSON views, versioned migrations `0001_initial_catalogue.sql` through `0006_product_availability.sql`, repeatable local seed, PostgreSQL-backed browse/search/categories/price/detail/store routes, category-specific product attributes, public product variants/media/description/freshness/availability data, Dockerfiles, root/backend `.env.example`, and backend-only Cloudinary SDK configuration. The Express `/api` gateway composes the domain routes; Swagger UI is at `/api/docs/` and its OpenAPI JSON covers only the implemented operation paths. Migration 0002 adds variants, product-media metadata, follows, saves, likes and reviews tables; 0003 adds JSONB attribute definitions and values; 0004 adds core data invariants; 0005 enforces same-vendor store hierarchy; and 0006 adds availability states and an index. Corresponding authenticated/write APIs are not implemented. The frontend whole-price range validator is unit-tested. The designated team tester now owns acceptance review; TODOs remain open until the required test evidence is recorded.
 - **Demo fixtures:** eight synthetic listings, six categories, and disabled demo identities/vendor/store records. Photos remain external sample URLs and are not uploaded to Cloudinary.
 - **Not implemented:** account sign-in/authentication, permission enforcement, vendor onboarding, store/product CRUD, authorized Cloudinary upload, real contact-link configuration, durable social interactions, production analytics, moderation/admin, or production deployment/recovery.
-- **Internal verification:** `npm test` passed 9/9, including PGlite-backed migration/seed/repository checks; `npm run build` passed; syntax and whitespace checks passed. These do not replace Docker/browser acceptance or production readiness.
+- **Internal verification:** `npm test` passed 33/33; `npm run build` passed; OpenAPI JSON parsing, documentation-target checks, live local PostgreSQL seed checks, and `git diff --check` passed. These do not replace team acceptance or production readiness.
 
 ## 5. Known authority and consistency cautions
 
@@ -165,5 +170,5 @@ See TODO-0011 and TODO-0108–TODO-0119 for their completion criteria.
 - Re-run the recursive inventory when documents are added, moved, renamed, or removed.
 - Update this file only with source-backed changes and record its review date.
 - Keep requirement traceability in `docs/00-governance/traceability.md`; this inventory is not a substitute for the requirement-level matrix.
-- In line with the user’s current verification rule, user acceptance checks for application work are through the frontend preview. For inventory/documentation tasks, provide the document viewer path for user review; do not ask the user to run terminal/API commands.
-- Do not mark TODO-0001 complete or add a task-completion changelog entry until the user reviews this inventory in the document viewer and confirms it is accurate.
+- In line with the current verification rule, designated team acceptance may use the frontend preview, Swagger UI, or document viewer according to the task. Record the tester, surface, steps, result, and evidence.
+- Do not mark TODO-0001 complete or add a task-completion changelog entry until the designated team tester reviews this inventory and confirms it is accurate.

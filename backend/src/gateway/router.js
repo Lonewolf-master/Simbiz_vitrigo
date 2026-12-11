@@ -16,6 +16,10 @@ export function createGatewayRouter({ catalogueModel }) {
       mediaConfigured: cloudinaryConfigured,
     }),
   );
+  router.get('/live', (_req, res) => res.json({
+    status: 'ok',
+    service: 'simbiz-api-gateway',
+  }));
   router.get('/openapi.json', (_req, res) => res.json(openApiDocument));
   router.use(
     '/docs',
@@ -36,7 +40,13 @@ export function createGatewayRouter({ catalogueModel }) {
   router.use((_req, res) => {
     res
       .status(404)
-      .json({ error: { code: 'NOT_FOUND', message: 'API route not found.' } });
+      .json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'API route not found.',
+          request_id: res.getHeader('X-Request-Id'),
+        },
+      });
   });
   return router;
 }

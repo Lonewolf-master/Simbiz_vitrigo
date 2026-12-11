@@ -53,26 +53,28 @@ This directory indexes the current technical documentation and planned documenta
 - [advertising-and-creator-campaigns.md](04-capabilities/advertising-and-creator-campaigns.md) — Sponsored placements, creator campaigns
 
 ### 05-security-quality — Security, Privacy & Quality
-- `security-privacy.md` — **Planned** (TODO-0108): Security controls, privacy design, data retention
-- `legal-compliance.md` — **Planned** (TODO-0109): Legal requirements, terms, disclaimers
-- `moderation-trust-safety.md` — **Planned** (TODO-0110): Content moderation, trust, verification, reputation
-- `validation-and-errors.md` — **Planned** (TODO-0111): Input validation, error handling, error codes
-- `testing.md` — **Planned** (TODO-0112): Test strategy, levels, pilot acceptance gates
-- `audit-and-observability.md` — **Planned** (TODO-0113): Audit logging, monitoring, observability
+- [security-privacy.md](05-security-quality/security-privacy.md) — Draft security controls, privacy design, and data-retention dependencies
+- [legal-compliance.md](05-security-quality/legal-compliance.md) — Open legal-review questions and launch boundaries
+- [moderation-trust-safety.md](05-security-quality/moderation-trust-safety.md) — Draft moderation, trust, safety, reports, and appeals guidance
+- [validation-and-errors.md](05-security-quality/validation-and-errors.md) — Implemented validation and error contract plus planned-domain boundaries
+- [testing.md](05-security-quality/testing.md) — Draft test strategy, levels, and pilot acceptance boundaries
+- [audit-and-observability.md](05-security-quality/audit-and-observability.md) — Partial observability baseline and planned audit controls
 
 ### 06-operations — Operations & Deployment
-- `configuration.md` — **Planned** (TODO-0114): Configuration management, feature flags, commercial parameters
-- `migrations.md` — **Planned** (TODO-0115): Database migration strategy and procedures
-- `deployment-ci-cd.md` — **Planned** (TODO-0116): CI/CD, environments, deployment procedures
-- `backup-recovery.md` — **Planned** (TODO-0117): Backup, restore, disaster recovery
-- `runbook.md` — **Planned** (TODO-0118): Operational runbooks and incident response
+- [configuration.md](06-operations/configuration.md) — Draft configuration management, secret, and commercial-parameter guidance
+- [migrations.md](06-operations/migrations.md) — Database migration strategy and procedures; production recovery decisions remain open
+- [deployment-ci-cd.md](06-operations/deployment-ci-cd.md) — Draft CI/CD, environments, deployment, and release guidance
+- [backup-recovery.md](06-operations/backup-recovery.md) — Open backup, restore, and disaster-recovery plan
+- [runbook.md](06-operations/runbook.md) — Initial local startup, health, and failure runbook
 
 ### 07-decisions — Decision Records
 - [open-decisions.md](07-decisions/open-decisions.md) — Currently unresolved decisions requiring approval
-- `architecture-decision-records/` — **Planned / index entry to reconcile** (TODO-0119): ADR files (ADR-XXXX)
+- [architecture-decision-records/](07-decisions/architecture-decision-records/) — Architecture ADR navigation linked to the canonical decision log
 
 ### 08-delivery — End-to-End Implementation Planning
+- [../CONTRIBUTING.md](../CONTRIBUTING.md) — contribution, review, migration, and release controls
 - [README.md](08-delivery/README.md) — Agent handoff: required reading order, current status, commands, scope guardrails, and where to resume
+- [acceptance-template.md](08-delivery/acceptance-template.md) — Team acceptance record template for implementation TODOs
 - [source-inventory.md](08-delivery/source-inventory.md) — Source authority, current file inventory, implementation evidence, and known documentation gaps
 - [CHANGELOG.md](08-delivery/CHANGELOG.md) — Append-only delivery history with validation, commit/PR state, blockers, and next task
 - [implementation-todo.md](08-delivery/implementation-todo.md) — Sequenced full-system TODO from specification reconciliation and foundation through pilot, later releases, and operations; includes dependencies, decision gates, acceptance evidence, and traceability pointers

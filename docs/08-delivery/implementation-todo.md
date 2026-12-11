@@ -21,9 +21,10 @@
 - **Prototype present** describes code in the current repository that is demonstrative only; it does not satisfy production security, persistence, availability, or acceptance gates.
 - `TODO-XXXX` identifiers belong only to this backlog. They do not replace or renumber `FR`, `NFR`, `BR`, `CON`, `US`, `AC`, `UC`, `API`, `EVT`, `DB`, `SEC`, `OPS`, `DEC`, or `ODP` identifiers.
 - **PR batch size:** plan each PR around ten cohesive, completed TODO IDs, per the user's latest instruction. Never close a blocked/partial task to fill a batch; pause and ask the Product Owner to resolve or re-scope it.
-- **Task-level verification:** define tests for every TODO before work. For application TODOs, user acceptance is through the frontend preview; for documentation-only TODOs, use the user-approved document-viewer review. Do not ask the user to run terminal, curl, direct API, database, or API-client checks. The agent may run those internally as supporting QA, but they do not replace the user's acceptance test.
-- **No frontend-visible behavior:** a documentation-only, infrastructure-only, or backend-only TODO cannot be user-verified through the frontend unless a real UI flow exercises it. Do not invent a UI success. For docs-only tasks, use the user-approved document viewer; for infrastructure/backend tasks without a real frontend path, pause and ask before using another review method.
-- **Changelog gate:** record a TODO as completed in `CHANGELOG.md` only after its required checks and the user's frontend acceptance test pass. Record internal check results and the user's verification; work awaiting a user test belongs in the handoff README as in progress, not as a completed changelog entry.
+- **Task-level verification:** define tests for every TODO before work. For application TODOs, acceptance is performed by the designated team tester through the frontend preview, Swagger UI, or another task-appropriate review surface; documentation-only TODOs use the document viewer. The agent may run terminal, curl, database, and API-client checks internally as supporting QA, but they do not replace team acceptance.
+- **No frontend-visible behavior:** a documentation-only, infrastructure-only, or backend-only TODO cannot be represented as a frontend success unless a real UI flow exercises it. Do not invent a UI result. Use the document viewer or another explicitly named team-review method appropriate to the task.
+- **Changelog gate:** record implementation evidence in `CHANGELOG.md` after the required automated checks pass. Record designated team tester acceptance separately when available; acceptance may remain pending while implementation continues, and a TODO must not be marked fully complete until its acceptance and all other evidence are recorded.
+- **Batch rule:** implementation proceeds in cohesive batches of ten TODO IDs. A batch may contain blocked items, but blocked or partial items remain explicitly open and cannot be marked complete to reach ten.
 
 ## 2. Authority, product boundaries, and unresolved planning conflicts
 
@@ -48,9 +49,9 @@ Apply these guardrails to every task below:
 
 The repository currently contains a **prototype**, not a completed pilot platform:
 
-- Vite + React frontend and Node.js + Express backend are separated into `frontend/` and `backend/`; Vite proxies relative `/api` requests to Express.
-- The discovery UI uses eight in-memory sample listings. Search/category requests, category listing, health, product detail, and basic pagination are served by Express. Six API tests cover the starter API.
-- Likes and saved items are browser-local demo state. No identity, vendor onboarding, real contact destination, persistent data store, media upload, admin workflow, or production deployment is connected.
+- Vite + React frontend and Node.js + Express backend are separated into `frontend/` and `backend/`; Vite proxies relative `/api/v1` requests to the Express modular-monolith gateway. `/api` remains a compatibility alias.
+- The discovery UI reads eight synthetic listings from PostgreSQL-backed public product/store/category routes, including filtering, sorting, pagination, product detail, variants/media metadata, and availability. Swagger UI and OpenAPI document only implemented routes.
+- Likes and saved items remain browser-local demo state. Authentication, vendor onboarding and write APIs, real contact destinations, authorized media upload, moderation administration, and production deployment are not connected.
 - Sample vendors, ratings, stock descriptions, and images are illustrative. They must not be represented as actual verified businesses or real inventory.
 
 Treat this as a starting slice only. Complete the relevant TODOs below before claiming any production capability.
@@ -299,10 +300,10 @@ This table checks every indexed document/directory, including destinations that 
 | `04-capabilities/analytics-intelligence.md` | Present | TODO-0073–0078; TODO-0106 |
 | `04-capabilities/whatsapp-integration.md` | Present | TODO-0068–0072; TODO-0098 |
 | `04-capabilities/advertising-and-creator-campaigns.md` | Present | TODO-0100 |
-| `05-security-quality/security-privacy.md`; `legal-compliance.md`; `moderation-trust-safety.md`; `validation-and-errors.md`; `testing.md`; `audit-and-observability.md` | **All six targets absent** | TODO-0011; TODO-0108–0113; implementation coverage TODO-0013, TODO-0018–0020, TODO-0026, TODO-0032–0034, TODO-0057, TODO-0065–0067, TODO-0071, TODO-0079–0091, TODO-0103–0105 |
-| `06-operations/configuration.md`; `migrations.md`; `deployment-ci-cd.md`; `backup-recovery.md`; `runbook.md` | **All five targets absent** | TODO-0011; TODO-0114–0118; implementation coverage TODO-0013–0016, TODO-0019, TODO-0022, TODO-0084, TODO-0090–0091, TODO-0103–0105 |
+| `05-security-quality/security-privacy.md`; `legal-compliance.md`; `moderation-trust-safety.md`; `validation-and-errors.md`; `testing.md`; `audit-and-observability.md` | **All six targets present; several remain draft/planned** | TODO-0011; TODO-0108–0113; implementation coverage TODO-0013, TODO-0018–0020, TODO-0026, TODO-0032–0034, TODO-0057, TODO-0065–0067, TODO-0071, TODO-0079–0091, TODO-0103–0105 |
+| `06-operations/configuration.md`; `migrations.md`; `deployment-ci-cd.md`; `backup-recovery.md`; `runbook.md` | **All five targets present; production recovery/hosting remain open** | TODO-0011; TODO-0114–0118; implementation coverage TODO-0013–0016, TODO-0019, TODO-0022, TODO-0084, TODO-0090–0091, TODO-0103–0105 |
 | `07-decisions/open-decisions.md` | Present | TODO-0003–0010 and the decision gates throughout Phases 4–14 |
-| `07-decisions/architecture-decision-records/` | **Target directory absent** | TODO-0011; TODO-0119 |
+| `07-decisions/architecture-decision-records/` | **Present; index and three ADR mirrors link to the canonical decision log** | TODO-0011; TODO-0119 |
 | `08-delivery/implementation-todo.md` | This document | TODO-0107 (keep backlog synchronized) |
 | Source link `../Local_Goods_Platform_SRS_v0.1.docx` | Present at repository root | TODO-0001–0010; all requirement-cited workstreams |
 | Source link `../master.prompt.md` | Present at repository root | TODO-0001–0005; TODO-0017; TODO-0107 |
@@ -330,10 +331,10 @@ These tasks expand TODO-0011 so every missing item in the index has a named owne
 
 | Root README content | TODO coverage / check |
 |---|---|
-| Vite + React `frontend/`, Express `backend/`, API proxy, docs and SRS locations | TODO-0012, TODO-0017–0018; keep structure accurate in TODO-0120 |
+| Vite + React `frontend/`, Express `backend/`, `/api/v1` proxy, docs and SRS locations | TODO-0012, TODO-0017–0018; keep structure accurate in TODO-0120 |
 | `npm install` and `npm run dev` local start | TODO-0012, TODO-0014; verify on a clean environment |
-| `npm run build`, `npm test`, `npm run start:api` | TODO-0015, TODO-0085–0086; keep commands tested |
-| Demo/in-memory catalogue, local-only social state, no real account/contact or database | Current implementation checkpoint §3; TODO-0021 onward; never present demo records as real |
+| `npm run build`, `npm test`, `npm run start:api`, `npm run audit` | TODO-0015, TODO-0020, TODO-0085–0086; keep commands tested |
+| PostgreSQL-backed synthetic catalogue and local-only social state; no real account/contact | Current implementation checkpoint §3; TODO-0021 onward; never present demo records as real |
 | Explicit exclusion of checkout, product payment, platform-managed order/delivery, and services | Guardrails §2; TODO-0043, TODO-0054, TODO-0068–0072, TODO-0097 |
 | XAF sample prices are illustrative and do not approve currency or pricing policy | TODO-0008 |
 
@@ -345,7 +346,7 @@ These tasks expand TODO-0011 so every missing item in the index has a named owne
 - [x] Mapped every destination and source-document link in `docs/README.md` to the delivery TODO.
 - [x] Added explicit tasks for all **12 missing index targets**: six security/quality files, five operations files, and the ADR directory.
 - [x] Mapped all direct developer instructions in the root README to testable maintenance tasks.
-- [ ] Close the documentation gaps: TODO-0108–TODO-0119 remain unchecked until their files/ADR resolution are actually completed and link-checked.
+- [x] Created the twelve missing security/quality, operations, and ADR destinations and updated the index links; implementation TODOs remain open until the corresponding review/traceability evidence is complete.
 
 ## 8. Source references
 
@@ -400,7 +401,7 @@ The user approved PostgreSQL, Docker Compose for frontend/backend/database, Clou
 - [ ] **TODO-0131 — Containerize frontend, API, and PostgreSQL for local development.** Add Compose health/dependency wiring, persistent database volume, ignored local env files and backend `.env.example` with placeholders for PostgreSQL and Cloudinary. Cloudinary credentials stay server-side; do not add a public upload route until authorization/media workflows exist. **Refs:** TODO-0013, TODO-0014; DEC-0009, DEC-0016.
 - [ ] **TODO-0132 — Add the first runnable PostgreSQL catalogue migration and versioned SQL migration runner.** Use actual PostgreSQL `UUID` columns, keep currency explicit, support a main store plus future hierarchy without deciding sub-store release scope, and keep the deployed schema a documented subset of the full target schema. **Refs:** TODO-0021, TODO-0022, TODO-0023; DEC-0004, DEC-0009.
 - [ ] **TODO-0133 — Move the eight demo listings into an idempotent development-only database seed.** Seed synthetic demo users, vendor profiles, stores, categories and products. Demo users cannot authenticate; never run demo seeding in production. Keep image URLs as external sample references unless rights-cleared assets are provided; do not upload third-party sample images to Cloudinary. **Refs:** TODO-0027; DEC-0001, DEC-0003, DEC-0009, DEC-0016.
-- [ ] **TODO-0134 — Read the public catalogue from PostgreSQL.** Make category, search, detail and price-filter API routes use parameterized database queries while preserving relative `/api` frontend calls and current product response fields. **Refs:** TODO-0048, TODO-0050; `FR-DISC-001–003`, `FR-DISC-008`.
+- [ ] **TODO-0134 — Read the public catalogue from PostgreSQL.** Make category, search, detail and price-filter API routes use parameterized database queries while preserving relative `/api/v1` frontend calls and current product response fields. **Refs:** TODO-0048, TODO-0050; `FR-DISC-001–003`, `FR-DISC-008`.
 
 ### 9.2 API gateway and pilot/core schema follow-on
 
