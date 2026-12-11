@@ -31,6 +31,20 @@ after(async () => {
   await database.close();
 });
 
+test('pilot/core migration creates bounded-context tables without exposing unimplemented APIs', async () => {
+  const schema = await database.query(`
+    SELECT table_name FROM information_schema.tables
+    WHERE table_schema = 'public' AND table_name IN (
+      'product_variants', 'product_media', 'user_follows', 'saved_products', 'product_likes', 'product_reviews'
+    ) ORDER BY table_name
+  `);
+  assert.deepEqual(schema.rows.map(({ table_name }) => table_name), [
+    'product_likes', 'product_media', 'product_reviews', 'product_variants', 'saved_products', 'user_follows',
+  ]);
+  const migrationRows = await database.query('SELECT count(*)::int AS total FROM schema_migrations');
+  assert.equal(migrationRows.rows[0].total, 2);
+});
+
 test('initial migration creates the catalogue schema and seed is repeatable', async () => {
   const first = await seedDemoCatalogue(database);
   const second = await seedDemoCatalogue(database);

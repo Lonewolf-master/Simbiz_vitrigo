@@ -110,6 +110,17 @@ This is an append-only work log for implementation and delivery-document changes
 
 ---
 
+## 2026-12-11 — API gateway, pilot schema, and OpenAPI follow-on (acceptance pending)
+
+- Added an Express `/api` gateway composition point that delegates catalogue requests to an in-process catalogue domain router (modular monolith; no separately deployed services).
+- Added migration `0002_pilot_core_domains.sql` for variants, media metadata, follows, saved products, likes, and moderated reviews. These are persistence foundations only; no corresponding unimplemented routes are advertised.
+- Added same-origin Swagger UI at `/api/docs/` and `/api/openapi.json`; the contract documents implemented health/category/product read paths only.
+- Updated architecture/schema/source-inventory docs and added the separate TODO-0135–0144 acceptance batch. All tasks remain open; backend-only verification exceptions require user approval.
+- **Internal validation:** `npm test` passed 13/13 (including PGlite migration/idempotence, gateway/OpenAPI scope, Swagger UI, and 404 tests); `npm run build`, JavaScript syntax checks, OpenAPI JSON parse, Prettier check, and `git diff --check` passed. This is not user acceptance and does not verify real PostgreSQL or Docker Compose.
+- **User acceptance:** pending; browser preview review is required for frontend-visible tasks. The user explicitly chose to keep backend-only TODO-0141–0143 open; internal tests do not count as acceptance, and these tasks must not close until an acceptable review method is agreed.
+- **Commit/PR state:** commit `558d515` (“Add API gateway and pilot core schema”) is pushed on the active branch. Draft PR [#6](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/6) was opened after the user explicitly approved a draft exception to the ten-task acceptance gate. PR #5 is merged.
+- **Next:** build/lint/syntax checks, inspect the live browser preview for `/api/docs/`, then offer frontend-only acceptance steps and keep TODOs open until the user confirms. Preserve the unresolved sub-store pilot question and do not add auth/upload routes.
+
 ## Entry template for future sessions
 
 Append new work above this template; do not overwrite earlier history.

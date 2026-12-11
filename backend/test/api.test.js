@@ -93,3 +93,24 @@ test('unknown product returns a stable not-found response', async () => {
   assert.equal(response.status, 404);
   assert.equal(body.error.code, 'PRODUCT_NOT_FOUND');
 });
+
+test('gateway publishes OpenAPI for only the implemented routes', async () => {
+  const { response, body } = await get('/api/openapi.json');
+  assert.equal(response.status, 200);
+  assert.equal(body.openapi, '3.0.3');
+  assert.deepEqual(Object.keys(body.paths).sort(), ['/categories', '/health', '/products', '/products/{id}']);
+  assert.equal(body.servers[0].url, '/api');
+});
+
+test('Swagger UI is served by the same-origin gateway', async () => {
+  const response = await fetch(`${baseUrl}/api/docs/`);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /text\/html/);
+  assert.match(await response.text(), /Simbiz Vitrigo API Reference/);
+});
+
+test('unknown gateway routes return a JSON not-found response', async () => {
+  const { response, body } = await get('/api/planned-domain-route');
+  assert.equal(response.status, 404);
+  assert.equal(body.error.code, 'NOT_FOUND');
+});

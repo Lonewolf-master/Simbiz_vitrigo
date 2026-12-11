@@ -5,7 +5,7 @@ A discovery-first platform for local physical goods. The repository contains the
 ## Applications and services
 
 - `frontend/` — Vite + React responsive web/PWA app. Browser requests use relative `/api` paths.
-- `backend/` — Node.js + Express API, PostgreSQL repository, versioned SQL migrations, development-only demo seed, and backend-only Cloudinary configuration.
+- `backend/` — Node.js + Express modular monolith behind the `/api` gateway, PostgreSQL repository, versioned SQL migrations, development-only demo seed, and backend-only Cloudinary configuration.
 - `db` — PostgreSQL 16 service in `docker-compose.yml`.
 - `docs/` — product and engineering specification. The SRS is `Local_Goods_Platform_SRS_v0.1.docx` at the repository root.
 
@@ -36,6 +36,8 @@ npm run start:api   # run Express API; requires PostgreSQL and backend/.env
 
 For running frontend/backend directly on the host, start PostgreSQL separately and set `DATABASE_URL` in `backend/.env` to use `localhost` rather than the Compose hostname `db`. Vite serves port `5173` and proxies `/api` to port `4000`; Docker Compose sets the API proxy target to the backend service name.
 
+The gateway's interactive API reference is available at `http://localhost:5173/api/docs/`; its machine-readable OpenAPI document is at `/api/openapi.json`. The contract intentionally includes only implemented operations: health, categories, public product list/search, and product detail. Planned auth, write, social, review, and media-upload routes are not advertised.
+
 ## Current implementation boundary
 
-The first database-backed slice migrates and seeds eight clearly synthetic products, categories, demo users, vendor profiles, and stores into PostgreSQL. Public catalogue browse/search/category/price APIs read the database. The demo account records are disabled for authentication; sign-in, vendor onboarding, persistent likes/saves, product/media CRUD, and signed Cloudinary upload routes are not implemented. Sample image links remain external references and are not uploaded to Cloudinary by the seed. No real vendor or inventory claims are made. The app does not implement checkout, buyer payments, platform-managed orders, delivery, or service listings. XAF sample values remain illustrative; currency policy is still open.
+The database-backed slice migrates and seeds eight clearly synthetic products, categories, demo users, vendor profiles, and stores into PostgreSQL. Migration 0002 adds pilot/core persistence tables for product variants and media metadata, follows, saved products, likes, and moderated reviews. Public catalogue browse/search/category/price APIs read the database through the Express gateway. The demo account records are disabled for authentication; sign-in, vendor onboarding, persistent likes/saves API behavior, product/media CRUD, and signed Cloudinary upload routes are not implemented. Sample image links remain external references and are not uploaded to Cloudinary by the seed. No real vendor or inventory claims are made. The app does not implement checkout, buyer payments, platform-managed orders, delivery, or service listings. XAF sample values remain illustrative; currency policy is still open.

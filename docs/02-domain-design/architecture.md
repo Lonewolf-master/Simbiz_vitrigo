@@ -11,7 +11,13 @@
 
 This document describes the system architecture for the Local Goods Discovery & Vendor Commerce Platform. It reflects the approved architectural decisions recorded in [decision-log.md](../00-governance/decision-log.md) and the constraints in [constraints.md](../01-product/constraints.md).
 
-### 1.1 Architectural Principles
+### 1.1 Current Pilot Implementation (2026-12-11)
+
+The running backend is a single Node.js/Express modular monolith. The `/api` gateway is the only frontend-facing backend entry point and dispatches requests into the catalogue domain module; PostgreSQL access is provided through the catalogue repository. This is an in-process module boundary, not a network hop or separately deployable microservice. The implemented public route contract is published at `/api/openapi.json` and rendered by Swagger UI at `/api/docs/`.
+
+Only implemented operations are included in OpenAPI: `GET /api/health`, `GET /api/categories`, `GET /api/products`, and `GET /api/products/{id}`. Identity/authentication, vendor administration, product write/media upload, variants, follows, likes, saves, reviews, moderation, analytics, checkout and payments are not exposed by this gateway. Migration 0002 establishes some pilot persistence tables without implying those operations exist. Do not add frontend dependencies on undocumented routes.
+
+### 1.2 Architectural Principles
 
 | Principle | Description | Decision |
 |-----------|-------------|----------|
