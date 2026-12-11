@@ -2,6 +2,15 @@
 
 This is an append-only work log for implementation and delivery-document changes. It helps a later agent resume without assuming that uncommitted work was merged. The canonical task list is [`implementation-todo.md`](implementation-todo.md); current setup instructions and required reading order are in [`README.md`](README.md).
 
+## 2026-12-11 — PostgreSQL follow-on after PR #4 merge
+
+- GitHub now reports PR #4 merged into `main`; it contains the earlier discovery/PWA slice. Its TODO-0121–TODO-0130 acceptance checkboxes remain open because no user test results were received here.
+- The user confirmed: seed the existing eight sample products, use public database-backed browsing before sign-in, use versioned SQL migrations, and Cloudinary remains the selected media provider.
+- PostgreSQL/Docker/seed follow-on is committed as `ef39da2` and pushed to the active branch. A new draft PR is being opened from this same branch; no new branch is created.
+- The live preview currently serves the migrated/seeded catalogue through an ephemeral PGlite instance; it is **not** a persistent Docker/Postgres deployment. Docker is absent in the sandbox, so the Compose stack remains unverified here.
+- Opened draft [PR #5](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/5) from the same active branch. TODO-0131–TODO-0134 remain unchecked pending user acceptance.
+- **Next:** provide the user browser steps for the eight sample listings and await browser acceptance; Docker Compose still needs a real local run.
+
 ## 2026-12-11 — PostgreSQL-backed demo catalogue follow-on in progress
 
 - The user approved seeding the existing eight demo listings, public database-backed browsing before authentication, and versioned SQL migrations. Cloudinary was selected earlier and is recorded as DEC-0016. The unresolved production login method and pilot sub-store scope were not inferred.

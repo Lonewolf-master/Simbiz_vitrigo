@@ -7,7 +7,7 @@
 | Status | Working inventory for implementation planning; source approval remains governed by the source itself |
 | Inventory date | 2026-12-11 |
 | Repository branch | `arena/2ac0221c-simbiz-vitrigo` |
-| Snapshot commit | `1b42c80` — latest commit before current database follow-on; draft PR #4 is open and will be updated |
+| Snapshot commit | `ef39da2` — PostgreSQL/Docker/seed follow-on; PR #4 has merged and draft PR #5 is open |
 | Purpose | Record current source files, authority, scope, version/status, and implementation evidence for handoff and traceability |
 | Next review | Before starting any task that depends on a changed/new source, and at each material release |
 
@@ -143,7 +143,7 @@ See TODO-0011 and TODO-0108–TODO-0119 for their completion criteria.
 
 ## 4. Implementation evidence at this snapshot
 
-- **Branch:** `arena/2ac0221c-simbiz-vitrigo`; latest pushed commit before current changes `1b42c80`; PR #3 is merged and PR #4 is open as draft.
+- **Branch:** `arena/2ac0221c-simbiz-vitrigo`; latest pushed commit before this inventory update `ef39da2`; PR #3 and PR #4 are merged; PostgreSQL follow-on is draft PR #5.
 - **Existing frontend/backend:** Vite + React responsive PWA and Node.js + Express API, with a relative `/api` proxy.
 - **Current in-progress follow-on:** PostgreSQL pool/repository, migration `0001_initial_catalogue.sql`, versioned SQL runner, repeatable local seed, PostgreSQL-backed browse/search/categories/price/detail routes, Docker Compose, Dockerfiles, root/backend `.env.example`, and Cloudinary SDK configuration. The sandbox has no Docker executable, so Docker Compose startup is not yet verified here.
 - **Demo fixtures:** eight synthetic listings, six categories, and disabled demo identities/vendor/store records. Photos remain external sample URLs and are not uploaded to Cloudinary.
