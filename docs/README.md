@@ -1,6 +1,6 @@
 # Documentation Index
 
-This directory contains the complete technical documentation for the Local Goods Discovery & Vendor Commerce Platform (working name: Simbiz Vitrigo).
+This directory indexes the current technical documentation and planned documentation areas for the Local Goods Discovery & Vendor Commerce Platform (working name: Simbiz Vitrigo). Entries marked **Planned** are backlog targets and do not yet have a corresponding file.
 
 ## Documentation Structure
 
@@ -53,23 +53,29 @@ This directory contains the complete technical documentation for the Local Goods
 - [advertising-and-creator-campaigns.md](04-capabilities/advertising-and-creator-campaigns.md) — Sponsored placements, creator campaigns
 
 ### 05-security-quality — Security, Privacy & Quality
-- [security-privacy.md](05-security-quality/security-privacy.md) — Security controls, privacy design, data retention
-- [legal-compliance.md](05-security-quality/legal-compliance.md) — Legal requirements, terms, disclaimers
-- [moderation-trust-safety.md](05-security-quality/moderation-trust-safety.md) — Content moderation, trust, verification, reputation
-- [validation-and-errors.md](05-security-quality/validation-and-errors.md) — Input validation, error handling, error codes
-- [testing.md](05-security-quality/testing.md) — Test strategy, levels, pilot acceptance gates
-- [audit-and-observability.md](05-security-quality/audit-and-observability.md) — Audit logging, monitoring, observability
+- `security-privacy.md` — **Planned** (TODO-0108): Security controls, privacy design, data retention
+- `legal-compliance.md` — **Planned** (TODO-0109): Legal requirements, terms, disclaimers
+- `moderation-trust-safety.md` — **Planned** (TODO-0110): Content moderation, trust, verification, reputation
+- `validation-and-errors.md` — **Planned** (TODO-0111): Input validation, error handling, error codes
+- `testing.md` — **Planned** (TODO-0112): Test strategy, levels, pilot acceptance gates
+- `audit-and-observability.md` — **Planned** (TODO-0113): Audit logging, monitoring, observability
 
 ### 06-operations — Operations & Deployment
-- [configuration.md](06-operations/configuration.md) — Configuration management, feature flags, commercial parameters
-- [migrations.md](06-operations/migrations.md) — Database migration strategy and procedures
-- [deployment-ci-cd.md](06-operations/deployment-ci-cd.md) — CI/CD, environments, deployment procedures
-- [backup-recovery.md](06-operations/backup-recovery.md) — Backup, restore, disaster recovery
-- [runbook.md](06-operations/runbook.md) — Operational runbooks and incident response
+- `configuration.md` — **Planned** (TODO-0114): Configuration management, feature flags, commercial parameters
+- `migrations.md` — **Planned** (TODO-0115): Database migration strategy and procedures
+- `deployment-ci-cd.md` — **Planned** (TODO-0116): CI/CD, environments, deployment procedures
+- `backup-recovery.md` — **Planned** (TODO-0117): Backup, restore, disaster recovery
+- `runbook.md` — **Planned** (TODO-0118): Operational runbooks and incident response
 
 ### 07-decisions — Decision Records
 - [open-decisions.md](07-decisions/open-decisions.md) — Currently unresolved decisions requiring approval
-- [architecture-decision-records/](07-decisions/architecture-decision-records/) — ADR files (ADR-XXXX)
+- `architecture-decision-records/` — **Planned / index entry to reconcile** (TODO-0119): ADR files (ADR-XXXX)
+
+### 08-delivery — End-to-End Implementation Planning
+- [README.md](08-delivery/README.md) — Agent handoff: required reading order, current status, commands, scope guardrails, and where to resume
+- [source-inventory.md](08-delivery/source-inventory.md) — Source authority, current file inventory, implementation evidence, and known documentation gaps
+- [CHANGELOG.md](08-delivery/CHANGELOG.md) — Append-only delivery history with validation, commit/PR state, blockers, and next task
+- [implementation-todo.md](08-delivery/implementation-todo.md) — Sequenced full-system TODO from specification reconciliation and foundation through pilot, later releases, and operations; includes dependencies, decision gates, acceptance evidence, and traceability pointers
 
 ## Source Documents
 - [SRS v0.1](../Local_Goods_Platform_SRS_v0.1.docx) — Authoritative Software Requirements Specification

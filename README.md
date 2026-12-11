@@ -21,6 +21,7 @@ Other commands:
 
 ```sh
 npm run build       # production-build the frontend
+npm test            # run backend API tests
 npm run start:api   # start only the Express API
 ```
 
