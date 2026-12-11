@@ -1,30 +1,41 @@
 # Simbiz Vitrigo
 
-A discovery-first platform for local physical goods. The repository contains the project specification and the first full-stack product slice.
+A discovery-first platform for local physical goods. The repository contains the project specification and the first database-backed product discovery slice.
 
-## Applications
+## Applications and services
 
-- `frontend/` — Vite + React single-page app. Vite proxies `/api` requests to the Express service in development.
-- `backend/` — Node.js + Express JSON API. The initial catalogue is deliberately in-memory sample data; there is no database or user authentication yet.
+- `frontend/` — Vite + React responsive web/PWA app. Browser requests use relative `/api` paths.
+- `backend/` — Node.js + Express API, PostgreSQL repository, versioned SQL migrations, development-only demo seed, and backend-only Cloudinary configuration.
+- `db` — PostgreSQL 16 service in `docker-compose.yml`.
 - `docs/` — product and engineering specification. The SRS is `Local_Goods_Platform_SRS_v0.1.docx` at the repository root.
 
-## Run locally
+## Run the full local stack with Docker Compose
+
+Copy the examples to local environment files, then start the stack:
+
+```sh
+cp .env.example .env
+cp backend/.env.example backend/.env
+docker compose up --build
+```
+
+Open `http://localhost:5173`. Compose waits for PostgreSQL, applies pending migrations, seeds synthetic catalogue data, starts the API, then serves the frontend. The demo seed is development-only; seeded demo accounts cannot sign in. Keep the local `.env` files out of Git and replace placeholder credentials before connecting any real external account. Cloudinary settings are optional for browse-only work; the signed upload workflow has not been built yet.
+
+To stop the stack while retaining database contents, use `docker compose down`. **Do not use `docker compose down -v` unless you intend to delete the local database volume and all seeded/local data.**
+
+## Developer commands
 
 ```sh
 npm install
-npm run dev
-```
-
-The frontend is served by Vite on port `5173`; the API listens on port `4000`. Open the Vite URL. Browser code calls relative `/api/...` paths, which Vite proxies to the backend.
-
-Other commands:
-
-```sh
+npm test            # backend route tests (repository injected with demo fixture)
 npm run build       # production-build the frontend
-npm test            # run backend API tests
-npm run start:api   # start only the Express API
+npm run db:migrate  # apply versioned SQL migrations; requires PostgreSQL
+npm run db:seed     # idempotent synthetic seed; requires development DB and ALLOW_DEMO_SEED=true
+npm run start:api   # run Express API; requires PostgreSQL and backend/.env
 ```
+
+For running frontend/backend directly on the host, start PostgreSQL separately and set `DATABASE_URL` in `backend/.env` to use `localhost` rather than the Compose hostname `db`. Vite serves port `5173` and proxies `/api` to port `4000`; Docker Compose sets the API proxy target to the backend service name.
 
 ## Current implementation boundary
 
-The current slice is a responsive product-discovery experience with category/search browsing, sample catalogue data loaded from the API, local-only like/save state, and a product detail view. Vendor contact is not connected to real vendor accounts yet. The experience does not implement checkout, buyer payments, platform-managed orders, delivery, or service listings. Product prices use XAF in sample data; no commercial or hosting decisions are implied by this scaffold.
+The first database-backed slice migrates and seeds eight clearly synthetic products, categories, demo users, vendor profiles, and stores into PostgreSQL. Public catalogue browse/search/category/price APIs read the database. The demo account records are disabled for authentication; sign-in, vendor onboarding, persistent likes/saves, product/media CRUD, and signed Cloudinary upload routes are not implemented. Sample image links remain external references and are not uploaded to Cloudinary by the seed. No real vendor or inventory claims are made. The app does not implement checkout, buyer payments, platform-managed orders, delivery, or service listings. XAF sample values remain illustrative; currency policy is still open.

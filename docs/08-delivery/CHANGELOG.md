@@ -2,6 +2,16 @@
 
 This is an append-only work log for implementation and delivery-document changes. It helps a later agent resume without assuming that uncommitted work was merged. The canonical task list is [`implementation-todo.md`](implementation-todo.md); current setup instructions and required reading order are in [`README.md`](README.md).
 
+## 2026-12-11 — PostgreSQL-backed demo catalogue follow-on in progress
+
+- The user approved seeding the existing eight demo listings, public database-backed browsing before authentication, and versioned SQL migrations. Cloudinary was selected earlier and is recorded as DEC-0016. The unresolved production login method and pilot sub-store scope were not inferred.
+- Added local Docker Compose services for frontend, Express API, and PostgreSQL 16; ignored local env files plus root/backend env examples; backend-only Cloudinary credential configuration; PostgreSQL pool/repository; a first-stage catalogue migration and repeatable migration runner; and a guarded, idempotent development seed for eight demo listings, six categories, and disabled demo identities/vendors/stores.
+- The API now reads category/product/search/price/detail data from PostgreSQL. Seed image URLs remain third-party sample references and are not uploaded to Cloudinary. No sign-in or image-upload route was added.
+- Corrected schema-document draft issues (UUID is the PostgreSQL type, no hard-coded USD default) and recorded Cloudinary provider choice in DEC-0016. Added TODO-0131–TODO-0134 with user-visible checks; none are marked complete.
+- Internal checks: `npm test` passed 9/9, including PGlite migration repeatability, idempotent seed, and repository query integration; `npm run build` passed; backend/Vite syntax checks and `git diff --check` passed.
+- **Limitation:** Docker is not installed in this sandbox, so `docker compose up` and real Docker/PostgreSQL service acceptance could not be run here. The live UI preview is served against a temporary in-memory PGlite database after applying the same migration and seed; it is not persistent Docker data. No real Cloudinary credentials were provided or needed; image upload remains future work.
+- **Next:** update the current draft PR with this scope, push the branch, then ask the user to start the local Compose stack and verify the catalogue through the browser. Keep every implementation TODO unchecked until required acceptance evidence is obtained.
+
 ## 2026-12-11 — Draft PR opened on the active branch
 
 - At the user's request, committed the implementation/docs changes as `9e8e82f` (`Add discovery filters and installable offline frontend`) and pushed to `arena/2ac0221c-simbiz-vitrigo`.

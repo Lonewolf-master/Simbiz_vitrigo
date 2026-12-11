@@ -11,6 +11,8 @@
 
 This document provides the physical database schema for the Local Goods Discovery & Vendor Commerce Platform. It defines table structures, column types, constraints, and indexes for the PostgreSQL database.
 
+> **Implementation note (2026-12-11):** The runnable first-stage schema is the versioned migration at [`../../backend/db/migrations/0001_initial_catalogue.sql`](../../backend/db/migrations/0001_initial_catalogue.sql). It is deliberately a subset for PostgreSQL-backed public catalogue browsing and synthetic demo seeds, not the complete production schema described below. PostgreSQL stores UUID values in the `UUID` type; UUIDv7 refers to the generation strategy, not a PostgreSQL column type. Currency has no schema default while TODO-0008 remains open.
+
 ### 1.1 Schema Conventions
 
 | Convention | Description |
@@ -32,8 +34,8 @@ This document provides the physical database schema for the Local Goods Discover
 
 ```sql
 CREATE TABLE users (
-    id UUIDv7 PRIMARY KEY,
-    email CITECITE NOT NULL UNIQUE,
+    id UUID PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(50) NOT NULL DEFAULT 'customer',
     status VARCHAR(50) NOT NULL DEFAULT 'unverified',
@@ -67,8 +69,8 @@ CREATE TRIGGER trg_audit_log_on_change
 
 ```sql
 CREATE TABLE stores (
-    id UUIDv7 PRIMARY KEY,
-    vendor_id UUIDv7 NOT NULL REFERENCES users(id),
+    id UUID PRIMARY KEY,
+    vendor_id UUID NOT NULL REFERENCES users(id),
     name VARCHAR(255) NOT NULL,
     description TEXT,
     logo_url VARCHAR(500),
@@ -107,17 +109,17 @@ CREATE TRIGGER trg_audit_log_on_change
 
 ```sql
 CREATE TABLE products (
-    id UUIDv7 PRIMARY KEY,
-    store_id UUIDv7 NOT NULL REFERENCES stores(id),
-    vendor_id UUIDv7 NOT NULL REFERENCES users(id),
+    id UUID PRIMARY KEY,
+    store_id UUID NOT NULL REFERENCES stores(id),
+    vendor_id UUID NOT NULL REFERENCES users(id),
     title VARCHAR(500) NOT NULL,
     description TEXT,
-    price_cents INTEGER NOT NULL DEFAULT 0 CHECK (price_cents >= 0),
-    currency VARCHAR(3) NOT NULL DEFAULT 'USD',
+    price_amount BIGINT NOT NULL CHECK (price_amount >= 0),
+    currency VARCHAR(3) NOT NULL,
     is_public BOOLEAN NOT NULL DEFAULT true,
     availability VARCHAR(50) NOT NULL DEFAULT 'in_stock',
-    category_id UUIDv7 REFERENCES categories(id),
-    media_id UUIDv7 REFERENCES media(id),
+    category_id UUID REFERENCES categories(id),
+    media_id UUID REFERENCES media(id),
     is_featured BOOLEAN NOT NULL DEFAULT false,
     published_at TIMESTAMPTZ,
     archived_at TIMESTAMPTZ,
@@ -154,10 +156,10 @@ CREATE TRIGGER trg_audit_log_on_change
 
 ```sql
 CREATE TABLE variants (
-    id UUIDv7 PRIMARY KEY,
-    product_id UUIDv7 NOT NULL REFERENCES products(id),
-    price_cents INTEGER NOT NULL DEFAULT 0 CHECK (price_cents >= 0),
-    currency VARCHAR(3) NOT NULL DEFAULT 'USD',
+    id UUID PRIMARY KEY,
+    product_id UUID NOT NULL REFERENCES products(id),
+    price_amount BIGINT NOT NULL CHECK (price_amount >= 0),
+    currency VARCHAR(3) NOT NULL,
     attributes JSONB NOT NULL DEFAULT '{}',
     stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
     is_public BOOLEAN NOT NULL DEFAULT true,
@@ -186,8 +188,8 @@ CREATE TRIGGER trg_audit_log_on_change
 
 ```sql
 CREATE TABLE categories (
-    id UUIDv7 PRIMARY KEY,
-    parent_id UUIDv7 REFERENCES categories(id),
+    id UUID PRIMARY KEY,
+    parent_id UUID REFERENCES categories(id),
     name VARCHAR(255) NOT NULL,
     description TEXT,
     attribute_schema JSONB NOT NULL DEFAULT '{}',
@@ -220,13 +222,14 @@ CREATE TRIGGER trg_audit_log_on_change
 
 ```sql
 CREATE TABLE media (
-    id UUIDv7 PRIMARY KEY,
-    vendor_id UUIDv7 REFERENCES users(id),
+    id UUID PRIMARY KEY,
+    vendor_id UUID REFERENCES users(id),
     entity_type VARCHAR(50) NOT NULL,
-    entity_id UUIDv7 NOT NULL,
-    variant_id UUIDv7 REFERENCES variants(id),
-    s3_key VARCHAR(1000) NOT NULL,
-    s3_bucket VARCHAR(255) NOT NULL,
+    entity_id UUID NOT NULL,
+    variant_id UUID REFERENCES variants(id),
+    provider VARCHAR(50) NOT NULL CHECK (provider = 'cloudinary'),
+    public_id VARCHAR(1000) NOT NULL,
+    secure_url TEXT NOT NULL,
     mime_type VARCHAR(100) NOT NULL,
     width_px INTEGER,
     height_px INTEGER,
@@ -256,8 +259,8 @@ CREATE TRIGGER trg_audit_log_on_change
 
 ```sql
 CREATE TABLE social_graph (
-    follower_id UUIDv7 NOT NULL REFERENCES users(id),
-    following_id UUIDv7 NOT NULL REFERENCES users(id),
+    follower_id UUID NOT NULL REFERENCES users(id),
+    following_id UUID NOT NULL REFERENCES users(id),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     PRIMARY KEY (follower_id, following_id)
@@ -276,10 +279,10 @@ CREATE TRIGGER trg_no_self_follow
 
 ```sql
 CREATE TABLE reviews (
-    id UUIDv7 PRIMARY KEY,
-    product_id UUIDv7 REFERENCES products(id),
-    store_id UUIDv7 REFERENCES stores(id),
-    user_id UUIDv7 NOT NULL REFERENCES users(id),
+    id UUID PRIMARY KEY,
+    product_id UUID REFERENCES products(id),
+    store_id UUID REFERENCES stores(id),
+    user_id UUID NOT NULL REFERENCES users(id),
     rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
     title VARCHAR(255),
     content TEXT,
@@ -308,10 +311,10 @@ CREATE TRIGGER trg_audit_log_on_change
 
 ```sql
 CREATE TABLE inquiries (
-    id UUIDv7 PRIMARY KEY,
+    id UUID PRIMARY KEY,
     entity_type VARCHAR(50) NOT NULL CHECK (entity_type IN ('product', 'store')),
-    entity_id UUIDv7 NOT NULL,
-    user_id UUIDv7 REFERENCES users(id),
+    entity_id UUID NOT NULL,
+    user_id UUID REFERENCES users(id),
     wa_id VARCHAR(100),
     status VARCHAR(50) NOT NULL DEFAULT 'pending',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -338,13 +341,13 @@ CREATE TRIGGER trg_audit_log_on_change
 
 ```sql
 CREATE TABLE audit_log (
-    id UUIDv7 PRIMARY KEY,
+    id UUID PRIMARY KEY,
     entity_type VARCHAR(100) NOT NULL,
-    entity_id UUIDv7 NOT NULL,
+    entity_id UUID NOT NULL,
     action VARCHAR(100) NOT NULL,
     old_values JSONB,
     new_values JSONB,
-    changed_by UUIDv7 REFERENCES users(id),
+    changed_by UUID REFERENCES users(id),
     changed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -362,10 +365,10 @@ CREATE INDEX idx_audit_log_action ON audit_log (action);
 |-------|-----|------------------|-------------|
 | **users** | id | stores.vendor_id, inquiries.user_id, reviews.user_id, social_graph.follower/following, audit_log.changed_by | email, role, status, onboarding_status |
 | **stores** | id | vendor_id → users.id | vendor_id, is_public, status |
-| **products** | id | store_id → stores.id; vendor_id → users.id; category_id → categories.id; media_id → media.id | title, price_cents, availability, is_featured |
+| **products** | id | store_id → stores.id; vendor_id → users.id; category_id → categories.id; media_id → media.id | title, price_amount, currency, availability, is_featured |
 | **variants** | id | product_id → products.id | attributes (JSONB), stock, is_default |
 | **categories** | id | parent_id → categories.id (self) | attribute_schema (JSONB), is_active, sort_order |
-| **media** | id | vendor_id → users.id (optional) | entity_type, entity_id, s3_key, mime_type |
+| **media** | id | vendor_id → users.id (optional) | entity_type, entity_id, provider, public_id, secure_url, mime_type |
 | **social_graph** | composite PK (follower_id, following_id) | follower_id → users.id; following_id → users.id | — |
 | **reviews** | id | product_id → products.id; store_id → stores.id; user_id → users.id | rating 1–5, moderation_status |
 | **inquiries** | id | entity_type/entity_id → products/stores; user_id → users.id (optional) | wa_id, status |
@@ -423,7 +426,7 @@ CREATE INDEX idx_audit_log_action ON audit_log (action);
 | `trg_users_before_insert` | users | BEFORE INSERT | Lowercase email; set default status |
 | `trg_stores_one_main_per_vendor` | stores | BEFORE INSERT/UPDATE | Ensure vendor has exactly one main store |
 | `trg_stores_soft_delete` | stores | BEFORE UPDATE SET archived_at | Set archived_at on store archival |
-| `trg_products_price_non_negative` | products | BEFORE INSERT/UPDATE | Ensure price_cents >= 0 |
+| `trg_products_price_non_negative` | products | BEFORE INSERT/UPDATE | Ensure price_amount >= 0 |
 | `trg_products_soft_delete` | products | BEFORE UPDATE SET deleted_at | Soft delete: set deleted_at instead of hard delete |
 | `trg_variants_at_least_one_default` | variants | BEFORE INSERT/UPDATE | Ensure at least one default variant per product |
 | `trg_categories_no_circular_refs` | categories | BEFORE UPDATE | Prevent circular parent_id references |
@@ -441,6 +444,6 @@ CREATE INDEX idx_audit_log_action ON audit_log (action);
 | [data-integrity.md](data-integrity.md) | Business integrity rules and constraints |
 | [permissions-model.md](permissions-model.md) | Row-level security policies |
 | [non-functional-requirements.md](../01-product/non-functional-requirements.md) | NFR-XXXX impacting schema (connection pool, partitioning) |
-| [decision-log.md](../00-governance/decision-log.md) | DEC-XXXX affecting schema design (UUIDv7, soft delete, JSONB) |
+| [decision-log.md](../00-governance/decision-log.md) | DEC-XXXX affecting schema design (UUID, soft delete, JSONB) |
 
 *Schema evolves with approved decisions. Update this document when tables, columns, or constraints change.*

@@ -1,9 +1,29 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { app } from '../src/app.js';
+import { createApp } from '../src/app.js';
+import { demoProducts } from '../src/demo/catalogue.js';
 
 let server;
 let baseUrl;
+
+const repository = {
+  async health() { return true; },
+  async categories() { return ['All goods', ...new Set(demoProducts.map(({ category }) => category))]; },
+  async list({ query, category, minPrice, maxPrice, limit, offset }) {
+    const normalizedQuery = query.toLowerCase();
+    const filtered = demoProducts.filter((product) => {
+      const searchable = `${product.name} ${product.category} ${product.store} ${product.city} ${product.distance}`.toLowerCase();
+      return (!category || category.toLowerCase() === 'all goods' || product.category.toLowerCase() === category.toLowerCase())
+        && (!normalizedQuery || searchable.includes(normalizedQuery))
+        && (minPrice === null || product.price >= minPrice)
+        && (maxPrice === null || product.price <= maxPrice);
+    });
+    return { data: filtered.slice(offset, offset + limit), total: filtered.length };
+  },
+  async findById(id) { return demoProducts.find(({ id: productId }) => productId === id) ?? null; },
+};
+
+const app = createApp(repository);
 
 before(async () => {
   server = app.listen(0, '127.0.0.1');
@@ -20,13 +40,14 @@ async function get(path) {
   return { response, body: await response.json() };
 }
 
-test('health reports the API service is ready', async () => {
+test('health reports the API and configured data source are ready', async () => {
   const { response, body } = await get('/api/health');
   assert.equal(response.status, 200);
   assert.equal(body.status, 'ok');
+  assert.equal(body.mode, 'postgresql');
 });
 
-test('categories are derived from the catalogue', async () => {
+test('categories are derived from the catalogue repository', async () => {
   const { response, body } = await get('/api/categories');
   assert.equal(response.status, 200);
   assert.ok(body.data.includes('All goods'));

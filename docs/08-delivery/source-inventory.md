@@ -7,7 +7,7 @@
 | Status | Working inventory for implementation planning; source approval remains governed by the source itself |
 | Inventory date | 2026-12-11 |
 | Repository branch | `arena/2ac0221c-simbiz-vitrigo` |
-| Snapshot commit | `474c049` — latest committed prototype; PR #3 is merged |
+| Snapshot commit | `1b42c80` — latest commit before current database follow-on; draft PR #4 is open and will be updated |
 | Purpose | Record current source files, authority, scope, version/status, and implementation evidence for handoff and traceability |
 | Next review | Before starting any task that depends on a changed/new source, and at each material release |
 
@@ -20,7 +20,7 @@
 | [`Local_Goods_Platform_SRS_v0.1.docx`](../../Local_Goods_Platform_SRS_v0.1.docx) | Consolidated Software Requirements Specification; primary written product/system baseline | v0.1, “Working baseline for stakeholder review”; prepared 2026-12-11; approval pending | Read the complete file, including tables and appendices. Distinguish MUST/SHOULD/COULD/TBD and MVP/Later Release. It is not a baselined/approved release contract yet. |
 | [`master.prompt.md`](../../master.prompt.md) | Project documentation-engineering instructions and established founder/product decisions | Current root file; no version/date metadata | Follow its authority rules and scope guardrails. The prompt explicitly prohibits inventing decisions and states which previously agreed decisions take precedence. |
 | [`AGENTS.md`](../../AGENTS.md) | Mandatory contributor/agent integrity rules | Current root file; no version/date metadata | Enforce complete traceability, approved-versus-proposed statuses, written decision authority, and mockup boundaries on all analysis and implementation. |
-| [`docs/00-governance/decision-log.md`](../00-governance/decision-log.md) | Project-recorded confirmed product/architecture decisions | Draft document metadata; contains DEC-0001–DEC-0015 | Treat decisions explicitly recorded as Confirmed as governing design, subject to checking current approval history. Do not infer approval from examples or other docs. |
+| [`docs/00-governance/decision-log.md`](../00-governance/decision-log.md) | Project-recorded confirmed product/architecture decisions | Draft document metadata; contains DEC-0001–DEC-0016 | Treat decisions explicitly recorded as Confirmed as governing design, subject to checking current approval history. Do not infer approval from examples or other docs. |
 | [`docs/07-decisions/open-decisions.md`](../07-decisions/open-decisions.md) | Unresolved decision register; recommendations are not approvals | Open items ODP-0001–ODP-0010 | Use as a list of open questions and recommendations only. Obtain the named authority’s answer and record an approved resolution before hard-coding it. |
 | [`docs/00-governance/traceability.md`](../00-governance/traceability.md) | Existing source-to-document mapping | Working document; coverage/status figures need revalidation | Use as a starting point, not proof of full coverage. It currently reports incomplete categories and requires the TODO-0002 audit. |
 | [`docs/00-governance/gap-analysis.md`](../00-governance/gap-analysis.md) | Historical/derivative SRS comparison | Draft; analysis date 2025-01-15 | Revalidate all counts, mappings, and proposed status corrections against current SRS v0.1 before applying them. Its older date predates the current SRS. |
@@ -42,7 +42,8 @@
 | `master.prompt.md` | Project documentation-engineering instructions and established product decisions |
 | `doc_structure.md` | Documentation structure proposal |
 | `README.md` | Developer quick start and prototype scope notes; currently has uncommitted edits |
-| `.gitignore`, `package.json`, `package-lock.json` | Node workspace and ignore/dependency metadata; verify worktree state |
+| `.gitignore`, `.dockerignore`, `package.json`, `package-lock.json`, `docker-compose.yml`, root `.env.example` | Node workspace, Docker Compose services, ignore rules, and local environment templates |
+| `backend/.env.example`, `backend/Dockerfile`, `frontend/Dockerfile` | Backend-only runtime variables and container build definitions; examples contain placeholders, not live secrets |
 
 ### 2.2 Governance (`docs/00-governance/`)
 
@@ -109,7 +110,7 @@ Use these as capability detail and trace each item to canonical requirements. Ca
 ### 2.7 Decisions and delivery (`docs/07-decisions/`, `docs/08-delivery/`)
 
 - `docs/07-decisions/open-decisions.md` — unresolved questions and recommendations.
-- `docs/08-delivery/implementation-todo.md` — 120-task full-system backlog and source crosswalk.
+- `docs/08-delivery/implementation-todo.md` — 134-task full-system backlog and source crosswalk.
 - `docs/08-delivery/README.md` — agent handoff and workflow.
 - `docs/08-delivery/CHANGELOG.md` — work history and next-task handoff.
 - This `source-inventory.md` — source authority and file inventory.
@@ -137,16 +138,17 @@ See TODO-0011 and TODO-0108–TODO-0119 for their completion criteria.
 
 - The repository has one source specification in DOCX: `Local_Goods_Platform_SRS_v0.1.docx`.
 - At this inventory pass, no PDF, PPTX, standalone image, SVG, Mermaid, or Draw.io diagrams were found in the repository.
-- No database dump or production dataset was found. Do not infer that demo seed data represents real vendors or inventory.
+- No database dump or production dataset was found. Synthetic development fixtures now live in `backend/src/demo/catalogue.js` and are loaded into local PostgreSQL only by the guarded development seed. Do not infer that they represent real vendors or inventory.
 - The three README files present are root `README.md`, `docs/README.md`, and `docs/08-delivery/README.md` (the agent handoff).
 
 ## 4. Implementation evidence at this snapshot
 
-- **Branch:** `arena/2ac0221c-simbiz-vitrigo`; latest commit `474c049`; PR #3 is merged.
-- **Committed prototype:** Vite + React frontend, Node.js + Express backend, Vite `/api` proxy, responsive sample product-discovery view, and in-memory catalogue.
-- **Uncommitted follow-up at inventory time:** API app extraction, server-side search/category query and pagination validation, six API tests, React API fetch behavior, root/docs README edits, and delivery planning/handoff files. Re-run `git status --short --branch` to identify the exact set before starting; none of this follow-up is represented as part of merged PR #3.
-- **Not implemented as production features:** PostgreSQL persistence/migrations, account/authentication, permission enforcement, vendor onboarding, store/product CRUD, media pipeline, real contact link configuration, durable social interactions, production analytics, moderation/admin, or production deploy/recovery.
-- **Recent internal verification evidence:** `npm test` passed 6/6; `npm run build` passed; Markdown links and `git diff --check` passed during handoff work. Re-run checks before relying on them; they do not prove production requirements are satisfied.
+- **Branch:** `arena/2ac0221c-simbiz-vitrigo`; latest pushed commit before current changes `1b42c80`; PR #3 is merged and PR #4 is open as draft.
+- **Existing frontend/backend:** Vite + React responsive PWA and Node.js + Express API, with a relative `/api` proxy.
+- **Current in-progress follow-on:** PostgreSQL pool/repository, migration `0001_initial_catalogue.sql`, versioned SQL runner, repeatable local seed, PostgreSQL-backed browse/search/categories/price/detail routes, Docker Compose, Dockerfiles, root/backend `.env.example`, and Cloudinary SDK configuration. The sandbox has no Docker executable, so Docker Compose startup is not yet verified here.
+- **Demo fixtures:** eight synthetic listings, six categories, and disabled demo identities/vendor/store records. Photos remain external sample URLs and are not uploaded to Cloudinary.
+- **Not implemented:** account sign-in/authentication, permission enforcement, vendor onboarding, store/product CRUD, authorized Cloudinary upload, real contact-link configuration, durable social interactions, production analytics, moderation/admin, or production deployment/recovery.
+- **Internal verification:** `npm test` passed 9/9, including PGlite-backed migration/seed/repository checks; `npm run build` passed; syntax and whitespace checks passed. These do not replace Docker/browser acceptance or production readiness.
 
 ## 5. Known authority and consistency cautions
 

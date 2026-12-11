@@ -21,26 +21,28 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 |---|---|
 | Date | 2026-12-11 (UTC) |
 | Branch | `arena/2ac0221c-simbiz-vitrigo` (active) |
-| Latest committed implementation | `9e8e82f` — “Add discovery filters and installable offline frontend” |
+| Latest committed implementation | `1b42c80` — “Record draft PR and acceptance status” |
 | PR #3 | Merged into `main` |
-| Current PR | [#4](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/4), open as draft; frontend acceptance for TODO-0121–0130 is pending |
-| Local worktree | PR changes are committed and pushed. This follow-up handoff update will be committed separately on the same branch. |
+| Current PR | [#4](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/4), open as draft; user acceptance remains pending |
+| Local worktree | PostgreSQL/Docker/seed/Cloudinary follow-on changes are in progress and uncommitted on this same branch. Docker is not installed in the sandbox; the live UI preview uses an ephemeral PGlite PostgreSQL-compatible database, not the Docker Compose service. |
 
 ### Prototype already present
 
-- `frontend/`: Vite + React discovery interface; relative `/api` calls are proxied by Vite.
-- `backend/`: Node.js + Express app/server; sample products are in-memory demo data, not persistent records.
-- Current checkout includes API search/category handling, pagination validation, product/category/health routes, API tests, and client search/category requests. Confirm the current worktree before relying on these changes because they are not committed at this snapshot.
-- Likes/saves are local demo state. Real accounts, vendor onboarding, authorization, database persistence, product/media CRUD, real vendor contact, analytics pipelines, and admin moderation are not implemented.
+- `frontend/`: Vite + React responsive PWA; relative `/api` calls are proxied to Express. Docker Compose directs the proxy to the `backend` service.
+- `backend/`: Node.js + Express, PostgreSQL `pg` pool/repository, versioned SQL migration runner, and idempotent development-only demo seed.
+- `docker-compose.yml` defines frontend, backend, and PostgreSQL 16 services. `.env.example` and `backend/.env.example` contain local placeholders; actual `.env` files are gitignored.
+- Eight synthetic catalogue products, six categories, and disabled demo identities/vendors/stores are seeded by the local development setup. Public catalogue reads are database-backed.
+- Cloudinary SDK configuration and backend-only credential slots are present. Signed image uploads are not implemented; existing third-party sample photos are not copied to Cloudinary.
+- Likes/saves remain local preview state. Authentication, vendor onboarding, authorization, product/media CRUD, real vendor contact, analytics pipelines, and admin moderation remain unimplemented.
 - Product/store data and ratings in the prototype are illustrative and must never be represented as verified businesses, real inventory, or confirmed sales.
 
 **Do not mark an implementation TODO complete merely because a UI or sample API exists.** Close a TODO only when its full acceptance evidence is met, tests pass, required documentation is updated, and the relevant authority-approved behavior is implemented.
 
 ## Backlog status and where to resume
 
-- The end-to-end backlog is [`implementation-todo.md`](implementation-todo.md), with 130 stable task IDs (`TODO-0001` through `TODO-0130`).
+- The end-to-end backlog is [`implementation-todo.md`](implementation-todo.md), with 134 stable task IDs (`TODO-0001` through `TODO-0134`).
 - No implementation TODO is marked complete at this handoff; the prototype only partially demonstrates some future requirements. The README audit checkboxes in the TODO are completed evidence, not completion of all product features.
-- **Active candidate batch: `TODO-0121`–`TODO-0130`**, a requirement-traceable discovery/PWA frontend slice added at the user's direction. These are child implementation tasks; they do not close broader production parent tasks.
+- **Active draft PR work:** `TODO-0121`–`TODO-0130` cover the discovery/PWA frontend slice. The user then approved a PostgreSQL/Docker/Cloudinary demo-catalogue follow-on, recorded as `TODO-0131`–`TODO-0134`. All are child implementation tasks; they do not close broader production parent TODOs.
 - The user explicitly held TODO-0005 and TODO-0006–0010 still require decisions. TODO-0001 source inventory is drafted and awaiting document-viewer review; TODO-0002–0004 remain open. Do not silently skip or close those governance tasks, but they are not part of the current frontend-only batch.
 - Create the requested PR only after all ten active tasks have working frontend behavior and the user has received one browser-preview test per task.
 - The plan records known blockers, including the SRS/documentation open-decision numbering mismatch; the pilot timing conflict for sub-stores; and 12 absent documentation targets listed as Planned. Do not silently resolve them.
@@ -61,14 +63,14 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 From the repository root:
 
 ```sh
-npm install
-npm run dev       # Vite frontend + Express API
-npm run build     # frontend production build
-npm test          # backend API tests
-npm run start:api # Express API only
+cp .env.example .env
+cp backend/.env.example backend/.env
+docker compose up --build  # PostgreSQL + migrations + demo seed + API + frontend
+npm test                  # API tests plus PostgreSQL-compatible migration/seed integration test
+npm run build             # frontend production build
 ```
 
-Vite serves the frontend on port 5173 and proxies `/api` to the backend on port 4000. The browser must use relative `/api` URLs. Check the current `package.json` files before relying on ports or commands.
+The Compose setup serves Vite on port 5173, Express on port 4000, and PostgreSQL on port 5432. The browser uses relative `/api` URLs. Database migrations run before the development-only idempotent seed. Cloudinary credentials are optional for catalogue browsing; the upload route is not implemented. Docker is not installed in this sandbox, so the Compose stack still needs a local Docker run before claiming container acceptance.
 
 ## Handoff maintenance rules
 
