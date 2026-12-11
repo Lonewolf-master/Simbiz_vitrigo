@@ -117,7 +117,7 @@ This is an append-only work log for implementation and delivery-document changes
 - Added backend/frontend `.gitignore` files and documented the MVC responsibility split.
 - **Validation:** `npm test` passed 16 tests (3 frontend and 13 backend); `npm run build`, syntax checks, package JSON parsing, and `git diff --check` passed. Live preview now uses MVC routes with ephemeral PGlite; Docker/real PostgreSQL remain unverified.
 - **System testing:** deferred to the user as requested. TODO-0123 and TODO-0135–0144 remain open; no TODO completion is claimed.
-- **Commit/PR state:** uncommitted on active branch after PR #6 merged.
+- **Commit/PR state:** commit `567a9d3` (“Refactor catalogue backend into MVC layers”) is pushed on the active branch. Draft PR [#7](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/7) is open; PR #6 is merged.
 - **Next:** user system-tests the updated browser preview when ready; continue feature implementation without marking acceptance-dependent TODOs complete.
 
 ## 2026-12-11 — Per-app ignore rules after gateway PR merge

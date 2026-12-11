@@ -21,13 +21,13 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 |---|---|
 | Date | 2026-12-11 (UTC) |
 | Branch | `arena/2ac0221c-simbiz-vitrigo` (active) |
-| Latest committed implementation | `6955cf4` — “Record draft gateway PR status” |
+| Latest committed implementation | `567a9d3` — “Refactor catalogue backend into MVC layers” |
 | PR #3 | Merged into `main` |
 | PR #4 | Merged into `main`; frontend acceptance checkboxes remain open until the user reports test results |
 | PR #5 | Merged into `main` — PostgreSQL/Docker/seed follow-on |
 | PR #6 | Merged into `main`; the user-acceptance TODOs remain open |
-| Current PR | None; the app-specific ignore rules are uncommitted on the active branch |
-| Local worktree | Gateway/OpenAPI and pilot-schema implementation is merged. MVC refactor, whole-number price validation, frontend unit tests, and app-specific `.gitignore` files are uncommitted on the active branch. Docker is not installed in the sandbox; the live preview uses ephemeral PGlite, not persistent Docker PostgreSQL data. |
+| Current PR | [#7](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/7), draft for the MVC refactor and price-filter fix |
+| Local worktree | Gateway/OpenAPI and pilot-schema implementation is merged. MVC refactor, whole-number price validation, frontend unit tests, and app-specific `.gitignore` files are committed and pushed on this branch. Docker is not installed in the sandbox; the live preview uses ephemeral PGlite, not persistent Docker PostgreSQL data. |
 
 ### Prototype already present
 
