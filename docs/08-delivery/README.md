@@ -21,12 +21,12 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 |---|---|
 | Date | 2026-12-11 (UTC) |
 | Branch | `arena/2ac0221c-simbiz-vitrigo` (active) |
-| Latest committed implementation | `51600b2` — “Record PostgreSQL follow-on draft PR status” |
+| Latest committed implementation | `558d515` — “Add API gateway and pilot core schema” |
 | PR #3 | Merged into `main` |
 | PR #4 | Merged into `main`; frontend acceptance checkboxes remain open until the user reports test results |
 | PR #5 | Merged into `main` — PostgreSQL/Docker/seed follow-on |
-| Current PR | None for the API gateway and pilot-schema follow-on; current changes are uncommitted on the active branch |
-| Local worktree | API gateway/OpenAPI and pilot-schema follow-on is in progress. Docker is not installed in the sandbox; any live preview using PGlite is not persistent Docker PostgreSQL data. |
+| Current PR | [#6](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/6), draft for the API gateway, pilot schema, and OpenAPI follow-on |
+| Local worktree | Gateway/OpenAPI and pilot-schema implementation is committed and pushed on this active branch. Docker is not installed in the sandbox; the live preview uses ephemeral PGlite, not persistent Docker PostgreSQL data. |
 
 ### Prototype already present
 
