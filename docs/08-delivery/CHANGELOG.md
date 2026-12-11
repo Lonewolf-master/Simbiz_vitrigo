@@ -110,6 +110,24 @@ This is an append-only work log for implementation and delivery-document changes
 
 ---
 
+## 2026-12-11 — MVC backend structure and price-filter validation
+
+- Reorganized the catalogue domain into MVC layers: PostgreSQL catalogue model, request controllers, Express routes, and JSON response views. Extracted gateway readiness handling into a health controller; the gateway remains the single in-process modular-monolith entry point.
+- Fixed the frontend whole-price range validator (the previous escaped-digit regex rejected ordinary numeric prices), added pure-helper unit tests, and expanded root `npm test` to run frontend and backend tests.
+- Added backend/frontend `.gitignore` files and documented the MVC responsibility split.
+- **Validation:** `npm test` passed 16 tests (3 frontend and 13 backend); `npm run build`, syntax checks, package JSON parsing, and `git diff --check` passed. Live preview now uses MVC routes with ephemeral PGlite; Docker/real PostgreSQL remain unverified.
+- **System testing:** deferred to the user as requested. TODO-0123 and TODO-0135–0144 remain open; no TODO completion is claimed.
+- **Commit/PR state:** commit `567a9d3` (“Refactor catalogue backend into MVC layers”) is pushed on the active branch. Draft PR [#7](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/7) is open; PR #6 is merged.
+- **Next:** user system-tests the updated browser preview when ready; continue feature implementation without marking acceptance-dependent TODOs complete.
+
+## 2026-12-11 — Per-app ignore rules after gateway PR merge
+
+- Verified draft PR #6 is now merged into `main`; TODO-0135–0144 remain open pending the acceptance recorded below.
+- Added `backend/.gitignore` and `frontend/.gitignore` for app-local dependencies, build/test output, local env files, logs, and OS metadata. `.env.example` remains trackable.
+- **Validation:** `git check-ignore` confirmed backend/frontend env files, dependencies, frontend build output, and backend coverage output are ignored; the env example files remain trackable. `git diff --check` passed.
+- **Commit/PR state:** the ignore files and handoff update are uncommitted on the active branch; no PR created for this follow-up.
+- **Next:** clarify/choose the next TODO batch. Do not mark TODO-0135–0144 complete without the agreed user acceptance; TODO-0141–0143 remain open by user direction.
+
 ## 2026-12-11 — API gateway, pilot schema, and OpenAPI follow-on (acceptance pending)
 
 - Added an Express `/api` gateway composition point that delegates catalogue requests to an in-process catalogue domain router (modular monolith; no separately deployed services).

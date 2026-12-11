@@ -5,7 +5,7 @@ A discovery-first platform for local physical goods. The repository contains the
 ## Applications and services
 
 - `frontend/` — Vite + React responsive web/PWA app. Browser requests use relative `/api` paths.
-- `backend/` — Node.js + Express modular monolith behind the `/api` gateway, PostgreSQL repository, versioned SQL migrations, development-only demo seed, and backend-only Cloudinary configuration.
+- `backend/` — Node.js + Express modular monolith behind the `/api` gateway, organized by MVC layers (domain models, controllers, routes, JSON views), with versioned SQL migrations, development-only demo seed, and backend-only Cloudinary configuration.
 - `db` — PostgreSQL 16 service in `docker-compose.yml`.
 - `docs/` — product and engineering specification. The SRS is `Local_Goods_Platform_SRS_v0.1.docx` at the repository root.
 
@@ -27,7 +27,7 @@ To stop the stack while retaining database contents, use `docker compose down`. 
 
 ```sh
 npm install
-npm test            # backend route tests (repository injected with demo fixture)
+npm test            # frontend price-filter unit tests and backend route/database tests
 npm run build       # production-build the frontend
 npm run db:migrate  # apply versioned SQL migrations; requires PostgreSQL
 npm run db:seed     # idempotent synthetic seed; requires development DB and ALLOW_DEMO_SEED=true

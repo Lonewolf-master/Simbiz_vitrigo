@@ -2,30 +2,20 @@ import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import openApiDocument from '../openapi/openapi.json' with { type: 'json' };
 import { cloudinaryConfigured } from '../config/cloudinary.js';
-import { createCatalogueRouter } from '../domains/catalogue/router.js';
+import { createCatalogueController } from '../domains/catalogue/controllers/catalogue-controller.js';
+import { createCatalogueRoutes } from '../domains/catalogue/routes/catalogue-routes.js';
+import { createHealthController } from './controllers/health-controller.js';
 
-export function createGatewayRouter({ catalogueRepository }) {
+export function createGatewayRouter({ catalogueModel }) {
   const router = express.Router();
 
-  router.get('/health', async (_req, res) => {
-    try {
-      await catalogueRepository.health();
-      return res.json({
-        status: 'ok',
-        service: 'simbiz-api-gateway',
-        mode: 'postgresql',
-        media: cloudinaryConfigured ? 'cloudinary' : 'not-configured',
-      });
-    } catch {
-      return res.status(503).json({
-        error: {
-          code: 'DATABASE_UNAVAILABLE',
-          message: 'The catalogue database is not available.',
-        },
-      });
-    }
-  });
-
+  router.get(
+    '/health',
+    createHealthController({
+      catalogueModel,
+      mediaConfigured: cloudinaryConfigured,
+    }),
+  );
   router.get('/openapi.json', (_req, res) => res.json(openApiDocument));
   router.use(
     '/docs',
@@ -40,8 +30,9 @@ export function createGatewayRouter({ catalogueRepository }) {
     }),
   );
 
-  // Gateway dispatches into the catalogue domain module in this modular monolith.
-  router.use(createCatalogueRouter(catalogueRepository));
+  // The gateway dispatches to MVC route/controller/model layers in-process.
+  const catalogueController = createCatalogueController(catalogueModel);
+  router.use(createCatalogueRoutes(catalogueController));
   router.use((_req, res) => {
     res
       .status(404)
