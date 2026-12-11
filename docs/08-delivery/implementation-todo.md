@@ -386,4 +386,20 @@ This batch is a small, requirement-traceable frontend slice over the existing de
 - [ ] **TODO-0129 — Add the installable responsive PWA shell.** Provide a valid manifest/icons and a service worker; verify usable layouts across supported viewport sizes. This is not a claim of offline transaction capability. **Refs:** `DEC-0010`; `FR-PWA-001–002`; `NFR-PWA-001`; TODO-0059, TODO-0060.
 - [ ] **TODO-0130 — Add honest offline shell behavior.** Cache the app shell/static assets only; never cache API responses or imply an offline catalogue mutation succeeded; show an explicit connection state and retry path. **Refs:** `FR-PWA-003–004`; SRS §14; TODO-0061.
 
+### 9.1 PostgreSQL-backed demo catalogue follow-on
+
+The user approved PostgreSQL, Docker Compose for frontend/backend/database, Cloudinary as media provider, SQL migrations, the existing eight synthetic product fixtures, and public catalogue browsing before authentication. The seeded demo identities are deliberately unable to sign in. These child tasks do not close their full production parent TODOs.
+
+| TODO | Parent / decision | Frontend acceptance test |
+|---|---|---|
+| TODO-0131 | TODO-0013/TODO-0014; DEC-0009/DEC-0016 | Open the app through the Compose-served browser URL after setup and confirm the page loads and catalogue data appears. Confirm no Cloudinary secret is shown in the browser UI. Review env examples in the PR; they must contain placeholders only. |
+| TODO-0132 | TODO-0021/TODO-0022; DEC-0009 | After startup/migration and a restart, reload the page and confirm the catalogue still loads; migration runner must be idempotent (agent automated check). |
+| TODO-0133 | TODO-0027; DEC-0001, DEC-0003 | Confirm the eight synthetic listings and their categories appear, listing detail is available, and the UI continues to label them as demo/sample data. No sign-in is needed for browsing. |
+| TODO-0134 | TODO-0048/TODO-0050; `FR-DISC-001–003`, `FR-DISC-008` | Search, category filter, price filter, sorting, empty-state reset, and reload; confirm results continue to work against the persisted demo catalogue. |
+
+- [ ] **TODO-0131 — Containerize frontend, API, and PostgreSQL for local development.** Add Compose health/dependency wiring, persistent database volume, ignored local env files and backend `.env.example` with placeholders for PostgreSQL and Cloudinary. Cloudinary credentials stay server-side; do not add a public upload route until authorization/media workflows exist. **Refs:** TODO-0013, TODO-0014; DEC-0009, DEC-0016.
+- [ ] **TODO-0132 — Add the first runnable PostgreSQL catalogue migration and versioned SQL migration runner.** Use actual PostgreSQL `UUID` columns, keep currency explicit, support a main store plus future hierarchy without deciding sub-store release scope, and keep the deployed schema a documented subset of the full target schema. **Refs:** TODO-0021, TODO-0022, TODO-0023; DEC-0004, DEC-0009.
+- [ ] **TODO-0133 — Move the eight demo listings into an idempotent development-only database seed.** Seed synthetic demo users, vendor profiles, stores, categories and products. Demo users cannot authenticate; never run demo seeding in production. Keep image URLs as external sample references unless rights-cleared assets are provided; do not upload third-party sample images to Cloudinary. **Refs:** TODO-0027; DEC-0001, DEC-0003, DEC-0009, DEC-0016.
+- [ ] **TODO-0134 — Read the public catalogue from PostgreSQL.** Make category, search, detail and price-filter API routes use parameterized database queries while preserving relative `/api` frontend calls and current product response fields. **Refs:** TODO-0048, TODO-0050; `FR-DISC-001–003`, `FR-DISC-008`.
+
 *This backlog is a living delivery aid. It does not claim that requirements are fully reconciled or that all targets are approved. Update it when decisions are made, implementation evidence changes, or requirements are revised.*

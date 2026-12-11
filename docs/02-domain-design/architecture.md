@@ -109,7 +109,7 @@ This document describes the system architecture for the Local Goods Discovery & 
 | Variant Aggregate | PostgreSQL | Own price, attributes, media, stock |
 | Category Definitions | PostgreSQL | Hierarchical; attribute schemas (JSON Schema) |
 | Store Aggregate | PostgreSQL | Main store + sub-stores; hierarchy |
-| Media Management | Object Storage (S3-compatible) + CDN | Metadata in DB; binaries in object store |
+| Media Management | Cloudinary (approved provider) | Backend-only credentials; store returned public IDs/secure URLs and media metadata in PostgreSQL; defer upload routes until authorized media workflows exist |
 | Search Index | PostgreSQL (tsvector) or Elasticsearch/Meilisearch | Full-text + faceted; sync via events |
 
 **Key Decisions**: DEC-0003 (Physical Goods Only), DEC-0004 (Store Hierarchy), CON-0007 (JSONB Attributes)
@@ -150,7 +150,7 @@ This document describes the system architecture for the Local Goods Discovery & 
 | Generation Orchestrator | Async Workers | Calls external AI providers; manages retries |
 | Governance Engine | State Machine | Rights verification → Labeling → Vendor Review → Publish |
 | Credit Ledger | PostgreSQL | Tracks AI credit balances; configurable packages |
-| Content Store | Object Storage + DB | Generated assets; metadata; compliance flags |
+| Content Store | Cloudinary + PostgreSQL | Generated media assets and metadata; provider remains subject to the relevant feature's upload/governance requirements |
 
 **Key Decisions**: DEC-0012 (AI Governance), CON-0029 (Rights Verification & Labeling)
 
@@ -186,16 +186,16 @@ This document describes the system architecture for the Local Goods Discovery & 
 | **Partitioning** | Events table partitioned by month (if high volume) |
 | **Audit** | Append-only `audit_log` table; triggers on sensitive tables |
 
-### 4.2 Object Storage
+### 4.2 Media Storage and Delivery
 
 | Aspect | Decision |
 |--------|----------|
-| **Provider** | S3-compatible (MinIO, AWS S3, Cloudflare R2) |
-| **Structure** | `{bucket}/{vendor_id}/{entity_type}/{entity_id}/{variant_id}/{file}` |
-| **CDN** | Cloudflare/CloudFront; edge caching; signed URLs for private |
-| **Image Optimization** | On-upload: WebP/AVIF; responsive variants; max 20MB |
-| **Video Transcoding** | HLS/DASH; 360p/720p/1080p; max 100MB source |
-| **Metadata** | EXIF stripped; custom metadata in DB (dimensions, duration, format) |
+| **Provider** | Cloudinary for product images, transformations, and delivery (DEC-0016) |
+| **Metadata** | Keep provider, public ID, secure URL, ownership, and media status in PostgreSQL; never store image binaries in the database |
+| **Credentials** | Backend environment only; no Cloudinary API secret in browser bundles or `VITE_*` variables |
+| **Upload flow** | Not implemented in the catalogue slice; add only with authenticated authorization, validation, rights confirmation, moderation, and deletion lifecycle |
+| **Current demo assets** | Existing third-party sample image URLs remain external references and are not copied/uploaded without confirming rights |
+| **Video** | Not implied by the product-image provider decision; video processing requires its own approved implementation and operational review |
 
 ### 4.3 Cache Layer: Redis
 

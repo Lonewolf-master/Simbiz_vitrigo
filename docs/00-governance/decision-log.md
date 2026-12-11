@@ -170,7 +170,7 @@ This log records all approved product and architectural decisions for the Local 
 - **Title**: PostgreSQL for transactional data; JSONB for category-specific product attributes; object storage for media
 - **Status**: Confirmed
 - **Context**: Choose data platform
-- **Decision**: PostgreSQL for relational data (users, vendors, stores, products, reviews, social, permissions, audit). JSONB for product attributes validated against category definitions. Media binaries in object storage (S3-compatible); metadata and keys in database. CDN for delivery.
+- **Decision**: PostgreSQL for relational data (users, vendors, stores, products, reviews, social, permissions, audit). JSONB for product attributes validated against category definitions. Media binaries are stored in an external media provider; DEC-0016 selects Cloudinary and supersedes the earlier S3-compatible provider alternatives. Media identifiers and metadata remain in PostgreSQL.
 - **Rationale**: PostgreSQL maturity, JSONB flexibility, relational integrity, team familiarity; avoids schema changes for new categories
 - **Alternatives Considered**: MongoDB; DynamoDB; separate attribute tables
 - **Authority**: Tech Lead
@@ -284,6 +284,22 @@ This log records all approved product and architectural decisions for the Local 
 
 ---
 
+### DEC-0016: Cloudinary for Product Media
+- **Date**: 2026-12-11
+- **Title**: Cloudinary is the selected provider for product image storage, transformations, and delivery
+- **Status**: Confirmed
+- **Context**: The existing object-storage decision left the provider open among S3-compatible options. The user selected Cloudinary for this project.
+- **Decision**: Use Cloudinary for product-media storage and delivery. Keep Cloudinary credentials exclusively in backend environment configuration; never expose the API secret through Vite/browser variables. Store Cloudinary public IDs and secure URLs as media metadata in PostgreSQL. Do not upload the current third-party sample image URLs without confirming usage rights. The authenticated upload route and moderation workflow remain future work.
+- **Rationale**: Provides managed image storage, transformations, and delivery while keeping secrets server-side.
+- **Alternatives Considered**: The S3-compatible provider options previously listed under DEC-0009.
+- **Authority**: Product Owner (user direction, 2026-12-11)
+- **Affected Documents**:
+  - `02-domain-design/architecture.md`
+  - `02-domain-design/database-schema.md`
+  - `03-interfaces/media-content.md`
+  - `06-operations/configuration.md` (planned)
+- **Supersedes / Superseded By**: Supersedes only the provider alternatives for media storage in DEC-0009; PostgreSQL, JSONB, and the database decision remain unchanged.
+
 ## Decision Index
 
 | Decision ID | Title | Status | Date |
@@ -296,13 +312,14 @@ This log records all approved product and architectural decisions for the Local 
 | DEC-0006 | Value-First Monetization | Confirmed | 2025-01-15 |
 | DEC-0007 | Business Verification ≠ Training Certification | Confirmed | 2025-01-15 |
 | DEC-0008 | Modular Monolith First | Confirmed | 2025-01-15 |
-| DEC-0009 | PostgreSQL + JSONB + Object Storage | Confirmed | 2025-01-15 |
+| DEC-0009 | PostgreSQL + JSONB + Object Storage | Confirmed; media provider superseded by DEC-0016 | 2025-01-15 |
 | DEC-0010 | PWA as Primary Delivery | Confirmed | 2025-01-15 |
 | DEC-0011 | Event-Driven Analytics with Privacy | Confirmed | 2025-01-15 |
 | DEC-0012 | AI Marketing Studio Governance | Confirmed | 2025-01-15 |
 | DEC-0013 | Dynamic Category Attributes | Confirmed | 2025-01-15 |
 | DEC-0014 | Soft Deletion / Archival | Confirmed | 2025-01-15 |
 | DEC-0015 | Permission-Based Authorization | Confirmed | 2025-01-15 |
+| DEC-0016 | Cloudinary for Product Media | Confirmed | 2026-12-11 |
 
 ---
 
