@@ -1,0 +1,15 @@
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Local environment and secrets — keep the documented template tracked
+.env
+.env.*
+!.env.example
+
+# Runtime output
+*.log
+npm-debug.log*
+.DS_Store

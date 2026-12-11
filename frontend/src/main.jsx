@@ -7,6 +7,7 @@ import {
   Sparkles, Store, X
 } from 'lucide-react';
 import './styles.css';
+import { isValidPriceRange } from './utils/price-range.js';
 
 const categories = [
   { name: 'All goods', icon: Grid2X2 },
@@ -184,7 +185,7 @@ function App() {
   function applyPriceRange() {
     const min = priceDraft.min.trim();
     const max = priceDraft.max.trim();
-    if ((min && (!/^\\d+$/.test(min) || Number(min) < 0)) || (max && (!/^\\d+$/.test(max) || Number(max) < 0)) || (min && max && Number(min) > Number(max))) {
+    if (!isValidPriceRange(min, max)) {
       setPriceError('Enter whole-number prices, with the minimum no higher than the maximum.');
       return false;
     }

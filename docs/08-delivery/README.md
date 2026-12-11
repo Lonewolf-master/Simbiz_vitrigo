@@ -9,7 +9,7 @@ This README is the agent handoff for implementation work. Read it at the beginni
 3. [`../../Local_Goods_Platform_SRS_v0.1.docx`](../../Local_Goods_Platform_SRS_v0.1.docx) — full-system source baseline; it is a working draft pending stakeholder approval.
 4. [`../README.md`](../README.md) — current docs index and planned documentation areas.
 5. [`source-inventory.md`](source-inventory.md) — source files, authority classification, current implementation evidence, and known coverage gaps.
-6. [`implementation-todo.md`](implementation-todo.md) — authoritative implementation backlog (120 stable `TODO-XXXX` items).
+6. [`implementation-todo.md`](implementation-todo.md) — authoritative implementation backlog (144 stable `TODO-XXXX` items).
 7. [`CHANGELOG.md`](CHANGELOG.md) — chronological work log and previous-session handoff.
 8. Check `git status --short --branch`, the current branch/PR state, and relevant source files before starting.
 
@@ -21,12 +21,13 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 |---|---|
 | Date | 2026-12-11 (UTC) |
 | Branch | `arena/2ac0221c-simbiz-vitrigo` (active) |
-| Latest committed implementation | `558d515` — “Add API gateway and pilot core schema” |
+| Latest committed implementation | `6955cf4` — “Record draft gateway PR status” |
 | PR #3 | Merged into `main` |
 | PR #4 | Merged into `main`; frontend acceptance checkboxes remain open until the user reports test results |
 | PR #5 | Merged into `main` — PostgreSQL/Docker/seed follow-on |
-| Current PR | [#6](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/6), draft for the API gateway, pilot schema, and OpenAPI follow-on |
-| Local worktree | Gateway/OpenAPI and pilot-schema implementation is committed and pushed on this active branch. Docker is not installed in the sandbox; the live preview uses ephemeral PGlite, not persistent Docker PostgreSQL data. |
+| PR #6 | Merged into `main`; the user-acceptance TODOs remain open |
+| Current PR | None; the app-specific ignore rules are uncommitted on the active branch |
+| Local worktree | Gateway/OpenAPI and pilot-schema implementation is merged. MVC refactor, whole-number price validation, frontend unit tests, and app-specific `.gitignore` files are uncommitted on the active branch. Docker is not installed in the sandbox; the live preview uses ephemeral PGlite, not persistent Docker PostgreSQL data. |
 
 ### Prototype already present
 
