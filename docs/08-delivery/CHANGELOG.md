@@ -2,6 +2,14 @@
 
 This is an append-only work log for implementation and delivery-document changes. It helps a later agent resume without assuming that uncommitted work was merged. The canonical task list is [`implementation-todo.md`](implementation-todo.md); current setup instructions and required reading order are in [`README.md`](README.md).
 
+## 2026-12-11 — Draft PR opened on the active branch
+
+- At the user's request, committed the implementation/docs changes as `9e8e82f` (`Add discovery filters and installable offline frontend`) and pushed to `arena/2ac0221c-simbiz-vitrigo`.
+- Opened draft [PR #4](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/4) against `main`; no merge was performed. PR text explicitly says frontend acceptance is pending and warns not to merge before all ten tests pass.
+- No TODO-0121–0130 is checked complete yet. User browser-preview acceptance is still outstanding; TODO-0005–0010 remain open.
+- Internal validation recorded in the PR: API tests 8/8, frontend build, syntax checks, and `git diff --check` passed.
+- **Next:** user runs the ten frontend tests in the live preview; fix issues, then update TODO status and PR readiness only after their confirmation.
+
 ## 2026-12-11 — Ten-task frontend batch implemented; acceptance pending
 
 - The user chose a separate, requirement-traceable frontend batch TODO-0121–TODO-0130 and asked to keep TODO-0005–0010 open. The candidate batch was checked against the current discovery prototype; no parent production TODO was closed.

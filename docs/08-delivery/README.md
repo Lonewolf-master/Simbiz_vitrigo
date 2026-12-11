@@ -21,9 +21,10 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 |---|---|
 | Date | 2026-12-11 (UTC) |
 | Branch | `arena/2ac0221c-simbiz-vitrigo` (active) |
-| Latest committed implementation | `474c049` — “Build initial full-stack product discovery slice” |
+| Latest committed implementation | `9e8e82f` — “Add discovery filters and installable offline frontend” |
 | PR #3 | Merged into `main` |
-| Local worktree | Existing API/documentation changes plus the TODO-0121–0130 frontend slice are present and uncommitted. Nothing from this batch is in PR #3 or a new PR. |
+| Current PR | [#4](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/4), open as draft; frontend acceptance for TODO-0121–0130 is pending |
+| Local worktree | PR changes are committed and pushed. This follow-up handoff update will be committed separately on the same branch. |
 
 ### Prototype already present
 
