@@ -11,6 +11,10 @@
 
 This document defines the REST API contracts for the Local Goods Discovery & Vendor Commerce Platform. The API follows RESTful principles with JSON request/response bodies, standard HTTP status codes, and OAuth 2.0 / JWT-based authentication.
 
+> **Current implementation note (2026-12-11):** The running pilot exposes anonymous catalogue and health operations through the same-origin `/api/v1` gateway, with `/api` retained as a backward-compatible alias for the existing frontend. Implemented responses include an `X-Request-Id` response header; a valid caller-supplied value is preserved, otherwise the gateway generates a safe correlation ID. Planned authentication, write, social, and integration routes remain undocumented as implemented until their tasks and decisions are complete.
+
+The implemented gateway separates `GET /api/v1/live` process liveness from `GET /api/v1/health` database readiness. A live process may respond successfully while the database is unavailable; readiness is the deployment signal for serving catalogue traffic.
+
 ### 1.1 API Design Principles
 
 | Principle | Description |
@@ -415,6 +419,27 @@ List products for a store (vendor view - includes draft/archived).
 
 #### GET `/api/v1/products/{product_id}`
 Get public product detail.
+
+The implemented public catalogue detail response includes a seller-provided `availability` state (`in_stock`, `out_of_stock`, `pre_order`, or `discontinued`). This is descriptive catalogue data only; it is not inventory, ordering, fulfilment, or delivery functionality.
+
+Product detail may also include active read-only `variants` with a name, optional SKU, attributes, and optional price/currency override. Variant management remains outside the implemented anonymous API.
+
+Product detail also includes ordered read-only `media` references with provider, URL, alt text, media type, and primary-media metadata. Demo records use external image references; upload, transformation, moderation, and deletion APIs are not implemented.
+
+The public product detail uses the persisted catalogue `description`; clients must not replace it with a generic product narrative when a description is present.
+
+Product detail includes the persisted `updated_at` timestamp for freshness disclosure. It indicates catalogue record maintenance, not stock verification or a confirmed sale.
+
+The implemented public product list accepts `sort=recommended`, `sort=price_asc`, or `sort=rating_desc`. Other sort expressions are rejected; the API does not expose arbitrary SQL field ordering.
+
+Paginated product responses include `total`, `page`, `limit`, `total_pages`, and `has_next` so clients can render navigation without inferring the final page from the current result count.
+
+The implemented `GET /api/v1/stores` endpoint searches public stores by name, seller, city, or locality and returns the same pagination metadata plus a published product count. It is read-only and does not expose vendor administration.
+
+The implemented `GET /api/v1/categories/{slug}` endpoint exposes active category metadata and its public attribute schema. Category creation, editing, deactivation, and product-write validation APIs remain unimplemented.
+
+Product filtering accepts either the category display name or the canonical category slug returned by category metadata.
+Category-specific scalar attribute filtering is available with `attribute=key:value` when a category is selected, for example `GET /api/v1/products?category=Fashion&attribute=color:blue`. The public read contract rejects attribute filters without a category and does not expose arbitrary SQL/JSON expressions.
 
 **Response (200):**
 ```json

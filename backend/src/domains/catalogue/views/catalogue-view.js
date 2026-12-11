@@ -6,11 +6,15 @@ export const productListView = ({ result, page, limit }) => ({
     total: result.total,
     page,
     limit,
+    total_pages: Math.ceil(result.total / limit),
+    has_next: page < Math.ceil(result.total / limit),
     source: 'postgresql',
   },
 });
 
 export const productDetailView = (product) => ({ data: product });
+
+export const storeDetailView = (store) => ({ data: store });
 
 export const errorView = (code, message) => ({
   error: { code, message },

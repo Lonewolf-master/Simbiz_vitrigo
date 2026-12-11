@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createApp } from '../src/app.js';
-import { demoProducts } from '../src/demo/catalogue.js';
+import { demoProducts, slugify } from '../src/demo/catalogue.js';
 
 let server;
 let baseUrl;
@@ -9,18 +9,45 @@ let baseUrl;
 const repository = {
   async health() { return true; },
   async categories() { return ['All goods', ...new Set(demoProducts.map(({ category }) => category))]; },
-  async list({ query, category, minPrice, maxPrice, limit, offset }) {
+  async findCategoryBySlug(slug) {
+    const product = demoProducts.find(({ category }) => category.toLowerCase().replaceAll(' ', '-') === slug);
+    return product ? { slug, name: product.category, attribute_schema: { type: 'object' } } : null;
+  },
+  async list({ query, category, minPrice, maxPrice, availability, sort = 'recommended', attributeKey, attributeValue, limit, offset }) {
     const normalizedQuery = query.toLowerCase();
     const filtered = demoProducts.filter((product) => {
       const searchable = `${product.name} ${product.category} ${product.store} ${product.city} ${product.distance}`.toLowerCase();
-      return (!category || category.toLowerCase() === 'all goods' || product.category.toLowerCase() === category.toLowerCase())
+      return (!category || category.toLowerCase() === 'all goods' || product.category.toLowerCase() === category.toLowerCase() || slugify(product.category) === category.toLowerCase())
         && (!normalizedQuery || searchable.includes(normalizedQuery))
         && (minPrice === null || product.price >= minPrice)
-        && (maxPrice === null || product.price <= maxPrice);
+        && (maxPrice === null || product.price <= maxPrice)
+        && (!availability || (product.availability ?? 'in_stock') === availability)
+        && (!attributeKey || String(product.attributes?.[attributeKey]) === attributeValue);
     });
-    return { data: filtered.slice(offset, offset + limit), total: filtered.length };
+    const sorted = [...filtered].sort((a, b) => sort === 'price_asc' ? a.price - b.price : sort === 'rating_desc' ? b.rating - a.rating : Number(a.id) - Number(b.id));
+    return { data: sorted.slice(offset, offset + limit).map((product) => ({ ...product, availability: product.availability ?? 'in_stock' })), total: filtered.length };
   },
-  async findById(id) { return demoProducts.find(({ id: productId }) => productId === id) ?? null; },
+  async findById(id) {
+    const product = demoProducts.find(({ id: productId }) => productId === id);
+    return product ? { ...product, description: 'Illustrative demo listing for the local discovery preview.', updated_at: '2026-12-11T00:00:00.000Z', availability: product.availability ?? 'in_stock', variants: product.variants ?? [], media: [{ id: `media-${id}`, provider: 'external-demo', url: product.image, alt_text: product.name, media_type: 'image', sort_order: 0, is_primary: true }] } : null;
+  },
+  async findStoreBySlug(slug) {
+    const storeProducts = demoProducts.filter(({ store }) => store.toLowerCase().replaceAll(' ', '-') === slug);
+    if (!storeProducts.length) return null;
+    const product = storeProducts[0];
+    return {
+      slug,
+      name: product.store,
+      city: product.city,
+      locality: product.distance,
+      seller: product.seller,
+      products: storeProducts,
+    };
+  },
+  async listStores({ query, limit, offset }) {
+    const stores = [...new Map(demoProducts.filter((product) => !query || `${product.store} ${product.city} ${product.distance} ${product.seller}`.toLowerCase().includes(query.toLowerCase())).map((product) => [product.store, product])).values()];
+    return { data: stores.slice(offset, offset + limit).map((product) => ({ slug: product.store.toLowerCase().replaceAll(' ', '-'), name: product.store, city: product.city, locality: product.distance, seller: product.seller, product_count: demoProducts.filter(({ store }) => store === product.store).length })), total: stores.length };
+  },
 };
 
 const app = createApp(repository);
@@ -45,6 +72,32 @@ test('health reports the API and configured data source are ready', async () => 
   assert.equal(response.status, 200);
   assert.equal(body.status, 'ok');
   assert.equal(body.mode, 'postgresql');
+  assert.match(response.headers.get('x-request-id'), /^[A-Za-z0-9._:-]{1,100}$/);
+});
+
+test('liveness reports a running gateway without requiring the database', async () => {
+  const { response, body } = await get('/api/live');
+  assert.equal(response.status, 200);
+  assert.deepEqual(body, {
+    status: 'ok',
+    service: 'simbiz-api-gateway',
+  });
+});
+
+test('versioned gateway alias serves the same public health and catalogue routes', async () => {
+  const health = await get('/api/v1/health');
+  assert.equal(health.response.status, 200);
+  const products = await get('/api/v1/products?limit=1');
+  assert.equal(products.response.status, 200);
+  assert.equal(products.body.data.length, 1);
+});
+
+test('preserves a safe caller request ID for correlation', async () => {
+  const response = await fetch(`${baseUrl}/api/health`, {
+    headers: { 'X-Request-Id': 'team-test-001' },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-request-id'), 'team-test-001');
 });
 
 test('categories are derived from the catalogue repository', async () => {
@@ -54,11 +107,59 @@ test('categories are derived from the catalogue repository', async () => {
   assert.ok(body.data.includes('Fashion'));
 });
 
+test('category detail exposes the public attribute schema', async () => {
+  const { response, body } = await get('/api/categories/electronics');
+  assert.equal(response.status, 200);
+  assert.equal(body.data.name, 'Electronics');
+  assert.equal(body.data.attribute_schema.type, 'object');
+});
+
+test('unknown category detail returns a stable not-found response', async () => {
+  const { response, body } = await get('/api/categories/not-a-category');
+  assert.equal(response.status, 404);
+  assert.equal(body.error.code, 'CATEGORY_NOT_FOUND');
+});
+
 test('catalogue supports case-insensitive text search', async () => {
   const { response, body } = await get('/api/products?q=RAFFIA');
   assert.equal(response.status, 200);
   assert.equal(body.meta.total, 1);
   assert.equal(body.data[0].id, '1');
+});
+
+test('product details include category-specific demo attributes', async () => {
+  const { response, body } = await get('/api/products/2');
+  assert.equal(response.status, 200);
+  assert.equal(body.data.attributes.condition, 'new');
+  assert.equal(body.data.attributes.warranty_months, 12);
+  assert.equal(body.data.description, 'Illustrative demo listing for the local discovery preview.');
+  assert.equal(body.data.updated_at, '2026-12-11T00:00:00.000Z');
+  assert.equal(body.data.variants.length, 2);
+  assert.equal(body.data.variants[0].name, 'Black');
+  assert.equal(body.data.media[0].url, demoProducts[1].image);
+  assert.equal(body.data.media[0].is_primary, true);
+});
+
+test('public store detail returns the store and published products', async () => {
+  const { response, body } = await get('/api/stores/mboa-woven');
+  assert.equal(response.status, 200);
+  assert.equal(body.data.slug, 'mboa-woven');
+  assert.equal(body.data.products.length, 1);
+  assert.equal(body.data.products[0].id, '1');
+});
+
+test('public store search returns paginated matching stores', async () => {
+  const { response, body } = await get('/api/stores?q=tech&limit=1');
+  assert.equal(response.status, 200);
+  assert.equal(body.meta.total, 1);
+  assert.equal(body.data[0].slug, 'tech-corner-cm');
+  assert.equal(body.data[0].product_count, 1);
+});
+
+test('unknown store returns a stable not-found response', async () => {
+  const { response, body } = await get('/api/stores/not-a-store');
+  assert.equal(response.status, 404);
+  assert.equal(body.error.code, 'STORE_NOT_FOUND');
 });
 
 test('catalogue filters by category and paginates', async () => {
@@ -67,6 +168,28 @@ test('catalogue filters by category and paginates', async () => {
   assert.equal(body.meta.total, 2);
   assert.equal(body.data.length, 1);
   assert.equal(body.data[0].id, '6');
+  assert.equal(body.meta.total_pages, 2);
+  assert.equal(body.meta.has_next, false);
+});
+
+test('catalogue accepts canonical category slugs', async () => {
+  const { response, body } = await get('/api/products?category=home-living');
+  assert.equal(response.status, 200);
+  assert.equal(body.meta.total, 2);
+  assert.ok(body.data.every(({ category }) => category === 'Home & living'));
+});
+
+test('catalogue filters by a category attribute', async () => {
+  const { response, body } = await get('/api/products?category=Fashion&attribute=color:blue');
+  assert.equal(response.status, 200);
+  assert.deepEqual(body.data.map(({ id }) => id), ['6']);
+});
+
+test('catalogue reports next-page metadata on the first page', async () => {
+  const { response, body } = await get('/api/products?limit=3&page=1');
+  assert.equal(response.status, 200);
+  assert.equal(body.meta.total_pages, 3);
+  assert.equal(body.meta.has_next, true);
 });
 
 test('catalogue filters by inclusive price range', async () => {
@@ -74,6 +197,38 @@ test('catalogue filters by inclusive price range', async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(body.data.map(({ id }) => id), ['1', '4', '6']);
   assert.equal(body.meta.total, 3);
+});
+
+test('catalogue filters by availability state', async () => {
+  const { response, body } = await get('/api/products?availability=in_stock');
+  assert.equal(response.status, 200);
+  assert.equal(body.meta.total, 8);
+  assert.ok(body.data.every(({ availability }) => availability === 'in_stock'));
+});
+
+test('catalogue supports explicit sort modes', async () => {
+  const { response, body } = await get('/api/products?sort=price_asc&limit=2');
+  assert.equal(response.status, 200);
+  assert.deepEqual(body.data.map(({ id }) => id), ['8', '5']);
+});
+
+test('invalid sort modes are rejected', async () => {
+  const { response, body } = await get('/api/products?sort=popular');
+  assert.equal(response.status, 400);
+  assert.equal(body.error.code, 'INVALID_QUERY');
+});
+
+test('invalid availability filters are rejected', async () => {
+  const { response, body } = await get('/api/products?availability=unknown');
+  assert.equal(response.status, 400);
+  assert.equal(body.error.code, 'INVALID_QUERY');
+});
+
+test('attribute filters require a category and a safe key/value format', async () => {
+  const missingCategory = await get('/api/products?attribute=color:blue');
+  assert.equal(missingCategory.response.status, 400);
+  const invalidFormat = await get('/api/products?category=Fashion&attribute=color=blue');
+  assert.equal(invalidFormat.response.status, 400);
 });
 
 test('invalid price ranges are rejected with a structured error', async () => {
@@ -98,8 +253,9 @@ test('gateway publishes OpenAPI for only the implemented routes', async () => {
   const { response, body } = await get('/api/openapi.json');
   assert.equal(response.status, 200);
   assert.equal(body.openapi, '3.0.3');
-  assert.deepEqual(Object.keys(body.paths).sort(), ['/categories', '/health', '/products', '/products/{id}']);
-  assert.equal(body.servers[0].url, '/api');
+  assert.deepEqual(Object.keys(body.paths).sort(), ['/categories', '/categories/{slug}', '/health', '/live', '/products', '/products/{id}', '/stores', '/stores/{slug}']);
+  assert.equal(body.servers[0].url, '/api/v1');
+  assert.equal(body.servers[1].url, '/api');
 });
 
 test('Swagger UI is served by the same-origin gateway', async () => {
@@ -113,4 +269,5 @@ test('unknown gateway routes return a JSON not-found response', async () => {
   const { response, body } = await get('/api/planned-domain-route');
   assert.equal(response.status, 404);
   assert.equal(body.error.code, 'NOT_FOUND');
+  assert.equal(body.error.request_id, response.headers.get('x-request-id'));
 });

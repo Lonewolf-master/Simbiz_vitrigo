@@ -15,7 +15,7 @@ This document describes the system architecture for the Local Goods Discovery & 
 
 The running backend is a single Node.js/Express modular monolith using MVC layers inside its bounded domains. The `/api` gateway is the only frontend-facing backend entry point. Catalogue routes map HTTP operations to controllers; controllers validate requests and coordinate the catalogue model/repository; JSON view helpers shape public responses. PostgreSQL access remains in the catalogue model. In this JSON API, the view layer serializes response representations rather than rendering server-side HTML templates. These are in-process module boundaries, not network hops or separately deployable microservices. The implemented public route contract is published at `/api/openapi.json` and rendered by Swagger UI at `/api/docs/`.
 
-Only implemented operations are included in OpenAPI: `GET /api/health`, `GET /api/categories`, `GET /api/products`, and `GET /api/products/{id}`. Identity/authentication, vendor administration, product write/media upload, variants, follows, likes, saves, reviews, moderation, analytics, checkout and payments are not exposed by this gateway. Migration 0002 establishes some pilot persistence tables without implying those operations exist. Do not add frontend dependencies on undocumented routes.
+Only implemented operations are included in OpenAPI: `GET /api/health`, `GET /api/categories`, `GET /api/products`, `GET /api/products/{id}`, and `GET /api/stores/{slug}`. Product detail may include active read-only variant metadata; variant writes, identity/authentication, vendor administration, product write/media upload, follows, likes, saves, reviews, moderation, analytics, checkout and payments are not exposed by this gateway. Migration 0002 establishes some pilot persistence tables without implying those write operations exist. Do not add frontend dependencies on undocumented routes.
 
 ### 1.2 Architectural Principles
 
@@ -28,6 +28,24 @@ Only implemented operations are included in OpenAPI: `GET /api/health`, `GET /ap
 | **Unified Identity** | Single user account; vendor capability additive via onboarding | DEC-0001 |
 | **Privacy by Design** | Anonymous session IDs; aggregated analytics; no message bodies in events | DEC-0011, SEC-0001–SEC-0006 |
 | **PWA-First** | Responsive, installable PWA sharing backend across mobile and desktop | DEC-0010 |
+
+### 1.3 Modular Monolith Boundaries
+
+The following bounded domains are in-process modules. They communicate through explicit application interfaces and must not import another domain's database tables or mutate another domain's persistence directly. The API gateway is the only frontend-facing composition point.
+
+| Domain | Owns | Allowed dependencies |
+|---|---|---|
+| Identity & Access | Users, sessions, roles, permissions | Shared configuration and audit interfaces |
+| Vendor & Store | Vendor profiles, main/sub-store hierarchy, vendor settings | Identity user reference, audit interfaces |
+| Catalogue | Categories, attributes, products, variants, publication state | Vendor/store interfaces, media metadata interface |
+| Discovery | Search, feeds, ranking, public projections | Catalogue and social read interfaces |
+| Social & Reviews | Follows, likes, saves, comments, reviews | Identity and public catalogue interfaces |
+| Content & Media | Media metadata, upload jobs, moderation state | Catalogue ownership interface, object-storage adapter |
+| Contact & Messaging | Contact configuration, click events, inquiry outcomes | Identity, vendor/store, analytics event interface |
+| Analytics & Intelligence | Events, aggregates, vendor/platform reports | Versioned event interfaces only |
+| Administration & Support | Reports, moderation, support cases, audit review | All domains through explicit interfaces |
+
+New code must preserve these boundaries even while the modules remain deployed as one process.
 
 ---
 

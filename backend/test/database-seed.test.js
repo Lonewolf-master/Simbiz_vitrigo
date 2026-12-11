@@ -59,7 +59,7 @@ test('pilot/core migration creates bounded-context tables without exposing unimp
   const migrationRows = await database.query(
     'SELECT count(*)::int AS total FROM schema_migrations',
   );
-  assert.equal(migrationRows.rows[0].total, 2);
+    assert.equal(migrationRows.rows[0].total, 6);
 });
 
 test('initial migration creates the catalogue schema and seed is repeatable', async () => {
@@ -97,6 +97,14 @@ test('initial migration creates the catalogue schema and seed is repeatable', as
   assert.deepEqual(demoMedia.rows, [
     { media_provider: 'external-demo', media_public_id: null },
   ]);
+  const attributes = await database.query(`
+    SELECT c.attribute_schema, p.attributes
+    FROM products p
+    JOIN categories c ON c.id = p.category_id
+    WHERE p.demo_key = '2'
+  `);
+  assert.equal(attributes.rows[0].attribute_schema.type, 'object');
+  assert.equal(attributes.rows[0].attributes.condition, 'new');
 
   const repository = createCatalogueModel(database);
   assert.ok((await repository.categories()).includes('Fashion'));
@@ -110,6 +118,7 @@ test('initial migration creates the catalogue schema and seed is repeatable', as
   });
   assert.equal(search.total, 1);
   assert.equal(search.data[0].id, '1');
+  assert.equal(search.data[0].image_alt_text, 'Handwoven raffia market tote');
   const priceRange = await repository.list({
     query: '',
     category: '',
@@ -125,5 +134,34 @@ test('initial migration creates the catalogue schema and seed is repeatable', as
   assert.equal(
     (await repository.findById('2')).name,
     'Everyday wireless headphones',
+  );
+  assert.equal((await repository.findById('1')).availability, 'in_stock');
+  assert.deepEqual(
+    (await repository.findById('2')).variants.map(({ name, attributes }) => ({ name, attributes })),
+    [
+      { name: 'Black', attributes: { color: 'black' } },
+      { name: 'White', attributes: { color: 'white' } },
+    ],
+  );
+  await assert.rejects(
+    database.query("INSERT INTO products (demo_key, store_id, category_id, name, price_amount, currency, image_url, tag, demo_rating, demo_review_count, availability) SELECT 'invalid-availability', store_id, category_id, 'Invalid', 1, 'XAF', 'https://example.test/image.jpg', 'Demo', 0, 0, 'unknown' FROM products LIMIT 1"),
+    /products_availability_allowed/,
+  );
+
+  await assert.rejects(
+    database.query("INSERT INTO categories (slug, name) VALUES ('', 'Invalid category')"),
+    /categories_slug_nonempty/,
+  );
+
+  const storeOwners = await database.query(
+    'SELECT id, vendor_id FROM stores WHERE is_demo = TRUE ORDER BY slug LIMIT 2',
+  );
+  await assert.rejects(
+    database.query(
+      `INSERT INTO stores (vendor_id, parent_store_id, slug, name, city, locality, is_demo)
+       VALUES ($1, $2, $3, $4, $5, $6, TRUE)`,
+      [storeOwners.rows[0].vendor_id, storeOwners.rows[1].id, 'invalid-child-store', 'Invalid child', 'Yaoundé', 'Demo'],
+    ),
+    /same vendor/,
   );
 });

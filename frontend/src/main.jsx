@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  ArrowDownUp, ArrowRight, BadgeCheck, Bookmark, Check, ChevronDown,
+  ArrowDownUp, ArrowRight, BadgeCheck, Bookmark, Check, ChevronDown, Download,
   CircleHelp, Compass, Grid2X2, Heart, Home, Leaf, MapPin,
   MessageCircle, Plus, Search, ShieldCheck, SlidersHorizontal,
   Sparkles, Store, X
 } from 'lucide-react';
 import './styles.css';
 import { isValidPriceRange } from './utils/price-range.js';
+
+const API_BASE = '/api/v1';
 
 const categories = [
   { name: 'All goods', icon: Grid2X2 },
@@ -20,6 +22,13 @@ const categories = [
 ];
 
 const formatPrice = (amount) => new Intl.NumberFormat('fr-CM').format(amount);
+const formatAvailability = (value) => ({
+  in_stock: 'Available from vendor',
+  out_of_stock: 'Currently unavailable',
+  pre_order: 'Available for pre-order',
+  discontinued: 'No longer listed by vendor',
+}[value] ?? 'Availability not provided');
+const formatUpdatedAt = (value) => value ? `Updated ${new Intl.DateTimeFormat('en-CM', { dateStyle: 'medium' }).format(new Date(value))}` : 'Update date not provided';
 
 
 function Brand() {
@@ -41,44 +50,109 @@ function Sidebar({ active, setActive, onVendor, savedCount }) {
   </aside>;
 }
 
-function Header({ query, setQuery, onVendor }) {
+function Header({ query, setQuery, onVendor, onInstall, searchInputRef }) {
   return <header className="topbar">
     <div className="mobile-brand"><Brand /></div>
-    <div className="search-box"><Search size={18} /><input aria-label="Search products and stores" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products, stores, or a little inspiration..." />{query && <button className="search-clear" aria-label="Clear search" onClick={() => setQuery('')}><X size={15}/></button>}<kbd>⌘ K</kbd></div>
-    <div className="header-actions"><button className="location-mobile"><MapPin size={16}/><span>Yaoundé</span><ChevronDown size={14}/></button><button className="help-button" aria-label="Help"><CircleHelp size={19}/></button><button className="sign-in" onClick={onVendor}>Sign in</button><button className="avatar-button" onClick={onVendor}>A</button></div>
+    <div className="search-box"><Search size={18} /><input ref={searchInputRef} aria-label="Search products and stores" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products, stores, or a little inspiration..." />{query && <button className="search-clear" aria-label="Clear search" onClick={() => setQuery('')}><X size={15}/></button>}<kbd>Ctrl K</kbd></div>
+    <div className="header-actions"><button className="location-mobile"><MapPin size={16}/><span>Yaoundé</span><ChevronDown size={14}/></button>{onInstall && <button className="install-button" onClick={onInstall}><Download size={15}/> Install</button>}<button className="help-button" aria-label="Help"><CircleHelp size={19}/></button><button className="sign-in" onClick={onVendor}>Sign in</button><button className="avatar-button" onClick={onVendor}>A</button></div>
   </header>;
 }
 
 function ProductCard({ product, liked, saved, onLike, onSave, onOpen }) {
   return <article className="product-card">
     <button className="product-image-button" onClick={onOpen} aria-label={`View ${product.name}`}>
-      <img src={product.image} alt={product.name} loading="lazy" />
+      <img src={product.image} alt={product.image_alt_text || product.name} loading="lazy" />
       <span className="product-tag">{product.tag}</span>
     </button>
-    <button className={`save-btn ${saved ? 'active' : ''}`} onClick={(e) => { e.stopPropagation(); onSave(); }} aria-label={saved ? 'Remove from saved' : 'Save product'} aria-pressed={saved}><Bookmark size={17} fill={saved ? 'currentColor' : 'none'} /></button>
+    <button className={`save-btn ${saved ? 'active' : ''}`} onClick={(e) => { e.stopPropagation(); onSave(); }} aria-label={saved ? `Remove ${product.name} from saved finds` : `Save ${product.name}`} aria-pressed={saved}><Bookmark size={17} fill={saved ? 'currentColor' : 'none'} /></button>
     <div className="product-info">
       <div className="product-vendor"><span className="vendor-dot">{product.store[0]}</span><span>{product.store}</span><BadgeCheck size={14} className="verified-icon" /></div>
       <button className="product-title" onClick={onOpen}>{product.name}</button>
       <div className="product-meta"><span className="product-price">{formatPrice(product.price)} <small>FCFA</small></span><span className="product-rating">★ {product.rating} <small>({product.reviews})</small></span></div>
       <div className="product-location"><MapPin size={13}/>{product.distance}, {product.city}</div>
-      <button className={`like-line ${liked ? 'liked' : ''}`} onClick={onLike} aria-pressed={liked}><Heart size={15} fill={liked ? 'currentColor' : 'none'} />{liked ? 'Liked' : 'Like this find'}</button>
+      <button className={`like-line ${liked ? 'liked' : ''}`} onClick={onLike} aria-label={liked ? `Unlike ${product.name}` : `Like ${product.name}`} aria-pressed={liked}><Heart size={15} fill={liked ? 'currentColor' : 'none'} />{liked ? 'Liked' : 'Like this find'}</button>
     </div>
   </article>;
 }
 
-function ProductModal({ product, onClose, onContact, modalRef }) {
+function useDialogKeyboard(onClose, dialogRef) {
+  useEffect(() => {
+    const getFocusable = () => [...(dialogRef.current?.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])') ?? [])];
+    getFocusable()[0]?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = getFocusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [dialogRef, onClose]);
+}
+
+function ProductModal({ product, onClose, onContact, onStore, modalRef }) {
   if (!product) return null;
+  const attributes = Object.entries(product.attributes ?? {});
+  const variants = product.variants ?? [];
+  const primaryMedia = product.media?.find(({ is_primary: isPrimary }) => isPrimary) ?? product.media?.[0];
   return <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
     <section ref={modalRef} className="product-modal" role="dialog" aria-modal="true" aria-label={product.name} tabIndex={-1}>
       <button className="modal-close" onClick={onClose} aria-label="Close"><X size={20}/></button>
-      <div className="modal-photo"><img src={product.image} alt={product.name}/><span className="product-tag">{product.tag}</span></div>
-      <div className="modal-copy"><div className="product-vendor"><span className="vendor-dot">{product.store[0]}</span><span>{product.store}</span><BadgeCheck size={14} className="verified-icon" /></div><h2>{product.name}</h2><div className="modal-price">{formatPrice(product.price)} <span>FCFA</span></div><div className="modal-rating">★ {product.rating} <span>· {product.reviews} reviews</span></div><p className="modal-description">A lovely find from a local vendor. Reach out to the seller for details about this item, current availability, and how to arrange a purchase.</p><div className="vendor-detail"><div className="seller-avatar">{product.seller.split(' ').map(x=>x[0]).join('')}</div><div><b>{product.seller}</b><small><MapPin size={12}/> {product.distance}, {product.city}</small></div><span className="seller-note">Local vendor</span></div><button className="contact-button" onClick={() => onContact(product)}><MessageCircle size={17}/> Contact vendor <ArrowRight size={16}/></button><p className="transaction-note"><ShieldCheck size={15}/> You and the vendor arrange any transaction directly. Simbiz doesn’t process product payments or manage delivery.</p></div>
+      <div className="modal-photo"><img src={primaryMedia?.url ?? product.image} alt={primaryMedia?.alt_text ?? product.name}/><span className="product-tag">{product.tag}</span></div>
+      <div className="modal-copy"><button className="product-vendor vendor-link" onClick={() => onStore(product)}><span className="vendor-dot">{product.store[0]}</span><span>{product.store}</span><BadgeCheck size={14} className="verified-icon" /></button><h2>{product.name}</h2><div className="modal-price">{formatPrice(product.price)} <span>FCFA</span></div><div className="modal-rating">★ {product.rating} <span>· {product.reviews} reviews</span></div><p className="availability-state" data-state={product.availability}>{formatAvailability(product.availability)} · {formatUpdatedAt(product.updated_at)}</p><p className="modal-description">{product.description || 'The vendor has not added a description yet.'}</p>{attributes.length > 0 && <div className="attribute-list"><strong>Product details</strong>{attributes.map(([key, value]) => <div key={key}><span>{key.replaceAll('_', ' ')}</span><b>{Array.isArray(value) ? value.join(', ') : String(value)}</b></div>)}</div>}{variants.length > 0 && <div className="attribute-list"><strong>Available options</strong>{variants.map((variant) => <div key={variant.id}><span>{variant.name}</span><b>{variant.price === null ? 'Ask vendor' : `${formatPrice(variant.price)} ${variant.currency}`}</b></div>)}</div>}<div className="vendor-detail"><div className="seller-avatar">{product.seller.split(' ').map(x=>x[0]).join('')}</div><div><b>{product.seller}</b><small><MapPin size={12}/> {product.distance}, {product.city}</small></div><span className="seller-note">Local vendor</span></div><button className="contact-button" onClick={() => onContact(product)}><MessageCircle size={17}/> Contact vendor <ArrowRight size={16}/></button><p className="transaction-note"><ShieldCheck size={15}/> You and the vendor arrange any transaction directly. Simbiz doesn’t process product payments or manage delivery.</p></div>
     </section>
   </div>;
 }
 
+function StoreModal({ storeSlug, onClose, onProduct }) {
+  const [state, setState] = useState({ status: 'loading', store: null });
+  const dialogRef = useRef(null);
+  useDialogKeyboard(onClose, dialogRef);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`${API_BASE}/stores/${encodeURIComponent(storeSlug)}`, { signal: controller.signal })
+      .then((response) => { if (!response.ok) throw new Error('Store request failed'); return response.json(); })
+      .then(({ data }) => setState({ status: 'ready', store: data }))
+      .catch((error) => { if (error.name !== 'AbortError') setState({ status: 'error', store: null }); });
+    return () => controller.abort();
+  }, [storeSlug]);
+
+  return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section ref={dialogRef} className="small-modal store-modal" role="dialog" aria-modal="true" aria-label="Store details" tabIndex={-1}>
+      <button className="modal-close" onClick={onClose} aria-label="Close"><X size={20}/></button>
+      {state.status === 'loading' && <><div className="loading-mark"/><h2>Opening store…</h2></>}
+      {state.status === 'error' && <><div className="modal-symbol"><CircleHelp size={24}/></div><h2>Store unavailable</h2><p className="small-modal-desc">This public store could not be loaded.</p></>}
+      {state.status === 'ready' && <><p className="section-kicker">PUBLIC STOREFRONT</p><h2>{state.store.name}</h2><p className="small-modal-desc">{state.store.seller} · {state.store.locality}, {state.store.city}</p><div className="store-product-list">{state.store.products.map((product) => <button className="store-product-link" key={product.id} onClick={() => onProduct(product)}><span>{product.name}</span><b>{formatPrice(product.price)} FCFA</b></button>)}</div><p className="transaction-note"><ShieldCheck size={15}/> Contact the vendor directly. Simbiz does not process payments or manage delivery.</p></>}
+    </section>
+  </div>;
+}
+
+function StoreSearchResults({ stores, meta, onOpen, onPage }) {
+  if (!stores.length) return null;
+  return <section className="store-search-section"><div className="section-heading"><div><p className="section-kicker">PUBLIC STORES</p><h2>Store results</h2></div></div><div className="store-search-grid">{stores.map((store) => <button className="store-search-card" key={store.slug} onClick={() => onOpen(store)}><span className="vendor-dot">{store.name[0]}</span><span className="store-search-copy"><b>{store.name}</b><small>{store.seller} · {store.locality}, {store.city}</small></span><span className="store-search-count">{store.product_count} goods</span></button>)}</div>{meta?.total_pages > 1 && <nav className="pagination-controls" aria-label="Store result pages"><button type="button" onClick={() => onPage(meta.page - 1)} disabled={meta.page <= 1}>Previous</button><span aria-live="polite">Page {meta.page} of {meta.total_pages}</span><button type="button" onClick={() => onPage(meta.page + 1)} disabled={!meta.has_next}>Next</button></nav>}</section>;
+}
+
+function PaginationControls({ meta, onPage }) {
+  if (!meta || meta.total_pages <= 1) return null;
+  return <nav className="pagination-controls" aria-label="Catalogue pages">
+    <button type="button" onClick={() => onPage(meta.page - 1)} disabled={meta.page <= 1}>Previous</button>
+    <span aria-live="polite">Page {meta.page} of {meta.total_pages}</span>
+    <button type="button" onClick={() => onPage(meta.page + 1)} disabled={!meta.has_next}>Next</button>
+  </nav>;
+}
+
 function VendorModal({ onClose }) {
-  return <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="small-modal" role="dialog" aria-modal="true" aria-label="Vendor access"><button className="modal-close" onClick={onClose} aria-label="Close"><X size={20}/></button><div className="modal-symbol"><Store size={24}/></div><p className="section-kicker">SELL WITH SIMBIZ</p><h2>Bring your good things<br/>to the neighbourhood.</h2><p className="small-modal-desc">Vendor onboarding is part of the next build milestone. This preview uses sample listings and isn’t connected to accounts yet.</p><div className="notice-box"><Sparkles size={17}/><span>Join the pilot waitlist and we’ll let you know when vendor setup opens.</span></div><label className="email-label" htmlFor="vendor-email">Email address</label><div className="email-row"><input id="vendor-email" type="email" placeholder="you@example.com"/><button onClick={onClose}>Notify me <ArrowRight size={15}/></button></div><small className="demo-footnote">Demo only — your email won’t be sent or stored.</small></section></div>;
+  const dialogRef = useRef(null);
+  useDialogKeyboard(onClose, dialogRef);
+  return <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section ref={dialogRef} className="small-modal" role="dialog" aria-modal="true" aria-label="Vendor access" tabIndex={-1}><button className="modal-close" onClick={onClose} aria-label="Close"><X size={20}/></button><div className="modal-symbol"><Store size={24}/></div><p className="section-kicker">SELL WITH SIMBIZ</p><h2>Bring your good things<br/>to the neighbourhood.</h2><p className="small-modal-desc">Vendor onboarding is part of the next build milestone. This preview uses sample listings and isn’t connected to accounts yet.</p><div className="notice-box"><Sparkles size={17}/><span>Join the pilot waitlist and we’ll let you know when vendor setup opens.</span></div><label className="email-label" htmlFor="vendor-email">Email address</label><div className="email-row"><input id="vendor-email" type="email" placeholder="you@example.com"/><button onClick={onClose}>Notify me <ArrowRight size={15}/></button></div><small className="demo-footnote">Demo only — your email won’t be sent or stored.</small></section></div>;
 }
 
 function App() {
@@ -86,39 +160,71 @@ function App() {
   const [category, setCategory] = useState('All goods');
   const [feed, setFeed] = useState('For you');
   const [products, setProducts] = useState([]);
+  const [productMeta, setProductMeta] = useState(null);
+  const [productPage, setProductPage] = useState(1);
+  const [stores, setStores] = useState([]);
+  const [storeMeta, setStoreMeta] = useState(null);
+  const [storePage, setStorePage] = useState(1);
   const [apiCategories, setApiCategories] = useState(categories.map(({ name }) => name));
   const [apiState, setApiState] = useState('loading');
+  const [apiError, setApiError] = useState('');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [installPrompt, setInstallPrompt] = useState(null);
   const [networkAttempt, setNetworkAttempt] = useState(0);
   const productModalRef = useRef(null);
+  const searchInputRef = useRef(null);
   const lastFocusedElementRef = useRef(null);
   const [liked, setLiked] = useState(['2', '4']);
   const [saved, setSaved] = useState(['1', '3', '6']);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedStoreSlug, setSelectedStoreSlug] = useState(null);
   const [vendorOpen, setVendorOpen] = useState(false);
   const [toast, setToast] = useState('');
   const [sortOpen, setSortOpen] = useState(false);
   const [sort, setSort] = useState('Recommended');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
+  const [availability, setAvailability] = useState('');
+  const [attributeFilter, setAttributeFilter] = useState('');
   const [priceDraft, setPriceDraft] = useState({ min: '', max: '' });
   const [filterOpen, setFilterOpen] = useState(false);
   const [priceError, setPriceError] = useState('');
 
   useEffect(() => {
-    fetch('/api/categories')
+    fetch(`${API_BASE}/categories`)
       .then((response) => { if (!response.ok) throw new Error('Category request failed'); return response.json(); })
       .then(({ data }) => setApiCategories(data))
       .catch(() => setApiCategories(['All goods', ...new Set(products.map(({ category: itemCategory }) => itemCategory))]));
   }, []);
 
   useEffect(() => {
+    const focusSearch = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', focusSearch);
+    return () => window.removeEventListener('keydown', focusSearch);
+  }, []);
+
+  useEffect(() => {
     const updateOnline = () => { setIsOnline(navigator.onLine); if (navigator.onLine) setNetworkAttempt((attempt) => attempt + 1); };
     window.addEventListener('online', updateOnline);
     window.addEventListener('offline', updateOnline);
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
-    return () => { window.removeEventListener('online', updateOnline); window.removeEventListener('offline', updateOnline); };
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').then((registration) => registration.update()).catch(() => {});
+    const onBeforeInstallPrompt = (event) => { event.preventDefault(); setInstallPrompt(event); };
+    const onInstalled = () => setInstallPrompt(null);
+    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => { window.removeEventListener('online', updateOnline); window.removeEventListener('offline', updateOnline); window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt); window.removeEventListener('appinstalled', onInstalled); };
   }, []);
+
+  async function installApp() {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    setInstallPrompt(null);
+  }
 
   useEffect(() => {
     if (!selectedProduct) return undefined;
@@ -145,6 +251,14 @@ function App() {
   }, [selectedProduct]);
 
   useEffect(() => {
+    setProductPage(1);
+  }, [query, category, minPrice, maxPrice, availability, attributeFilter, sort, feed]);
+
+  useEffect(() => {
+    if (category === 'All goods') setAttributeFilter('');
+  }, [category]);
+
+  useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       const params = new URLSearchParams();
@@ -152,17 +266,43 @@ function App() {
       if (category !== 'All goods') params.set('category', category);
       if (minPrice !== '') params.set('minPrice', minPrice);
       if (maxPrice !== '') params.set('maxPrice', maxPrice);
+      if (availability !== '') params.set('availability', availability);
+      if (attributeFilter !== '') params.set('attribute', attributeFilter.trim());
+      params.set('page', productPage);
+      params.set('sort', sort === 'Price: low to high' ? 'price_asc' : sort === 'Top rated' ? 'rating_desc' : 'recommended');
       setApiState('loading');
-      fetch(`/api/products?${params.toString()}`, { signal: controller.signal })
-        .then((response) => {
-          if (!response.ok) throw new Error('Catalogue request failed');
-          return response.json();
+      setApiError('');
+      fetch(`${API_BASE}/products?${params.toString()}`, { signal: controller.signal })
+        .then(async (response) => {
+          const body = await response.json();
+          if (!response.ok) throw new Error(body.error?.message || 'Catalogue request failed');
+          return body;
         })
-        .then(({ data }) => { setProducts(data); setApiState('ready'); })
-        .catch((error) => { if (error.name !== 'AbortError') setApiState('error'); });
+        .then(({ data, meta }) => { setProducts(data); setProductMeta(meta ?? null); setApiState('ready'); })
+        .catch((error) => { if (error.name !== 'AbortError') { setApiError(error.message); setApiState('error'); } });
     }, 220);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [query, category, minPrice, maxPrice, networkAttempt]);
+  }, [query, category, minPrice, maxPrice, availability, attributeFilter, sort, networkAttempt, productPage]);
+
+  useEffect(() => {
+    const trimmedQuery = query.trim();
+    if (!trimmedQuery) {
+      setStores([]);
+      setStoreMeta(null);
+      setStorePage(1);
+      return undefined;
+    }
+    const controller = new AbortController();
+    fetch(`${API_BASE}/stores?q=${encodeURIComponent(trimmedQuery)}&page=${storePage}&limit=5`, { signal: controller.signal })
+      .then((response) => { if (!response.ok) throw new Error('Store request failed'); return response.json(); })
+      .then(({ data, meta }) => { setStores(data); setStoreMeta(meta ?? null); })
+      .catch((error) => { if (error.name !== 'AbortError') { setStores([]); setStoreMeta(null); } });
+    return () => controller.abort();
+  }, [query, networkAttempt, storePage]);
+
+  useEffect(() => {
+    setStorePage(1);
+  }, [query]);
 
   const visibleProducts = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -173,12 +313,13 @@ function App() {
       const inSaved = feed !== 'Saved' || saved.includes(p.id);
       const inMinPrice = minPrice === '' || p.price >= Number(minPrice);
       const inMaxPrice = maxPrice === '' || p.price <= Number(maxPrice);
-      return inCategory && inQuery && inFeed && inSaved && inMinPrice && inMaxPrice;
+      const inAvailability = availability === '' || p.availability === availability;
+      return inCategory && inQuery && inFeed && inSaved && inMinPrice && inMaxPrice && inAvailability;
     });
     if (sort === 'Price: low to high') results = [...results].sort((a,b) => a.price - b.price);
     if (sort === 'Top rated') results = [...results].sort((a,b) => b.rating - a.rating);
     return results;
-  }, [products, category, query, feed, saved, sort, minPrice, maxPrice]);
+  }, [products, category, query, feed, saved, sort, minPrice, maxPrice, availability]);
 
   function showToast(message) { setToast(message); window.clearTimeout(showToast.timer); showToast.timer = window.setTimeout(() => setToast(''), 3000); }
   function toggle(setter, list, id) { setter(list.includes(id) ? list.filter((item) => item !== id) : [...list, id]); }
@@ -199,23 +340,30 @@ function App() {
   return <div className="app-shell">
     <Sidebar active={feed} setActive={(next) => { setFeed(next); if (next === 'Explore') setCategory('All goods'); }} onVendor={() => setVendorOpen(true)} savedCount={saved.length} />
     <main className="main-area">
-      <Header query={query} setQuery={setQuery} onVendor={() => setVendorOpen(true)} />
+      <Header query={query} setQuery={setQuery} onVendor={() => setVendorOpen(true)} onInstall={installPrompt ? installApp : null} searchInputRef={searchInputRef} />
       <div className="content-wrap">
         {!isOnline && <div className="offline-banner" role="status"><CircleHelp size={17}/><span>You’re offline. The app shell may be available, but catalogue data needs a connection.</span><button onClick={() => setNetworkAttempt((attempt) => attempt + 1)}>Retry</button></div>}
         <div className="welcome-row"><div><div className="section-kicker"><span className="live-dot"/> MADE CLOSE TO HOME</div><h1>Good finds, <em>closer.</em></h1><p className="welcome-sub">Meet the makers, shops, and small businesses around you.</p></div><div className="edition-label"><span>YOUR LOCAL EDIT</span><b>Yaoundé <span>·</span> Cameroon</b></div></div>
         <section className="hero-card"><img className="hero-image" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1500&q=85" alt="A selection of thoughtfully made clothing and accessories"/><div className="hero-overlay"/><div className="hero-content"><span className="hero-pill"><Sparkles size={13}/> DEMO PREVIEW · SAMPLE LISTINGS</span><h2>Good things are<br/><i>made nearby.</i></h2><p>Discover products with a story, from the people<br className="desktop-only"/> and places that make our neighbourhood.</p><button onClick={() => { setCategory('Handmade'); document.querySelector('.product-section')?.scrollIntoView({ behavior: 'smooth' }); }}>Explore handmade <ArrowRight size={16}/></button></div><div className="hero-index"><span>01</span><i/>A LITTLE CLOSER</div><div className="hero-dots"><b/><i/><i/></div></section>
         <section className="category-section"><div className="section-heading"><div><p className="section-kicker">FOLLOW YOUR CURIOSITY</p><h2>Explore categories</h2></div><button className="text-button" onClick={() => setCategory('All goods')}>View all <ArrowRight size={15}/></button></div><div className="category-row">{apiCategories.map((name) => { const Icon = categories.find((item) => item.name === name)?.icon ?? '•'; return <button key={name} onClick={() => setCategory(name)} className={`category-chip ${category === name ? 'active' : ''}`} aria-pressed={category === name}><span className="category-icon">{typeof Icon === 'string' ? Icon : <Icon size={18}/>}</span><span>{name}</span></button>; })}</div></section>
+        {query.trim() && <StoreSearchResults stores={stores} meta={storeMeta} onPage={setStorePage} onOpen={(store) => setSelectedStoreSlug(store.slug)} />}
         <section className="product-section">
-          <div className="section-heading product-heading"><div><p className="section-kicker">A FEW GOOD THINGS</p><h2>{feed === 'Saved' ? 'Your saved finds' : feed === 'Following' ? 'From your follows' : query ? 'Search results' : 'Picked for your corner'} <span className="result-count">{visibleProducts.length.toString().padStart(2,'0')}</span></h2></div><div className="filter-actions"><div className="filter-wrap"><button className="filter-btn" onClick={() => { setPriceDraft({ min: minPrice, max: maxPrice }); setFilterOpen(!filterOpen); }} aria-expanded={filterOpen}><SlidersHorizontal size={16}/> <span>Price</span></button>{filterOpen && <div className="filter-menu"><strong>Price range · FCFA</strong><label>Minimum<input inputMode="numeric" type="number" min="0" value={priceDraft.min} onChange={(event) => { setPriceDraft({ ...priceDraft, min: event.target.value }); setPriceError(''); }} placeholder="No minimum" /></label><label>Maximum<input inputMode="numeric" type="number" min="0" value={priceDraft.max} onChange={(event) => { setPriceDraft({ ...priceDraft, max: event.target.value }); setPriceError(''); }} placeholder="No maximum" /></label>{priceError && <p className="filter-error" role="alert">{priceError}</p>}<div className="filter-menu-actions"><button onClick={() => { setPriceDraft({ min: '', max: '' }); setMinPrice(''); setMaxPrice(''); setPriceError(''); setFilterOpen(false); }}>Clear</button><button className="apply-filter" onClick={() => { if (applyPriceRange()) setFilterOpen(false); }}>Apply price</button></div></div>}</div><div className="sort-wrap"><button className="sort-btn" onClick={() => setSortOpen(!sortOpen)} aria-expanded={sortOpen} aria-haspopup="menu"><ArrowDownUp size={15}/><span>{sort}</span><ChevronDown size={14}/></button>{sortOpen && <div className="sort-menu" role="menu" aria-label="Sort products">{['Recommended','Price: low to high','Top rated'].map(option=><button role="menuitemradio" aria-checked={sort===option} key={option} onClick={()=>{setSort(option);setSortOpen(false);}}>{option}{sort===option&&<Check size={14}/>}</button>)}</div>}</div></div></div>
+          <div className="section-heading product-heading"><div><p className="section-kicker">A FEW GOOD THINGS</p><h2>{feed === 'Saved' ? 'Your saved finds' : feed === 'Following' ? 'From your follows' : query ? 'Search results' : 'Picked for your corner'} <span className="result-count">{(feed === 'For you' ? (productMeta?.total ?? visibleProducts.length) : visibleProducts.length).toString().padStart(2,'0')}</span></h2></div><div className="filter-actions"><div className="filter-wrap"><button className="filter-btn" onClick={() => { setPriceDraft({ min: minPrice, max: maxPrice }); setFilterOpen(!filterOpen); }} aria-expanded={filterOpen}><SlidersHorizontal size={16}/> <span>Filters</span></button>{filterOpen && <div className="filter-menu"><strong>Price range · FCFA</strong><label>Minimum<input inputMode="numeric" type="number" min="0" value={priceDraft.min} onChange={(event) => { setPriceDraft({ ...priceDraft, min: event.target.value }); setPriceError(''); }} placeholder="No minimum" /></label><label>Maximum<input inputMode="numeric" type="number" min="0" value={priceDraft.max} onChange={(event) => { setPriceDraft({ ...priceDraft, max: event.target.value }); setPriceError(''); }} placeholder="No maximum" /></label><label>Availability<select value={availability} onChange={(event) => setAvailability(event.target.value)}><option value="">Any availability</option><option value="in_stock">Available</option><option value="out_of_stock">Unavailable</option><option value="pre_order">Pre-order</option><option value="discontinued">Discontinued</option></select></label>{priceError && <p className="filter-error" role="alert">{priceError}</p>}<div className="filter-menu-actions"><button onClick={() => { setPriceDraft({ min: '', max: '' }); setMinPrice(''); setMaxPrice(''); setAvailability(''); setPriceError(''); setFilterOpen(false); }}>Clear</button><button className="apply-filter" onClick={() => { if (applyPriceRange()) setFilterOpen(false); }}>Apply filters</button></div></div>}</div><div className="sort-wrap"><button className="sort-btn" onClick={() => setSortOpen(!sortOpen)} aria-expanded={sortOpen} aria-haspopup="menu"><ArrowDownUp size={15}/><span>{sort}</span><ChevronDown size={14}/></button>{sortOpen && <div className="sort-menu" role="menu" aria-label="Sort products">{['Recommended','Price: low to high','Top rated'].map(option=><button role="menuitemradio" aria-checked={sort===option} key={option} onClick={()=>{setSort(option);setSortOpen(false);}}>{option}{sort===option&&<Check size={14}/>}</button>)}</div>}</div></div></div>
           <p className="demo-interaction-note">Preview only: likes and saved finds are not connected to an account and won’t persist.</p>
-          {apiState === 'loading' ? <div className="empty-state"><div className="loading-mark"/><h3>Finding good things…</h3><p>Loading the local catalogue.</p></div> : apiState === 'error' ? <div className="empty-state"><div className="empty-icon"><CircleHelp size={23}/></div><h3>Catalogue is taking a breather</h3><p>We couldn’t load the catalogue. Check your connection and try again.</p><button onClick={() => setNetworkAttempt((attempt) => attempt + 1)}>Try again <ArrowRight size={15}/></button></div> : visibleProducts.length ? <div className="product-grid">{visibleProducts.map((product) => <ProductCard key={product.id} product={product} liked={liked.includes(product.id)} saved={saved.includes(product.id)} onLike={() => toggle(setLiked, liked, product.id)} onSave={() => { toggle(setSaved, saved, product.id); showToast(saved.includes(product.id) ? 'Removed from your saved finds.' : 'Saved for later.'); }} onOpen={() => setSelectedProduct(product)} />)}</div> : <div className="empty-state"><div className="empty-icon"><Search size={23}/></div><h3>No finds just yet</h3><p>Try another search or explore a different category.</p><button onClick={() => {setQuery('');setCategory('All goods');setFeed('For you');setMinPrice('');setMaxPrice('');setPriceDraft({ min: '', max: '' });setPriceError('');}}>Show all goods <ArrowRight size={15}/></button></div>}
+          {category !== 'All goods' && <label className="attribute-filter">Category detail <input value={attributeFilter} onChange={(event) => setAttributeFilter(event.target.value)} placeholder="key:value, e.g. color:blue" /></label>}
+          {apiState === 'loading' ? <div className="empty-state"><div className="loading-mark"/><h3>Finding good things…</h3><p>Loading the local catalogue.</p></div> : apiState === 'error' ? <div className="empty-state"><div className="empty-icon"><CircleHelp size={23}/></div><h3>Catalogue request needs attention</h3><p>{apiError || 'We couldn’t load the catalogue. Check your connection and try again.'}</p><button onClick={() => setNetworkAttempt((attempt) => attempt + 1)}>Try again <ArrowRight size={15}/></button></div> : visibleProducts.length ? <><div className="product-grid">{visibleProducts.map((product) => <ProductCard key={product.id} product={product} liked={liked.includes(product.id)} saved={saved.includes(product.id)} onLike={() => toggle(setLiked, liked, product.id)} onSave={() => { toggle(setSaved, saved, product.id); showToast(saved.includes(product.id) ? 'Removed from your saved finds.' : 'Saved for later.'); }} onOpen={() => setSelectedProduct(product)} />)}</div><PaginationControls meta={productMeta} onPage={setProductPage} /></> : <div className="empty-state"><div className="empty-icon"><Search size={23}/></div><h3>No finds just yet</h3><p>Try another search or explore a different category.</p><button onClick={() => {setQuery('');setCategory('All goods');setFeed('For you');setMinPrice('');setMaxPrice('');setAvailability('');setProductPage(1);setPriceDraft({ min: '', max: '' });setPriceError('');}}>Show all goods <ArrowRight size={15}/></button></div>}
         </section>
         <section className="community-banner"><div className="community-mark"><Leaf size={19}/></div><div><span className="section-kicker">A MORE LOCAL WAY TO DISCOVER</span><h3>Every good find starts somewhere.</h3><p>Get to know the people and small businesses behind the things you love.</p></div><button onClick={() => setVendorOpen(true)}>Meet the makers <ArrowRight size={16}/></button><span className="banner-leaf leaf-one">✳</span><span className="banner-leaf leaf-two">✳</span></section>
         <footer className="mobile-footer"><span>© 2026 Simbiz Vitrigo</span><span>Made for local discovery</span></footer>
       </div>
       <nav className="mobile-nav"><button className={feed === 'For you' ? 'active' : ''} onClick={() => setFeed('For you')}><Home size={20}/><span>Home</span></button><button className={feed === 'Explore' ? 'active' : ''} onClick={() => setFeed('Explore')}><Compass size={20}/><span>Explore</span></button><button className="add-nav" onClick={() => setVendorOpen(true)}><Plus size={21}/></button><button className={feed === 'Saved' ? 'active' : ''} onClick={() => setFeed('Saved')}><Bookmark size={20}/><span>Saved</span></button><button onClick={() => setVendorOpen(true)}><div className="nav-avatar">A</div><span>Profile</span></button></nav>
     </main>
-    <ProductModal product={selectedProduct} onClose={() => setSelectedProduct(null)} onContact={contactVendor} modalRef={productModalRef}/>
+    <ProductModal product={selectedProduct} onClose={() => setSelectedProduct(null)} onContact={contactVendor} onStore={(product) => { setSelectedProduct(null); setSelectedStoreSlug(product.store_slug || product.store.toLowerCase().replaceAll(' ', '-')); }} modalRef={productModalRef}/>
+    {selectedStoreSlug && <StoreModal
+      storeSlug={selectedStoreSlug}
+      onClose={() => setSelectedStoreSlug(null)}
+      onProduct={(product) => { setSelectedStoreSlug(null); setSelectedProduct(product); }}
+    />}
     {vendorOpen && <VendorModal onClose={() => setVendorOpen(false)}/>}
     {toast && <div className="toast"><Check size={16}/>{toast}</div>}
   </div>;

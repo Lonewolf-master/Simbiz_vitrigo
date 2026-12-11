@@ -3,6 +3,7 @@ import {
   errorView,
   productDetailView,
   productListView,
+  storeDetailView,
 } from '../views/catalogue-view.js';
 
 function parseProductListQuery(queryParams) {
@@ -12,9 +13,12 @@ function parseProductListQuery(queryParams) {
   const rawLimit = queryParams.limit ?? '12';
   const rawMinPrice = queryParams.minPrice ?? '';
   const rawMaxPrice = queryParams.maxPrice ?? '';
+  const rawAvailability = queryParams.availability ?? '';
+  const rawSort = queryParams.sort ?? 'recommended';
+  const rawAttribute = queryParams.attribute ?? '';
 
   if (
-    [rawQuery, rawCategory, rawPage, rawLimit, rawMinPrice, rawMaxPrice].some(
+    [rawQuery, rawCategory, rawPage, rawLimit, rawMinPrice, rawMaxPrice, rawAvailability, rawSort, rawAttribute].some(
       Array.isArray,
     )
   ) {
@@ -27,6 +31,12 @@ function parseProductListQuery(queryParams) {
   const limit = Number(rawLimit);
   const minPrice = rawMinPrice === '' ? null : Number(rawMinPrice);
   const maxPrice = rawMaxPrice === '' ? null : Number(rawMaxPrice);
+  const availability = String(rawAvailability).trim();
+  const allowedAvailability = ['in_stock', 'out_of_stock', 'pre_order', 'discontinued'];
+  const sort = String(rawSort).trim();
+  const attribute = String(rawAttribute).trim();
+  const attributeMatch = attribute.match(/^([a-z][a-z0-9_]{0,49}):([^:]{1,100})$/i);
+  const allowedSorts = ['recommended', 'price_asc', 'rating_desc'];
   const valid =
     query.length <= 100 &&
     category.length <= 50 &&
@@ -37,12 +47,15 @@ function parseProductListQuery(queryParams) {
     limit <= 50 &&
     (minPrice === null || (Number.isSafeInteger(minPrice) && minPrice >= 0)) &&
     (maxPrice === null || (Number.isSafeInteger(maxPrice) && maxPrice >= 0)) &&
-    (minPrice === null || maxPrice === null || minPrice <= maxPrice);
+    (minPrice === null || maxPrice === null || minPrice <= maxPrice) &&
+    (availability === '' || allowedAvailability.includes(availability)) &&
+    allowedSorts.includes(sort) &&
+    (attribute === '' || (category.length > 0 && category.toLowerCase() !== 'all goods' && attributeMatch && attributeMatch[2].trim().length > 0));
 
   if (!valid) {
     return {
       error:
-        'Use a search of at most 100 characters, a valid category, page >= 1, and limit between 1 and 50.',
+        'Use valid search, category, attribute, pagination, price, availability, and sort values.',
     };
   }
 
@@ -54,8 +67,28 @@ function parseProductListQuery(queryParams) {
       limit,
       minPrice,
       maxPrice,
+      availability: availability || null,
+      sort,
+      attributeKey: attributeMatch?.[1].toLowerCase() ?? null,
+      attributeValue: attributeMatch?.[2].trim() ?? null,
     },
   };
+}
+
+function parseStoreListQuery(queryParams) {
+  const rawQuery = queryParams.q ?? '';
+  const rawPage = queryParams.page ?? '1';
+  const rawLimit = queryParams.limit ?? '12';
+  if ([rawQuery, rawPage, rawLimit].some(Array.isArray)) {
+    return { error: 'Query parameters must be provided once.' };
+  }
+  const query = String(rawQuery).trim();
+  const page = Number(rawPage);
+  const limit = Number(rawLimit);
+  if (query.length > 100 || !Number.isSafeInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 50) {
+    return { error: 'Use a store search of at most 100 characters, page >= 1, and limit between 1 and 50.' };
+  }
+  return { value: { query, page, limit } };
 }
 
 export function createCatalogueController(catalogueModel) {
@@ -68,19 +101,33 @@ export function createCatalogueController(catalogueModel) {
       }
     },
 
+    async categoryDetail(req, res, next) {
+      try {
+        const category = await catalogueModel.findCategoryBySlug(req.params.slug);
+        if (!category) return res.status(404).json(errorView('CATEGORY_NOT_FOUND', 'Category not found.'));
+        return res.json({ data: category });
+      } catch (error) {
+        return next(error);
+      }
+    },
+
     async listProducts(req, res, next) {
       const parsed = parseProductListQuery(req.query);
       if (parsed.error) {
         return res.status(400).json(errorView('INVALID_QUERY', parsed.error));
       }
 
-      const { query, category, page, limit, minPrice, maxPrice } = parsed.value;
+      const { query, category, page, limit, minPrice, maxPrice, availability, sort, attributeKey, attributeValue } = parsed.value;
       try {
         const result = await catalogueModel.list({
           query,
           category,
           minPrice,
           maxPrice,
+          availability,
+          sort,
+          attributeKey,
+          attributeValue,
           limit,
           offset: (page - 1) * limit,
         });
@@ -99,6 +146,30 @@ export function createCatalogueController(catalogueModel) {
             .json(errorView('PRODUCT_NOT_FOUND', 'Product not found.'));
         }
         return res.json(productDetailView(product));
+      } catch (error) {
+        return next(error);
+      }
+    },
+
+    async listStores(req, res, next) {
+      const parsed = parseStoreListQuery(req.query);
+      if (parsed.error) return res.status(400).json(errorView('INVALID_QUERY', parsed.error));
+      const { query, page, limit } = parsed.value;
+      try {
+        const result = await catalogueModel.listStores({ query, limit, offset: (page - 1) * limit });
+        return res.json({ data: result.data, meta: { total: result.total, page, limit, total_pages: Math.ceil(result.total / limit), has_next: page < Math.ceil(result.total / limit), source: 'postgresql' } });
+      } catch (error) {
+        return next(error);
+      }
+    },
+
+    async storeDetail(req, res, next) {
+      try {
+        const store = await catalogueModel.findStoreBySlug(req.params.slug);
+        if (!store) {
+          return res.status(404).json(errorView('STORE_NOT_FOUND', 'Store not found.'));
+        }
+        return res.json(storeDetailView(store));
       } catch (error) {
         return next(error);
       }

@@ -3,14 +3,34 @@
   "info": {
     "title": "Simbiz Vitrigo Public API",
     "version": "0.1.0",
-    "description": "Implemented, anonymous catalogue and health endpoints exposed through the Express API gateway. Planned domain APIs are intentionally not listed as implemented."
+    "description": "Implemented anonymous catalogue and health endpoints exposed through the Express API gateway. Planned domain APIs are intentionally not listed as implemented."
   },
-  "servers": [{ "url": "/api", "description": "Same-origin API gateway" }],
+  "servers": [
+    { "url": "/api/v1", "description": "Versioned same-origin API gateway" },
+    { "url": "/api", "description": "Backward-compatible gateway alias" }
+  ],
   "tags": [
     { "name": "Health", "description": "Gateway and database readiness" },
     { "name": "Catalogue", "description": "Public sample catalogue discovery" }
   ],
   "paths": {
+    "/live": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Check that the gateway process is running",
+        "operationId": "getLiveness",
+        "responses": {
+          "200": {
+            "description": "Gateway process is running.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LivenessResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": ["Health"],
@@ -56,6 +76,19 @@
         }
       }
     },
+    "/categories/{slug}": {
+      "get": {
+        "tags": ["Catalogue"],
+        "summary": "Get a public category attribute schema",
+        "operationId": "getCategory",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Public category metadata and attribute schema.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CategoryResponse" } } } },
+          "404": { "$ref": "#/components/responses/CategoryNotFound" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
     "/products": {
       "get": {
         "tags": ["Catalogue"],
@@ -74,7 +107,7 @@
             "in": "query",
             "required": false,
             "schema": { "type": "string", "maxLength": 50 },
-            "description": "Category name; omit or use All goods for all categories."
+            "description": "Category name or canonical slug; omit or use All goods for all categories."
           },
           {
             "name": "page",
@@ -106,6 +139,34 @@
             "required": false,
             "schema": { "type": "integer", "minimum": 0 },
             "description": "Inclusive maximum in the product's displayed currency units."
+          },
+          {
+            "name": "availability",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["in_stock", "out_of_stock", "pre_order", "discontinued"]
+            },
+            "description": "Filter by the seller-provided public availability state."
+          },
+          {
+            "name": "attribute",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,49}:[^:]{1,100}$" },
+            "description": "Category-specific scalar attribute filter in key:value form; requires a selected category."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["recommended", "price_asc", "rating_desc"],
+              "default": "recommended"
+            },
+            "description": "Deterministic public catalogue ordering."
           }
         ],
         "responses": {
@@ -149,6 +210,51 @@
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
+    },
+    "/stores": {
+      "get": {
+        "tags": ["Catalogue"],
+        "summary": "Search public stores",
+        "operationId": "listStores",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string", "maxLength": 100 } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 12 } }
+        ],
+        "responses": {
+          "200": { "description": "Paginated public stores.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StoreListResponse" } } } },
+          "400": { "$ref": "#/components/responses/InvalidQuery" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/stores/{slug}": {
+      "get": {
+        "tags": ["Catalogue"],
+        "summary": "Get a public store and its published products",
+        "operationId": "getStore",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Canonical store slug."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Public store details and products.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StoreResponse" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/StoreNotFound" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
     }
   },
   "components": {
@@ -163,11 +269,34 @@
           "media": { "type": "string", "example": "not-configured" }
         }
       },
+      "LivenessResponse": {
+        "type": "object",
+        "required": ["status", "service"],
+        "properties": {
+          "status": { "type": "string", "enum": ["ok"] },
+          "service": { "type": "string", "example": "simbiz-api-gateway" }
+        }
+      },
       "CategoryListResponse": {
         "type": "object",
         "required": ["data"],
         "properties": {
           "data": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "CategoryResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["slug", "name", "attribute_schema"],
+            "properties": {
+              "slug": { "type": "string" },
+              "name": { "type": "string" },
+              "attribute_schema": { "type": "object", "additionalProperties": true }
+            }
+          }
         }
       },
       "ProductListResponse": {
@@ -186,11 +315,51 @@
         "required": ["data"],
         "properties": { "data": { "$ref": "#/components/schemas/Product" } }
       },
+      "StoreResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["slug", "name", "city", "locality", "seller", "products"],
+            "properties": {
+              "slug": { "type": "string" },
+              "name": { "type": "string" },
+              "city": { "type": "string" },
+              "locality": { "type": "string" },
+              "seller": { "type": "string" },
+              "products": { "type": "array", "items": { "$ref": "#/components/schemas/Product" } }
+            }
+          }
+        }
+      },
+      "StoreListResponse": {
+        "type": "object",
+        "required": ["data", "meta"],
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/StoreSummary" } },
+          "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+        }
+      },
+      "StoreSummary": {
+        "type": "object",
+        "required": ["slug", "name", "city", "locality", "seller", "product_count"],
+        "properties": {
+          "slug": { "type": "string" },
+          "name": { "type": "string" },
+          "city": { "type": "string" },
+          "locality": { "type": "string" },
+          "seller": { "type": "string" },
+          "product_count": { "type": "integer", "minimum": 0 }
+        }
+      },
       "Product": {
         "type": "object",
         "required": [
           "id",
           "name",
+          "description",
+          "updated_at",
           "category",
           "price",
           "currency",
@@ -200,12 +369,16 @@
           "rating",
           "reviews",
           "tag",
+          "availability",
           "image",
+          "image_alt_text",
           "seller"
         ],
         "properties": {
           "id": { "type": "string" },
           "name": { "type": "string" },
+          "description": { "type": "string" },
+          "updated_at": { "type": "string", "format": "date-time" },
           "category": { "type": "string" },
           "price": { "type": "integer", "minimum": 0 },
           "currency": {
@@ -229,17 +402,65 @@
             "description": "Illustrative demo count; not a verified review count."
           },
           "tag": { "type": "string" },
+          "availability": {
+            "type": "string",
+            "enum": ["in_stock", "out_of_stock", "pre_order", "discontinued"],
+            "description": "Public seller-provided availability state; this does not represent inventory or fulfilment."
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Category-specific demo attributes; validation and product editing APIs are not implemented."
+          },
+          "variants": {
+            "type": "array",
+            "description": "Active public variant choices on product detail; variant write APIs are not implemented.",
+            "items": { "$ref": "#/components/schemas/ProductVariant" }
+          },
+          "media": {
+            "type": "array",
+            "description": "Ordered public media references on product detail; upload and moderation APIs are not implemented.",
+            "items": { "$ref": "#/components/schemas/ProductMedia" }
+          },
           "image": { "type": "string", "format": "uri" },
+          "image_alt_text": { "type": "string", "description": "Alternative text for the primary product image; falls back to the product name when no media description is stored." },
           "seller": { "type": "string" }
+        }
+      },
+      "ProductVariant": {
+        "type": "object",
+        "required": ["id", "name", "attributes", "price", "currency"],
+        "properties": {
+          "id": { "type": "string" },
+          "sku": { "type": "string", "nullable": true },
+          "name": { "type": "string" },
+          "attributes": { "type": "object", "additionalProperties": true },
+          "price": { "type": "integer", "nullable": true, "minimum": 0 },
+          "currency": { "type": "string", "nullable": true, "minLength": 3, "maxLength": 3 }
+        }
+      },
+      "ProductMedia": {
+        "type": "object",
+        "required": ["id", "provider", "url", "alt_text", "media_type", "sort_order", "is_primary"],
+        "properties": {
+          "id": { "type": "string" },
+          "provider": { "type": "string", "enum": ["cloudinary", "external-demo"] },
+          "url": { "type": "string", "format": "uri" },
+          "alt_text": { "type": "string" },
+          "media_type": { "type": "string", "enum": ["image", "video"] },
+          "sort_order": { "type": "integer", "minimum": 0 },
+          "is_primary": { "type": "boolean" }
         }
       },
       "PaginationMeta": {
         "type": "object",
-        "required": ["total", "page", "limit", "source"],
+        "required": ["total", "page", "limit", "total_pages", "has_next", "source"],
         "properties": {
           "total": { "type": "integer", "minimum": 0 },
           "page": { "type": "integer", "minimum": 1 },
           "limit": { "type": "integer", "minimum": 1 },
+          "total_pages": { "type": "integer", "minimum": 0 },
+          "has_next": { "type": "boolean" },
           "source": { "type": "string", "example": "postgresql" }
         }
       },
@@ -259,6 +480,10 @@
       }
     },
     "responses": {
+      "CategoryNotFound": {
+        "description": "Category was not found.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
       "InvalidQuery": {
         "description": "Query parameter validation failed.",
         "content": {
@@ -275,6 +500,14 @@
           }
         }
       },
+        "StoreNotFound": {
+          "description": "Store does not exist.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+            }
+          }
+        },
       "ServiceUnavailable": {
         "description": "The catalogue service is temporarily unavailable.",
         "content": {
