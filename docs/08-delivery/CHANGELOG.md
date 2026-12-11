@@ -1,0 +1,99 @@
+# Delivery Changelog and Session Handoff
+
+This is an append-only work log for implementation and delivery-document changes. It helps a later agent resume without assuming that uncommitted work was merged. The canonical task list is [`implementation-todo.md`](implementation-todo.md); current setup instructions and required reading order are in [`README.md`](README.md).
+
+## 2026-12-11 — Ten-task frontend batch implemented; acceptance pending
+
+- The user chose a separate, requirement-traceable frontend batch TODO-0121–TODO-0130 and asked to keep TODO-0005–0010 open. The candidate batch was checked against the current discovery prototype; no parent production TODO was closed.
+- Implemented catalogue search clear/loading behavior, API-derived categories, inclusive price filtering (frontend and API validation), accessible sorting, full-filter empty-state reset, keyboard-managed product detail dialog, demo-only Saved/Like disclosures and state indicators, responsive PWA manifest/icons/service worker, and explicit offline-shell/connectivity behavior.
+- Added backend price-range tests. Internal checks: `npm test` passed 8/8; `npm run build` passed; `node --check` for backend and service worker passed; `git diff --check` passed.
+- **User acceptance is pending:** no TODO-0121–0130 is marked complete. All ten remain open until the user runs the listed frontend tests in the live preview and reports results. No PR has been created; all current changes remain uncommitted.
+- The source inventory document-viewer review is still awaiting user feedback; TODO-0005–0010 remain untouched/open as instructed.
+- **Next:** run the frontend preview and give the user one exact browser test per TODO-0121–0130; fix any failures, then update statuses/changelog and open the PR only after all ten tests pass.
+
+## 2026-12-11 — Ten-TODO PR batch requested
+
+- The user changed the target from five TODOs per PR to ten TODOs per PR; the handoff README and backlog conventions now reflect ten completed tasks per PR.
+- The candidate first ten are not all unblocked: TODO-0001 is drafted and awaiting document-viewer review; TODO-0002–0004 are open; TODO-0005 is explicitly held; TODO-0006–0010 require owner/legal/operations decisions. No decision was inferred and no task was marked complete.
+- The user asked to test the finished items by running the system; application tests remain frontend-preview only, with the previously approved document-viewer review for docs-only tasks. Do not create a PR until ten tasks are complete and individually verified.
+- **Next:** present the source inventory for review; then reconcile/re-scope the batch without overriding held decisions.
+
+## 2026-12-11 — Frontend-only user acceptance verification
+
+- The user clarified that acceptance verification should be performed only through the frontend.
+- Updated the handoff README and TODO conventions: provide browser-preview test steps per TODO; do not ask the user for terminal, curl, direct API, database, or API-client checks. Agent-run automated checks remain supporting QA, not a substitute for frontend acceptance.
+- For a TODO with no frontend-visible behavior, keep it open and ask before using a non-frontend review path; do not invent a UI success.
+- No TODO was completed in this update. Internal delivery-document link and formatting checks passed; no application behavior changed.
+- **Next:** when the five-task batch is re-scoped, define one frontend test per user-visible TODO before implementation.
+
+## 2026-12-11 — First batch scope held
+
+- The user chose to keep the sub-store pilot release question unresolved; no option was adopted and `TODO-0005` remains open.
+- The proposed first batch (`TODO-0001`–`TODO-0005`) is not ready for a PR. Unblocked tasks may proceed, but do not claim all five complete or open a PR until the batch is explicitly re-scoped/approved.
+- No implementation TODO was completed in this update. `npm test`, `npm run build`, Markdown link checks, and `git diff --check` passed for the workflow-document update above.
+- **Next starting task:** `TODO-0001` — write down the current source inventory and authority classification; do not infer the pilot scope decision.
+
+## 2026-12-11 — Five-TODO PR and verification workflow
+
+- Recorded the user's workflow: plan five cohesive TODO IDs per PR; define and run task-specific tests; give the user exact test steps for every TODO; only mark tasks complete and add completion entries to this changelog after the required checks pass.
+- Updated the handoff README and TODO conventions. A blocked decision/test must not be hidden by padding a PR or marking a partial task complete.
+- No implementation TODO was completed or marked done by this process update.
+- **Current next batch:** TODO-0001–TODO-0005, with TODO-0005 blocked on the Product Owner's pilot sub-store scope decision (the SRS/product decision and roadmap differ on timing).
+- **Verification:** `npm test` passed (6/6); `npm run build` passed; handoff/index/TODO Markdown links resolved; `git diff --check` passed. No application behavior changed in this entry.
+- **Next starting task:** record source inventory for TODO-0001; get Product Owner direction before claiming TODO-0005 complete.
+
+## 2026-12-11 — Delivery handoff created
+
+- Added `docs/08-delivery/README.md` with agent reading order, repo commands, current implementation snapshot, backlog status, scope guardrails, and handoff procedure.
+- Added this changelog so work, validation, commit/PR state, unresolved decisions, and the next task have one chronological record.
+- Added both files to the documentation index.
+- No application code was changed in this entry.
+- **Commit/PR state:** handoff README, this changelog, and related index edits are uncommitted; the API follow-up edits also remain uncommitted and are not part of merged PR #3.
+- **Validation run:** `npm test` passed 6/6; `npm run build` passed; handoff/index/TODO links resolve; the TODO list contains 120 sequential task IDs; `git diff --check` passed.
+- **Next starting task:** `TODO-0001` — write down the current source inventory and authority classification. Continue with `TODO-0002` and `TODO-0003`; keep pilot scope open until the identified conflicts are reconciled.
+
+## 2026-12-11 — Full-system implementation backlog and README cross-check
+
+- Added [`implementation-todo.md`](implementation-todo.md) with 120 stable TODOs covering source reconciliation, engineering/data foundations, MVP capabilities, pilot readiness, later capabilities, and ongoing operations.
+- Cross-checked both repository README files. The docs index had 12 destinations with no corresponding file/directory: six security/quality documents, five operations documents, and the ADR directory.
+- Added TODO-0108–TODO-0119 for those destinations, TODO-0120 to maintain the root project README, and TODO-0011 as the index-wide reconciliation gate.
+- Updated `docs/README.md` so absent targets are visibly marked Planned rather than linked as existing files.
+- **Validation:** verified the 120 task identifiers are sequential, local Markdown links resolve, and there is no trailing whitespace.
+- **Commit/PR state:** documentation edits are uncommitted in the current workspace at this handoff.
+- **Next starting task:** `TODO-0001`; documentation target creation is not complete until its evidence is present and index links are checked.
+
+## 2026-12-11 — Discovery API follow-up (uncommitted)
+
+- Separated Express route/application setup into `backend/src/app.js` and kept `backend/src/server.js` as the process entry point.
+- Added API-side search/category filters, pagination and query validation; updated the React client to fetch search/category results through the Vite `/api` proxy.
+- Added six Node test-runner API tests in `backend/test/api.test.js` and `npm test` scripts.
+- Updated root README developer commands.
+- **Validation run:** `npm test` passed 6/6; `npm run build` passed; `node --check backend/src/server.js` passed; search via Vite proxy returned the expected result.
+- **Commit/PR state:** these follow-up code changes are uncommitted and are not part of merged PR #3. Re-run `git status` and tests before continuing.
+- **Next:** do not treat the starter API as production search or mark TODO-0018/0048/0049 complete; persistent storage, auth, domain scope, and acceptance coverage remain outstanding.
+
+## 2026-12-11 — Initial full-stack discovery prototype (merged)
+
+- Added separate `frontend/` (Vite + React) and `backend/` (Node.js + Express) workspaces, a development proxy, an in-memory sample catalogue, responsive discovery UI, and root setup instructions.
+- Implemented a sample product browse/detail experience with local-only like/save state. No real account, persistence, vendor contact integration, or buyer transaction flow was connected.
+- **Validation at the time:** frontend production build succeeded; API health and sample catalogue were checked.
+- **Commit:** `474c049` — `Build initial full-stack product discovery slice`.
+- **PR:** [#3](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/3), merged to `main`.
+- **Important:** the UI/data were demo-only. Do not treat the merged prototype as completing production requirements in the TODO.
+
+---
+
+## Entry template for future sessions
+
+Append new work above this template; do not overwrite earlier history.
+
+```md
+## YYYY-MM-DD — Short work title
+
+- Summary of changes and files/tasks affected.
+- TODO IDs completed (include evidence) or still in progress.
+- Validation commands run and results; do not list tests that were not run.
+- Commit and PR status; clearly mark uncommitted/unpushed changes.
+- Decisions/open blockers and whether scope approval is required.
+- **Next starting task:** `TODO-XXXX` — one actionable next step.
+```
