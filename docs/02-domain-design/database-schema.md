@@ -11,7 +11,7 @@
 
 This document provides the physical database schema for the Local Goods Discovery & Vendor Commerce Platform. It defines table structures, column types, constraints, and indexes for the PostgreSQL database.
 
-> **Implementation note (2026-12-11):** The runnable first-stage schema is the versioned migration at [`../../backend/db/migrations/0001_initial_catalogue.sql`](../../backend/db/migrations/0001_initial_catalogue.sql). It is deliberately a subset for PostgreSQL-backed public catalogue browsing and synthetic demo seeds, not the complete production schema described below. PostgreSQL stores UUID values in the `UUID` type; UUIDv7 refers to the generation strategy, not a PostgreSQL column type. Currency has no schema default while TODO-0008 remains open.
+> **Implementation note (2026-12-11):** The runnable pilot schema is the ordered versioned migration set: [`0001_initial_catalogue.sql`](../../backend/db/migrations/0001_initial_catalogue.sql) for identity/vendor/store/category/product catalogue foundations and [`0002_pilot_core_domains.sql`](../../backend/db/migrations/0002_pilot_core_domains.sql) for product variants/media metadata and social discovery persistence (follows, saves, likes, reviews). The 0002 tables establish persistence boundaries only; account, social, review, variant, and upload APIs are not implemented. The remaining definitions below are target design, not claims about deployed functionality. PostgreSQL stores UUID values in the `UUID` type; UUIDv7 refers to a generation strategy, not a PostgreSQL column type. Currency has no schema default while TODO-0008 remains open. The configured media provider is Cloudinary; third-party demo images remain external references.
 
 ### 1.1 Schema Conventions
 

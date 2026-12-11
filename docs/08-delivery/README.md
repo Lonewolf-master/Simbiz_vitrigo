@@ -21,11 +21,12 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 |---|---|
 | Date | 2026-12-11 (UTC) |
 | Branch | `arena/2ac0221c-simbiz-vitrigo` (active) |
-| Latest committed implementation | `ef39da2` — “Persist demo catalogue in PostgreSQL Compose stack” |
+| Latest committed implementation | `51600b2` — “Record PostgreSQL follow-on draft PR status” |
 | PR #3 | Merged into `main` |
 | PR #4 | Merged into `main`; frontend acceptance checkboxes remain open until the user reports test results |
-| Current PR | [#5](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/5), open as draft for PostgreSQL/Docker/seed follow-on |
-| Local worktree | Follow-on code is committed and pushed on this same branch. Docker is not installed in the sandbox; the live UI preview uses an ephemeral PGlite PostgreSQL-compatible database, not the Docker Compose service. |
+| PR #5 | Merged into `main` — PostgreSQL/Docker/seed follow-on |
+| Current PR | None for the API gateway and pilot-schema follow-on; current changes are uncommitted on the active branch |
+| Local worktree | API gateway/OpenAPI and pilot-schema follow-on is in progress. Docker is not installed in the sandbox; any live preview using PGlite is not persistent Docker PostgreSQL data. |
 
 ### Prototype already present
 
@@ -41,9 +42,9 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 
 ## Backlog status and where to resume
 
-- The end-to-end backlog is [`implementation-todo.md`](implementation-todo.md), with 134 stable task IDs (`TODO-0001` through `TODO-0134`).
+- The end-to-end backlog is [`implementation-todo.md`](implementation-todo.md), with stable IDs currently through `TODO-0144`; the gateway/schema batch is defined and remains pending acceptance.
 - No implementation TODO is marked complete at this handoff; the prototype only partially demonstrates some future requirements. The README audit checkboxes in the TODO are completed evidence, not completion of all product features.
-- `TODO-0121`–`TODO-0130` cover the discovery/PWA frontend slice from merged PR #4; leave their completion checkboxes open until user acceptance is confirmed. The PostgreSQL/Docker/Cloudinary demo-catalogue follow-on is `TODO-0131`–`TODO-0134` and is being proposed in draft PR #5. All are child tasks; they do not close broader production parent TODOs.
+- `TODO-0121`–`TODO-0130` cover the discovery/PWA frontend slice from merged PR #4; leave their completion checkboxes open until user acceptance is confirmed. `TODO-0131`–`TODO-0134` cover the PostgreSQL/Docker/Cloudinary demo catalogue in merged PR #5; implementation merge does not replace the required frontend acceptance. The new API gateway/pilot schema follow-on also remains unaccepted and must not close broader production parent TODOs.
 - The user explicitly held TODO-0005 and TODO-0006–0010 still require decisions. TODO-0001 source inventory is drafted and awaiting document-viewer review; TODO-0002–0004 remain open. Do not silently skip or close those governance tasks, but they are not part of the current frontend-only batch.
 - Create the requested PR only after all ten active tasks have working frontend behavior and the user has received one browser-preview test per task.
 - The plan records known blockers, including the SRS/documentation open-decision numbering mismatch; the pilot timing conflict for sub-stores; and 12 absent documentation targets listed as Planned. Do not silently resolve them.

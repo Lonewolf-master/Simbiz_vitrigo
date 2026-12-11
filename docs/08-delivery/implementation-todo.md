@@ -402,4 +402,32 @@ The user approved PostgreSQL, Docker Compose for frontend/backend/database, Clou
 - [ ] **TODO-0133 — Move the eight demo listings into an idempotent development-only database seed.** Seed synthetic demo users, vendor profiles, stores, categories and products. Demo users cannot authenticate; never run demo seeding in production. Keep image URLs as external sample references unless rights-cleared assets are provided; do not upload third-party sample images to Cloudinary. **Refs:** TODO-0027; DEC-0001, DEC-0003, DEC-0009, DEC-0016.
 - [ ] **TODO-0134 — Read the public catalogue from PostgreSQL.** Make category, search, detail and price-filter API routes use parameterized database queries while preserving relative `/api` frontend calls and current product response fields. **Refs:** TODO-0048, TODO-0050; `FR-DISC-001–003`, `FR-DISC-008`.
 
+### 9.2 API gateway and pilot/core schema follow-on
+
+This is a separate ten-task batch for the user-approved single API gateway + modular monolith, pilot/core schema, and implemented-routes-only OpenAPI. It does not turn persistence tables into live APIs. These tasks are currently **unchecked**: implementation and internal QA are not user acceptance. For UI-verifiable tasks, use the browser preview and Swagger UI, not terminal/API-client instructions. Backend-only tasks 0141–0143 have no truthful frontend-only acceptance path; keep them open and ask before accepting any non-frontend verification exception. TODO-0144 is document-viewer review.
+
+| TODO | Frontend-only acceptance step (or explicit blocker) |
+|---|---|
+| TODO-0135 | In the browser preview, browse the public catalogue and confirm it still loads through the gateway after a refresh. |
+| TODO-0136 | Open `/api/docs/`, use the interactive health operation, and confirm the response reports `ok` while the documentation remains same-origin. |
+| TODO-0137 | In Swagger UI, run the category-list operation and confirm it returns the catalogue categories used by the storefront. |
+| TODO-0138 | In Swagger UI, run product listing with a category/search/price filter and confirm the response and pagination metadata match the filter. |
+| TODO-0139 | In Swagger UI, open a known sample product and an unknown key; confirm detail and not-found responses are clearly distinguished. |
+| TODO-0140 | Review Swagger UI's documented operation list; confirm it contains only health, categories, product list and product detail, with no planned/auth/write endpoints represented. |
+| TODO-0141 | Backend-only variant/media schema; no current frontend behavior proves the migration/constraints. Keep open pending a user-approved non-frontend verification method. |
+| TODO-0142 | Backend-only social persistence schema; no current frontend behavior proves the migration/constraints. Keep open pending a user-approved non-frontend verification method. |
+| TODO-0143 | Backend-only migration execution/idempotence for the new core tables; browser behavior cannot verify it. Keep open pending a user-approved non-frontend verification method. |
+| TODO-0144 | In the document viewer, review the architecture and database-schema docs for clear distinction between implemented routes/tables and planned behavior. |
+
+- [ ] **TODO-0135 — Route the Express API through one gateway composition point.** Preserve same-origin `/api` frontend calls and current catalogue behavior; route catalogue operations to an in-process catalogue domain module in line with DEC-0008. **Refs:** DEC-0008; TODO-0134.
+- [ ] **TODO-0136 — Add same-origin interactive Swagger UI and a health operation contract.** Keep readiness behavior aligned with the implemented gateway; do not introduce authentication or an additional service. **Refs:** DEC-0008; DEC-0009.
+- [ ] **TODO-0137 — Publish category endpoint schema and response contract.** Describe only the existing public category read operation. **Refs:** `FR-DISC-001`; TODO-0134.
+- [ ] **TODO-0138 — Publish product list/search/filter/pagination contract.** Document existing query parameters, validation and structured error responses; do not advertise sorting/write APIs that are not implemented. **Refs:** `FR-DISC-002–003`; TODO-0134.
+- [ ] **TODO-0139 — Publish product detail and not-found contract.** Match the implemented response shape and public demo behavior. **Refs:** `FR-DISC-004`; TODO-0134.
+- [ ] **TODO-0140 — Keep OpenAPI limited to implemented gateway routes and verify the browser docs.** Planned domain operations must not appear as operational endpoints. **Refs:** DEC-0008; implementation-only contract.
+- [ ] **TODO-0141 — Extend the pilot catalogue schema with product variants and product media metadata.** Keep provider credentials server-side; do not add an upload endpoint or claim Cloudinary upload integration. **Refs:** DEC-0009, DEC-0016; pilot schema.
+- [ ] **TODO-0142 — Add core social-discovery persistence for follows, saved products, likes and moderated reviews.** Persistence only; no authentication, social, review, or moderation route is implemented. **Refs:** DEC-0001, DEC-0008; pilot schema.
+- [ ] **TODO-0143 — Exercise the additive core migration and repeat-run behavior in automated database-compatible tests.** A PGlite test is internal engineering evidence, not real PostgreSQL/Compose runtime or user acceptance. Docker and real PostgreSQL remain unverified in this environment. **Refs:** DEC-0009; versioned migrations.
+- [ ] **TODO-0144 — Update architecture and schema docs to separate implemented gateway/schema from planned product capabilities.** Review in document viewer; preserve open decisions including sub-store pilot scope. **Refs:** DEC-0008, DEC-0009, DEC-0016.
+
 *This backlog is a living delivery aid. It does not claim that requirements are fully reconciled or that all targets are approved. Update it when decisions are made, implementation evidence changes, or requirements are revised.*
