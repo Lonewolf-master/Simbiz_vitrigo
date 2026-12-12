@@ -3,7 +3,7 @@
 ## Document Information
 - **Status**: Draft
 - **SRS Version**: v0.1
-- **Last Updated**: 2025-01-15
+- **Last Updated**: 2026-12-12
 
 ---
 

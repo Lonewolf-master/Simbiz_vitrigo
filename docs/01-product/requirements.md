@@ -3,7 +3,7 @@
 ## Document Information
 - **Status**: Draft
 - **SRS Version**: v0.1
-- **Last Updated**: 2025-01-15
+- **Last Updated**: 2026-12-12
 
 ---
 
@@ -54,7 +54,7 @@ This document contains all functional requirements (FR-XXXX) for the Local Goods
 | FR-0015 | The system shall provide vendor education, courses, assessments, and training certificates | SRS §3.1, MP §2.7 | Confirmed | — |
 | FR-0016 | The system shall provide business identity verification and moderation, separate from training certification | SRS §3.1, MP §2.7 | Confirmed | — |
 | FR-0017 | The system shall provide an optional AI marketing studio (scripts, captions, posters, voiceovers, AI-presenter videos) | SRS §3.1, MP §2.7 | Confirmed | — |
-| FR-0018 | The system shall support optional subscription, listing-capacity, promoted placement, and premium capability management | SRS §3.1, MP §2.8 | Proposed | — |
+| FR-0018 | The system shall support optional subscription, listing-capacity, promoted placement, and premium capability management | SRS §3.1, MP §2.8 | Confirmed | — |
 | FR-0019 | The system shall provide administration, moderation, support, notifications, audit, and platform configuration | SRS §3.1 | Confirmed | AC-0007, AC-0009 |
 | FR-0020 | The system shall be a responsive, installable PWA for supported mobile and desktop browsers | SRS §3.1, MP §2.6, §2.9 | Confirmed | AC-0008 |
 
