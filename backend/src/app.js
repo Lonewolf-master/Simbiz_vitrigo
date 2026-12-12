@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { catalogueModel } from './domains/catalogue/models/catalogue-model.js';
 import { createGatewayRouter } from './gateway/router.js';
 import { safeErrorFields } from './observability/safe-error.js';
-import { createRequestMetrics } from './observability/request-metrics.js';
+import { createRequestMetrics, normalizeRequestMethod } from './observability/request-metrics.js';
 
 export function createApp(catalogueModelInstance = catalogueModel) {
   const app = express();
@@ -31,11 +31,12 @@ export function createApp(catalogueModelInstance = catalogueModel) {
     res.on('finish', () => {
       const durationMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
       const route = req.route?.path ? `${req.baseUrl}${req.route.path}` : 'unmatched';
-      requestMetrics.record({ method: req.method, route, status: res.statusCode, durationMs });
+      const method = normalizeRequestMethod(req.method);
+      requestMetrics.record({ method, route, status: res.statusCode, durationMs });
       console.log(JSON.stringify({
         event: 'http_request',
         request_id: req.requestId,
-        method: req.method,
+        method,
         route,
         status: res.statusCode,
         duration_ms: Math.round(durationMs * 100) / 100,

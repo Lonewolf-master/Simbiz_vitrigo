@@ -6,7 +6,7 @@
 
 ## Current implementation
 
-Structured request/error logs include event, request ID, method, route template, status, duration, and allow-listed error type/code metadata; they do not serialize exception messages or raw request paths. Caller request IDs are bounded and sanitized. Idle PostgreSQL client errors use the same safe metadata. In-process request aggregates track count, duration total, and server-error count by bounded method/route/status labels; the API process emits and resets an aggregate JSON log batch every 60 seconds and on shutdown. They are not exposed on a public endpoint; durable export, dashboarding, and alerting still require an approved monitoring destination. The logging path must not be extended with credentials, message bodies, query strings, or unnecessary personal data.
+Structured request/error logs include event, request ID, allow-listed HTTP method, route template, status, duration, and allow-listed error type/code metadata; they do not serialize exception messages, unsupported method tokens, or raw request paths. Caller request IDs are bounded and sanitized. Idle PostgreSQL client errors use the same safe metadata. In-process request aggregates track count, duration total, and server-error count by bounded method/route/status labels; the API process emits and resets an aggregate JSON log batch every 60 seconds and on shutdown. They are not exposed on a public endpoint; durable export, dashboarding, and alerting still require an approved monitoring destination. The logging path must not be extended with credentials, message bodies, query strings, or unnecessary personal data.
 
 ## Required audit/event model
 

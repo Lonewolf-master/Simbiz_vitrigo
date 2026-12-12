@@ -1,7 +1,7 @@
 const SAFE_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD']);
 const MAX_ROUTE_LABEL_LENGTH = 180;
 
-function normalizeMethod(method) {
+export function normalizeRequestMethod(method) {
   return SAFE_METHODS.has(method) ? method : 'OTHER';
 }
 
@@ -14,7 +14,7 @@ export function createRequestMetrics() {
   const aggregates = new Map();
   return Object.freeze({
     record({ method, route, status, durationMs }) {
-      const normalizedMethod = normalizeMethod(method);
+      const normalizedMethod = normalizeRequestMethod(method);
       const normalizedRoute = normalizeRoute(route);
       const normalizedStatus = Number.isInteger(status) && status >= 100 && status <= 599 ? status : 500;
       const duration = Number.isFinite(durationMs) && durationMs >= 0 ? durationMs : 0;

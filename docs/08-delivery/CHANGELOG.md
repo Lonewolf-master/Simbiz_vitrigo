@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Bound HTTP method values in request logs (TODO-0019 in progress)
+
+- Structured request logs now normalize methods to a fixed allow-list (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, `HEAD`, or `OTHER`) instead of echoing arbitrary method tokens. Added unit coverage; verification remains deferred.
+
 ## 2026-12-11 — Announce transient action feedback to assistive technology (TODO-0062 in progress)
 
 - Toast feedback for local demo actions and sharing now uses a polite status region so screen readers receive updates without moving focus. This remains a narrow improvement, not a WCAG conformance claim.
