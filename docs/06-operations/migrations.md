@@ -23,6 +23,7 @@ The runner reads `backend/db/migrations/*.sql` in lexical order and records appl
 | `0007_filterable_category_attributes.sql` | Marks approved scalar category attributes as filterable; array fields remain excluded from exact-match filtering | Implemented seed/schema metadata for discovery filters |
 | `0008_discovery_daily_metrics.sql` | Anonymous daily discovery/no-result counters bucketed by canonical category; configurable archive/delete lifecycle defaults to 2/7 years | Implemented persistence foundation; downstream dashboards remain open |
 | `0009_category_hierarchy.sql` | Adds parent-category self-reference, active-child index, self-parent check, and cycle prevention | Supports category/subcategory browse without inventing taxonomy labels |
+| `0010_product_detail_metrics.sql` | Adds category/day product-detail request count to privacy-minimized discovery metrics | Aggregate product views; does not retain product ID or visitor identity |
 
 ## Execution rules
 

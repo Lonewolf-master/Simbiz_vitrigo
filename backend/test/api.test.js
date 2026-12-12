@@ -6,8 +6,10 @@ import { categoryAttributeSchemas, demoProducts, slugify } from '../src/demo/cat
 let server;
 let baseUrl;
 
+const recordedProductViews = [];
 const repository = {
   async health() { return true; },
+  async recordProductDetailView(attributes) { recordedProductViews.push(attributes); },
   async categories() { return ['All goods', ...new Set(demoProducts.map(({ category }) => category))]; },
   async findCategoryBySlug(slug) {
     const product = demoProducts.find(({ category }) => slugify(category) === slug);
@@ -145,6 +147,14 @@ test('product details include category-specific demo attributes', async () => {
   assert.equal(body.data.variants[0].name, 'Black');
   assert.equal(body.data.media[0].url, demoProducts[1].image);
   assert.equal(body.data.media[0].is_primary, true);
+});
+
+test('public product detail emits only category-level view metrics asynchronously', async () => {
+  recordedProductViews.length = 0;
+  const { response } = await get('/api/products/2');
+  assert.equal(response.status, 200);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(recordedProductViews, [{ category: 'Electronics' }]);
 });
 
 test('public store detail returns the store and published products', async () => {

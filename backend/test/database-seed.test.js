@@ -59,7 +59,7 @@ test('pilot/core migration creates bounded-context tables without exposing unimp
   const migrationRows = await database.query(
     'SELECT count(*)::int AS total FROM schema_migrations',
   );
-  assert.equal(migrationRows.rows[0].total, 9);
+  assert.equal(migrationRows.rows[0].total, 10);
 });
 
 test('initial migration creates the catalogue schema and seed is repeatable', async () => {
@@ -183,6 +183,12 @@ test('discovery metrics store daily category counts without search or identity f
   );
   assert.equal(metrics.rows[0].discovery_requests, 2);
   assert.equal(metrics.rows[0].no_result_requests, 1);
+  await repository.recordProductDetailView({ category: 'Fashion' });
+  await repository.recordProductDetailView({ category: 'Fashion' });
+  const detailMetrics = await database.query(
+    `SELECT product_detail_requests FROM discovery_daily_metrics WHERE category_slug = 'fashion'`,
+  );
+  assert.equal(detailMetrics.rows[0].product_detail_requests, 2);
   await database.query(`INSERT INTO categories (slug, name) VALUES (repeat('a', 65), 'Long category')`);
   await repository.recordDiscoveryOutcome({ category: 'Long category', noResults: true });
   const fallbackBucket = await database.query(
