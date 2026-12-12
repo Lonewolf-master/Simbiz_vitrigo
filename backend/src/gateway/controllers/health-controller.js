@@ -1,5 +1,5 @@
 export function createHealthController({ catalogueModel, mediaConfigured }) {
-  return async function health(_req, res) {
+  return async function health(req, res) {
     try {
       await catalogueModel.health();
       return res.json({
@@ -13,6 +13,7 @@ export function createHealthController({ catalogueModel, mediaConfigured }) {
         error: {
           code: 'DATABASE_UNAVAILABLE',
           message: 'The catalogue database is not available.',
+          request_id: req.requestId,
         },
       });
     }

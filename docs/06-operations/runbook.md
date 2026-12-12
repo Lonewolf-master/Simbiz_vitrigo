@@ -10,6 +10,7 @@
 2. Run `npm run db:migrate` and `npm run db:seed` when synthetic data is required.
 3. Run `npm run dev` for the local frontend/API workflow.
 4. Check `/api/live` for process liveness, `/api/health` for database readiness, and `/api/docs/` for Swagger UI.
+5. On SIGTERM/SIGINT, the API stops accepting new connections and closes idle connections, drains active HTTP requests, then stops the discovery-retention scheduler and waits for in-flight maintenance before closing the PostgreSQL pool. A 10-second shutdown deadline forces connection closure and a non-zero exit if graceful shutdown stalls; this is an implementation safeguard, not an approved service-level objective.
 
 ## Common failures
 

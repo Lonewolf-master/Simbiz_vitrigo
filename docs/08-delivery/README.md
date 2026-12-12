@@ -21,13 +21,16 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 |---|---|
 | Date | 2026-12-11 (UTC) |
 | Branch | `arena/2ac0221c-simbiz-vitrigo` (active) |
-| Latest committed implementation | `567a9d3` — “Refactor catalogue backend into MVC layers” |
+| Latest committed implementation | `9add75f` — Merge PR #9, including the latest governance and implementation updates |
 | PR #3 | Merged into `main` |
 | PR #4 | Merged into `main`; frontend acceptance checkboxes remain open until the designated team tester reports test results |
 | PR #5 | Merged into `main` — PostgreSQL/Docker/seed follow-on |
-| PR #6 | Merged into `main`; the user-acceptance TODOs remain open |
-| Current PR | [#7](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/7), draft for the MVC refactor and price-filter fix |
-| Local worktree | Gateway/OpenAPI and pilot-schema implementation is merged. MVC refactor, whole-number price validation, frontend unit tests, and app-specific `.gitignore` files are committed and pushed on this branch. Docker is not installed in the sandbox; the live preview uses ephemeral PGlite, not persistent Docker PostgreSQL data. |
+| PR #6 | Merged into `main`; acceptance TODOs remain open |
+| PR #7 | Merged into `main`; MVC and price-filter update |
+| PR #8 | Merged into `main`; API, schema, CI, and operations follow-on |
+| PR #9 | Merged into `main`; decision-register and pilot-measures follow-on |
+| Current PR | None; this active branch is synced to `main` |
+| Local worktree | Latest pushed head is `9add75f`. Reconciliation edits to the backlog, decision register, root CHANGELOG, and handoff are uncommitted. Docker is unavailable in this sandbox; PGlite preview/test data is ephemeral. |
 
 ### Prototype already present
 
@@ -44,9 +47,9 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 ## Backlog status and where to resume
 
 - The end-to-end backlog is [`implementation-todo.md`](implementation-todo.md), with stable IDs currently through `TODO-0144`; the gateway/schema batch is defined and remains pending acceptance.
-- No implementation TODO is marked complete at this handoff; the prototype only partially demonstrates some future requirements. The README audit checkboxes in the TODO are completed evidence, not completion of all product features.
+- Implementation status was reconciled against code and decisions: TODO-0008–0010 remain complete based on DEC-0017–0019; TODO-0048–0056, TODO-0058–0063 were reopened because their full scopes, approval gates, or acceptance evidence are not present. Checklist completion does not follow from a merged PR alone.
 - `TODO-0121`–`TODO-0130` cover the discovery/PWA frontend slice from merged PR #4; leave their completion checkboxes open until acceptance by the designated team tester is recorded. `TODO-0131`–`TODO-0134` cover the PostgreSQL/Docker/Cloudinary demo catalogue in merged PR #5; implementation merge does not replace the required acceptance. The new API gateway/pilot schema follow-on also remains unaccepted and must not close broader production parent TODOs.
-- The product owner explicitly held TODO-0005 and TODO-0006–0010 still require decisions. TODO-0001 source inventory is drafted and awaiting document-viewer review; TODO-0002–0004 remain open. Do not silently skip or close those governance tasks.
+- TODO-0005 remains open by explicit direction (sub-store pilot placement unresolved). TODO-0006 is accepted as a provisional pilot-measures baseline; TODO-0007 is partially resolved (English and French at launch) but translation ownership, user-generated text handling, fallback, and implementation remain open. DEC-0017–0019 resolve TODO-0008–0010. TODO-0001 source inventory is drafted and awaiting document-viewer review; TODO-0002–0004 remain open. Do not silently skip or close those governance tasks.
 - Create the requested PR only after all ten active tasks have working frontend behavior and the user has received one browser-preview test per task.
 - The plan records known blockers, including the SRS/documentation open-decision numbering mismatch and the pilot timing conflict for sub-stores. Documentation targets once marked Planned are now present, but related review/traceability tasks remain open.
 - Work not dependent on an open decision may continue, consistent with `AGENTS.md` and `master.prompt.md`.

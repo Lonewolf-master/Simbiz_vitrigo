@@ -16,6 +16,6 @@ export const productDetailView = (product) => ({ data: product });
 
 export const storeDetailView = (store) => ({ data: store });
 
-export const errorView = (code, message) => ({
-  error: { code, message },
+export const errorView = (code, message, requestId) => ({
+  error: { code, message, ...(requestId ? { request_id: requestId } : {}) },
 });

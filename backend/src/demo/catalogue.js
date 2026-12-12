@@ -12,12 +12,12 @@ export const demoProducts = [
 ];
 
 export const categoryAttributeSchemas = {
-  Electronics: { type: 'object', properties: { brand: { type: 'string' }, condition: { type: 'string' }, warranty_months: { type: 'integer', minimum: 0 } } },
-  Fashion: { type: 'object', properties: { size: { type: 'string' }, color: { type: 'string' }, material: { type: 'string' } } },
-  'Home & living': { type: 'object', properties: { material: { type: 'string' }, finish: { type: 'string' } } },
-  'Food & pantry': { type: 'object', properties: { unit: { type: 'string' }, origin: { type: 'string' }, freshness: { type: 'string' } } },
-  Beauty: { type: 'object', properties: { ingredients: { type: 'array' }, size_ml: { type: 'integer', minimum: 0 } } },
-  Handmade: { type: 'object', properties: { material: { type: 'string' }, handmade: { type: 'boolean' } } },
+  Electronics: { type: 'object', properties: { brand: { type: 'string', filterable: true }, condition: { type: 'string', filterable: true }, warranty_months: { type: 'integer', minimum: 0, filterable: true } } },
+  Fashion: { type: 'object', properties: { size: { type: 'string', filterable: true }, color: { type: 'string', filterable: true }, material: { type: 'string', filterable: true } } },
+  'Home & living': { type: 'object', properties: { material: { type: 'string', filterable: true }, finish: { type: 'string', filterable: true } } },
+  'Food & pantry': { type: 'object', properties: { unit: { type: 'string', filterable: true }, origin: { type: 'string', filterable: true }, freshness: { type: 'string', filterable: true } } },
+  Beauty: { type: 'object', properties: { ingredients: { type: 'array' }, size_ml: { type: 'integer', minimum: 0, filterable: true } } },
+  Handmade: { type: 'object', properties: { material: { type: 'string', filterable: true }, handmade: { type: 'boolean', filterable: true } } },
 };
 
 export function slugify(value) {

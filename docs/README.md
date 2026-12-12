@@ -21,6 +21,7 @@ This directory indexes the current technical documentation and planned documenta
 - [business-rules.md](01-product/business-rules.md) — Business rules and constraints (BR-XXXX)
 - [constraints.md](01-product/constraints.md) — Technical, legal, and operational constraints (CON-XXXX)
 - [success-metrics.md](01-product/success-metrics.md) — Success measures and KPIs
+- [language-policy.md](01-product/language-policy.md) — Approved English/French launch languages and remaining translation decisions
 - [roadmap-and-releases.md](01-product/roadmap-and-releases.md) — Phased delivery plan and MVP scope
 
 ### 02-domain-design — Domain Architecture & Data

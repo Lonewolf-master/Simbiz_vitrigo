@@ -1,6 +1,6 @@
 # Pilot Success Measures (TODO-0006)
 
-To confirm pilot success measures as required by TODO-0006, the following framework is proposed for product owner and stakeholder approval, based on `success-metrics.md` and SRS sections 2.4–2.5, 18–19.
+The Product Owner accepted this framework on 2026-12-11 as a **provisional baseline** for pilot planning, based on `success-metrics.md` and SRS sections 2.4–2.5, 18–19. Targets are hypotheses to be reviewed with pilot stakeholders and calibrated against observed data; they are not forecasts, guarantees, or public commitments.
 
 ## 1. Pilot Cohort and Duration
 - **Duration**: 8 weeks.
@@ -30,8 +30,8 @@ The pilot will be considered successful if:
 3. Inquiry intent is validated with ≥ 10% self-reported conversion (SM-0019).
 4. No major security, privacy, or trust/safety incidents occur (SM-0052, SM-0050).
 
-**Decision Gate**: Product Owner to approve the above targets. 
+**Review and interpretation**: The 8-week duration, 70–80 vendor cohort, and all numeric thresholds above are provisional planning hypotheses. Validate cohort feasibility and metric definitions before the pilot; do not present them as committed service levels or guaranteed outcomes.
 
 ---
-**Status**: Proposed. 
-**References**: `SRS §§2.4–2.5, 18–19`; `success-metrics.md`; `OD-017`.
+**Status**: Provisional baseline accepted by Product Owner on 2026-12-11; subject to stakeholder calibration before pilot.
+**References**: `SRS §§2.4–2.5, 18–19`; `success-metrics.md`; `OD-017`; TODO-0006.

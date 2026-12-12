@@ -24,14 +24,15 @@ This document tracks decisions that have been identified but not yet approved. E
 
 ### ODP-0001: Supported Languages at Launch
 - **Date Identified**: 2026-12-12
-- **Title**: Define initial language support beyond English
-- **Status**: Open
-- **Context**: SRS §6.1 states "English initial working language; French needs confirmation." The platform targets Cameroon where French and English are official languages.
+- **Title**: Confirm launch-language support and remaining language operations
+- **Status**: Under Review
+- **Context**: The Product Owner confirmed English and French as launch languages on 2026-12-11. Translation ownership, user-generated text handling, and fallback behavior still need an explicit policy before TODO-0007 can close.
 - **Options**:
   1. **English only at launch, French post-pilot** — Simpler MVP, add French after validation
   2. **English + French at launch** — Better for Cameroon market, more upfront work
   3. **Configurable i18n framework from start, enable English only** — Build infrastructure, activate languages later
-- **Recommendation**: Option 3 — Build i18n infrastructure (CON-0015) with English active; enable French via feature flag post-pilot. Avoids rework and supports market needs.
+- **Decision (partial)**: English and French are both required at launch. This does not authorize automatic translation of user-generated content. **Still open:** who owns/approves translations, how user-authored content is displayed or translated, and fallback behavior when a locale string is missing.
+- **Implementation proposal**: Build locale-ready UI resources and a user-selectable English/French interface. Keep both languages enabled for the launch build; do not defer French behind a post-pilot flag.
 - **Authority Required**: Product Owner
 - **Impact**: 
   - `03-interfaces/ux-ui.md` (localization)
@@ -40,29 +41,6 @@ This document tracks decisions that have been identified but not yet approved. E
   - FR-0036, FR-0097 (new FR from gap analysis)
 - **Deadline**: Before pilot vendor onboarding
 - **Traceability**: SRS §6.1, MP §2.6, CON-0015, gap analysis FR-0097
-
----
-
-### ODP-0002: Default Currency and Multi-Currency Support
-- **Date Identified**: 2026-12-12
-- **Title**: Define default currency and multi-currency approach
-- **Status**: Approved
-- **Date Approved**: 2026-12-12
-- **Context**: SRS §6.1 states "FCFA/XAF default currency; multi-currency possible." Cameroon uses XAF (Central African CFA Franc).
-- **Options**:
-  1. **XAF only at launch** — Simple, matches pilot market
-  2. **XAF default + ISO 4217 multi-currency framework** — Build for future, enable via config
-  3. **USD + XAF at launch** — If targeting international vendors
-- **Decision**: Option 2 approved — XAF (ISO 4217 code: XAF) as default display and pricing-entry currency. ISO 4217 multi-currency framework built into data model and API; additional currencies enabled via feature flags and configuration. No hard-coding of XAF in business logic; currency is a configurable parameter per DEC-0006.
-- **Rationale**: Matches pilot market (Cameroon uses XAF) while building extensible foundation for future markets. Aligns with SRS §6.1 "configurable parameter" principle and DEC-0006 value-first monetization (configurable commercial parameters).
-- **Authority**: Product Owner / Tech Lead
-- **Affected Documents**:
-  - `02-domain-design/database-schema.md` (price_cents integer, currency CHAR(3) columns)
-  - `04-capabilities/product-catalogue-and-storefronts.md` (pricing display, formatting)
-  - `06-operations/configuration.md` (currency config, feature flags)
-  - FR-0098 (new FR from gap analysis)
-- **Deadline**: Before first product uploads
-- **Traceability**: SRS §6.1, MP §2.8, CON-0014, gap analysis FR-0098, DEC-0006
 
 ---
 
@@ -153,59 +131,6 @@ This document tracks decisions that have been identified but not yet approved. E
 
 ---
 
-### ODP-0007: Concurrency Targets and SLA Definitions
-- **Date Identified**: 2026-12-12
-- **Title**: Define performance targets for pilot and production
-- **Status**: Approved
-- **Date Approved**: 2026-12-12
-- **Context**: SRS §6.4 lists "Concurrency target, SLA" as not yet fixed. NFR requirements need concrete values.
-- **Options**:
-  1. **Pilot: 100 concurrent users, <500ms p95 API; Production: 10K concurrent, <200ms p95** — Gradual scaling
-  2. **Define specific NFR-XXXX values now based on SRS §8 categories** — Front-load performance engineering
-  3. **Load test during pilot to establish baselines, then set SLAs** — Data-driven
-- **Decision**: Option 3 approved — Pilot with observability (NFR-XXXX instrumented), load test with simulated traffic during pilot, then define SLA targets for production based on measured baselines. Avoids premature optimization.
-- **Pilot Capacity Objectives** (for planning, not commitments):
-  - Traffic: ~100 concurrent users, ~1,000 daily active users
-  - Media: ~500 product uploads/day, ~2 GB/day media ingestion
-  - Latency: <500ms p95 API (measured via observability)
-  - Availability: 99.5% (excluding planned maintenance)
-  - Backup: RPO 1 hour, RTO 4 hours (managed PostgreSQL)
-  - Incident coverage: Business hours (WAT) with on-call escalation
-- **Authority**: Tech Lead / Product Owner
-- **Affected Documents**:
-  - `01-product/non-functional-requirements.md` (NFR-XXXX values)
-  - `06-operations/deployment-ci-cd.md` (capacity planning)
-  - `05-security-quality/audit-and-observability.md` (monitoring thresholds)
-  - `06-operations/configuration.md` (capacity config)
-- **Deadline**: End of pilot phase
-- **Traceability**: SRS §6.4, §8, §14, §16, MP §2.9, DEC-0008, ODP-0004
-
----
-
-### ODP-0008: Content Retention Periods
-- **Date Identified**: 2026-12-12
-- **Title**: Define data retention and deletion schedules
-- **Status**: Approved
-- **Date Approved**: 2026-12-12
-- **Context**: SRS §6.4 lists "Content-retention periods" as not yet fixed. DEC-0014 (Soft Deletion) and privacy constraints (CON-0024–CON-0028) require defined policies.
-- **Options**:
-  1. **Regulatory minimum: 7 years for transaction records, 3 years for analytics, immediate on user request for personal data** — Compliance-first
-  2. **Business-aligned: 2 years active, 5 years archive, anonymized after** — Balances analytics and privacy
-  3. **Per-entity configurable: each table/feature has retention policy via config** — Maximum flexibility
-- **Decision**: Option 2 with Option 3 configurability approved — Base policy: 2 years active retention, 5 years archive, anonymized after. Per-entity configurable retention policies via configuration. Aligns with Cameroon OHADA (7-year accounting records), GDPR (right to erasure), and platform business needs. Soft deletion (DEC-0014) applied where audit/moderation needs require history.
-- **Rationale**: Balances analytics value, privacy compliance, and operational simplicity. Configurable per entity allows future market adaptation without code changes.
-- **Authority**: Legal / Product Owner / Tech Lead
-- **Affected Documents**:
-  - `05-security-quality/security-privacy.md`
-  - `05-security-quality/audit-and-observability.md`
-  - `06-operations/backup-recovery.md`
-  - `02-domain-design/data-integrity.md` (audit log retention)
-  - CON-0024–CON-0028
-- **Deadline**: Before pilot data accumulation
-- **Traceability**: SRS §6.4, §10.2, §15.2, DEC-0014, CON-0024–CON-0028
-
----
-
 ### ODP-0009: AI Provider Selection for Marketing Studio
 - **Date Identified**: 2026-12-12
 - **Title**: Select AI model providers for text, image, video generation
@@ -251,16 +176,15 @@ This document tracks decisions that have been identified but not yet approved. E
 
 ## Decision Status Summary
 
+This table lists unresolved decisions only. Approved decisions have been moved to the [decision log](../00-governance/decision-log.md) as DEC-0017 (currency), DEC-0018 (retention), and DEC-0019 (capacity/SLA).
+
 | Decision ID | Title | Status | Deadline |
 |-------------|-------|--------|----------|
-| ODP-0001 | Supported Languages at Launch | Open | Before pilot onboarding |
-| ODP-0002 | Default Currency & Multi-Currency | Open | Before first product uploads |
+| ODP-0001 | Launch Languages and Remaining Language Operations | Under Review | Before pilot onboarding |
 | ODP-0003 | Payment Gateway for Vendor Billing | Open | Before monetization (post-pilot) |
 | ODP-0004 | Hosting Provider & Deployment | Open | Before staging setup |
 | ODP-0005 | Verification Evidence Requirements | Open | Before verification feature |
 | ODP-0006 | Maps/Geolocation Service | Open | Before location-based discovery |
-| ODP-0007 | Concurrency Targets & SLAs | Open | End of pilot phase |
-| ODP-0008 | Content Retention Periods | Open | Before pilot data accumulation |
 | ODP-0009 | AI Provider Selection | Open | Before AI studio development |
 | ODP-0010 | Search Service Implementation | Open | Before discovery feed |
 
