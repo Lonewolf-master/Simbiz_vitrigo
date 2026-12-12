@@ -14,7 +14,7 @@
 
 ## Common failures
 
-- Port conflict: update the local port configuration and frontend proxy consistently.
+- Port conflict: update the local port configuration and frontend proxy consistently. Listener failures are logged with safe error type/code metadata only; do not expect raw runtime error text in logs.
 - Database unavailable: inspect the dedicated container, `DATABASE_URL`, and readiness before restarting the API.
 - Migration failure: preserve the failed migration output, do not edit an applied migration, and resolve forward/recovery sequencing before traffic.
 - Catalogue errors: use the request ID from the response/log and avoid exposing database details to users.

@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Log fatal HTTP listener failures without raw messages (TODO-0019 in progress)
+
+- The API now serializes only allow-listed error metadata for HTTP listener failures, stops accepting connections, drains cleanup, and closes the retention job/database pool on fatal listener errors. Raw messages are not emitted. Verification remains deferred.
+
 ## 2026-12-11 — Distinguish internal errors from transient service outages (TODO-0018/TODO-0111 in progress)
 
 - Unexpected application exceptions now return generic `500 INTERNAL_SERVER_ERROR`; known transient database/network failures retain generic `503 SERVICE_UNAVAILABLE`. Parser failures keep their dedicated 400/413/415 codes. OpenAPI now documents 500 responses, and API tests cover safe bodies/correlation for both classes. Verification remains deferred.
