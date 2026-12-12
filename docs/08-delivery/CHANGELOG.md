@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Redact migration and seed CLI failures (TODO-0022/TODO-0019 in progress)
+
+- Migration and demo-seed command failures now log safe error metadata rather than raw exception messages. Migration failures include a validated migration filename; seed rollback failures are separately recorded without masking the original safe error. Runbook guidance updated; verification remains deferred.
+
 ## 2026-12-11 — Strictly allow-list structured error codes (TODO-0019 in progress)
 
 - Safe error metadata now includes only five-digit PostgreSQL codes or a fixed set of known Node platform codes; arbitrary `E...` tokens are suppressed. Extended tests cover deceptive code strings and a known listener code. Verification remains deferred.

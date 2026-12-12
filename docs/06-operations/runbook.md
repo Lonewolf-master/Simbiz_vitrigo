@@ -16,7 +16,7 @@
 
 - Port conflict: update the local port configuration and frontend proxy consistently. Listener failures are logged with safe error type/code metadata only; do not expect raw runtime error text in logs.
 - Database unavailable: inspect the dedicated container, `DATABASE_URL`, and readiness before restarting the API.
-- Migration failure: preserve the failed migration output, do not edit an applied migration, and resolve forward/recovery sequencing before traffic.
+- Migration failure: inspect the structured migration event (which includes the failing filename when available) and database error code, preserve the migration output, do not edit an applied migration, and resolve forward/recovery sequencing before traffic. CLI migration/seed logs intentionally omit raw exception messages.
 - Catalogue errors: use the request ID from the response/log and avoid exposing database details to users.
 
 ## Incident controls still required

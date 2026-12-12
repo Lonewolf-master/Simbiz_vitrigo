@@ -25,7 +25,16 @@ export async function runMigrations(pool, migrationsDir) {
       await client.query('COMMIT');
       console.log(`Applied migration ${name}`);
     } catch (error) {
-      await client.query('ROLLBACK');
+      let rollbackError;
+      try {
+        await client.query('ROLLBACK');
+      } catch (failure) {
+        rollbackError = failure;
+      }
+      if (error && typeof error === 'object') {
+        error.migrationName = name;
+        if (rollbackError) error.rollbackError = rollbackError;
+      }
       throw error;
     } finally {
       client.release();
