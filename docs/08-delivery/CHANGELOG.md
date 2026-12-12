@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Support the documented 320px mobile viewport (TODO-0059/TODO-0129 in progress)
+
+- Reduced the mobile body minimum width from 360px to 320px to match the documented responsive range; added a CSS contract test alongside the existing reduced-motion styling. Visual viewport/browser review is deferred.
+
 ## 2026-12-11 — Offer user-controlled PWA update activation (TODO-0060 in progress)
 
 - The frontend now detects a waiting service worker and offers an explicit localized reload action; the new worker activates only after the user chooses to update. This avoids surprise reloads during active browsing. Added service-worker contract coverage; browser install/update verification remains deferred.

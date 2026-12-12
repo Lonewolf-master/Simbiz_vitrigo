@@ -245,7 +245,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #9dbb78; outline-
   .product-image-button { height: 165px; }
 }
 @media (max-width: 650px) {
-  body { min-width: 360px; padding-bottom: 71px; }
+  body { min-width: 320px; padding-bottom: 71px; }
   .sidebar { display: none; }
   .main-area { margin-left: 0; }
   .topbar { height: 61px; gap: 10px; padding: 0 16px; }
