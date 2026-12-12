@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Bound PWA static caching and bypass API data (TODO-0060/TODO-0061 in progress)
+
+- Service worker caches only same-origin static destinations, caps runtime asset entries at 80, retains network-first navigation with the shell fallback, and continues to bypass API requests. Cache write failures no longer break an online navigation. Updated PWA docs and asset test assertions; offline/browser verification remains deferred.
+
 ## 2026-12-11 — Announce catalogue loading, errors, and empty states accessibly (TODO-0062 in progress)
 
 - Catalogue loading and empty results now expose status semantics; API failures use an alert region. This improves screen-reader feedback during asynchronous search without claiming WCAG conformance. Accessibility testing remains deferred.
@@ -53,7 +57,7 @@ This is an append-only work log for implementation and delivery-document changes
 
 ## 2026-12-11 — Aggregate no-result discovery signals (TODO-0050/TODO-0074 in progress)
 
-- Product-list requests now asynchronously increment daily discovery and no-result counters grouped only by canonical category (`all`/`other` buckets for non-category requests/unknown values). Query text, user IDs, sessions, and IP addresses are never written. Metrics are best-effort and do not block the catalogue response.
+- Product-list requests now asynchronously increment daily discovery and no-result counters grouped only by bounded, validated canonical category slugs (`all`/`other` buckets for non-category requests/unknown values). Query text, user IDs, sessions, and IP addresses are never written. Metrics are best-effort and do not block the catalogue response.
 - Added a versioned table with configurable archive/delete ages (defaults: archive after 2 years, purge after 7 total years) aligned to DEC-0018, plus PGlite-backed tests for archive/purge behavior. Environment values are validated and documented, with config tests for valid and invalid schedules. The backend now runs an independent startup-and-daily retention job, so cleanup is not dependent on new catalogue traffic; safe failure logs and scheduler tests were added. Graceful shutdown stops the scheduler and waits for any in-flight maintenance query before closing PostgreSQL. Verification is deferred until the finished product as directed; tests/migrations have not been run. Dashboards and the remaining analytics event families stay open.
 
 ## 2026-12-11 — Localize stable API errors without exposing backend details (TODO-0007 in progress)

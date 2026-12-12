@@ -11,6 +11,10 @@
 
 This document defines the Progressive Web App (PWA) capabilities for the Local Goods Discovery & Vendor Commerce Platform, covering installability, offline support, push notifications, and responsive behavior across device types.
 
+### Current pilot boundary (2026-12-11)
+
+The implemented service worker caches the app shell plus a bounded set of same-origin static assets (maximum 80 runtime entries), cleans older versioned caches, and bypasses all `/api/` responses. Navigations use the network first with the cached shell as an offline fallback. Catalogue data, user-specific state, and mutations are not cached or queued; the UI explicitly states that catalogue data requires a connection. This is not full offline browsing or a stale-data guarantee.
+
 ### 1.1 PWA Goals
 
 | Goal | Description |

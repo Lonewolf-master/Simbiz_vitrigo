@@ -104,7 +104,12 @@ export function createCatalogueModel(database = pool, retention = runtimeConfig.
             LIMIT 1`,
           [category],
         );
-        categorySlug = categoryResult.rows[0]?.slug ?? 'other';
+        const candidateSlug = categoryResult.rows[0]?.slug;
+        categorySlug = typeof candidateSlug === 'string'
+          && candidateSlug.length <= 64
+          && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(candidateSlug)
+          ? candidateSlug
+          : 'other';
       }
       await database.query(
         `INSERT INTO discovery_daily_metrics (category_slug, discovery_requests, no_result_requests)

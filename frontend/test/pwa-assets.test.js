@@ -19,4 +19,7 @@ test('service worker caches the shell but bypasses API responses', () => {
   assert.match(serviceWorker, /SHELL_URLS/);
   assert.match(serviceWorker, /url\.pathname\.startsWith\('\/api\/'\)/);
   assert.match(serviceWorker, /request\.method !== 'GET'/);
+  assert.match(serviceWorker, /MAX_RUNTIME_ENTRIES = 80/);
+  assert.match(serviceWorker, /CACHEABLE_DESTINATIONS/);
+  assert.match(serviceWorker, /request\.destination/);
 });

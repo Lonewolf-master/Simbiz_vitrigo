@@ -183,6 +183,12 @@ test('discovery metrics store daily category counts without search or identity f
   );
   assert.equal(metrics.rows[0].discovery_requests, 2);
   assert.equal(metrics.rows[0].no_result_requests, 1);
+  await database.query(`INSERT INTO categories (slug, name) VALUES (repeat('a', 65), 'Long category')`);
+  await repository.recordDiscoveryOutcome({ category: 'Long category', noResults: true });
+  const fallbackBucket = await database.query(
+    `SELECT discovery_requests FROM discovery_daily_metrics WHERE category_slug = 'other'`,
+  );
+  assert.equal(fallbackBucket.rows[0].discovery_requests, 1);
   const columns = await database.query(`
     SELECT column_name FROM information_schema.columns
     WHERE table_name = 'discovery_daily_metrics'
