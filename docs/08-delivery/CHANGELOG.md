@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Prevent API response caching by browsers (TODO-0061/TODO-0019 in progress)
+
+- API responses now send `Cache-Control: no-store`, complementing the service-worker API bypass so catalogue visibility changes are not served from stale browser caches. Added header coverage and documented the offline/data-retention boundary; verification remains deferred.
+
 ## 2026-12-11 — Aggregate public detail views without visitor identifiers (TODO-0074 in progress)
 
 - Product-detail successes increment daily category aggregates; store-detail successes increment an all-category daily counter. Neither metric stores product/store identifiers, query text, user/session identifiers, or IP addresses, and writes do not delay public responses. Migrations 0010–0012 add detail counters and constrain bucket labels to canonical slugs or safe aggregate buckets. Added database/controller coverage for asynchronous recording and privacy-safe schema; verification remains deferred.
