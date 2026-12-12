@@ -10,6 +10,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - Documented unit/database/API/E2E/security/privacy/accessibility/PWA/performance/operations verification levels, synthetic-data safeguards, evidence traceability, and unresolved target constraints. Test suites and CI configuration are explicitly not presented as passing evidence; execution remains deferred until implementation scope is complete.
 
+## 2026-12-11 — Serialize concurrent database migration runners (TODO-0022 in progress)
+
+- Migration execution now acquires a PostgreSQL session advisory lock on a dedicated connection, preventing separate runner processes from racing to apply the same filename. The lock is released after success/failure; if cleanup fails, the connection is discarded and safe CLI error handling reports metadata. Added lock lifecycle coverage and updated migration operations guidance; tests remain deferred.
+
 ## 2026-12-11 — Require explicit production database configuration (TODO-0114 in progress)
 
 - Production configuration now refuses to start without an explicit `DATABASE_URL` and rejects `ALLOW_DEMO_SEED=true`; the seed flag accepts only literal `true`/`false` values. Local development defaults remain unchanged. Updated operations guidance and added configuration regression cases; verification remains deferred.

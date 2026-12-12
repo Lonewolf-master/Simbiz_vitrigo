@@ -31,6 +31,8 @@ test('migration failures roll back and retain a safe filename context', async ()
     assert.equal(error.message, 'private database detail');
     return true;
   });
+  assert.ok(statements.includes('SELECT pg_advisory_lock(hashtext($1), 0)'));
+  assert.ok(statements.includes('SELECT pg_advisory_unlock(hashtext($1), 0)'));
   assert.ok(statements.includes('ROLLBACK'));
   assert.equal(released, true);
 });

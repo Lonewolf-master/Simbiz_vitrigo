@@ -30,6 +30,7 @@ The runner reads `backend/db/migrations/*.sql` in lexical order and records appl
 ## Execution rules
 
 - Run `npm run db:migrate` with the target `DATABASE_URL` before starting application traffic.
+- A PostgreSQL session-level advisory lock serializes concurrent migration runners targeting the same database; the lock is released after success or failure, and a connection with lock-release failure is discarded.
 - Each migration runs in its own database transaction. A failure rolls back that migration and leaves its filename unapplied.
 - Re-running the command skips filenames already recorded in `schema_migrations`.
 - Review foreign keys, indexes, constraints, seed compatibility, and deployment sequencing before adding a migration.
