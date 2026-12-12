@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Announce transient action feedback to assistive technology (TODO-0062 in progress)
+
+- Toast feedback for local demo actions and sharing now uses a polite status region so screen readers receive updates without moving focus. This remains a narrow improvement, not a WCAG conformance claim.
+
 ## 2026-12-11 — Strengthen dialog focus trapping and restoration (TODO-0062 in progress)
 
 - Store/vendor dialogs now retain a stable close callback, restore focus to the opener on dismissal, and trap Tab navigation even if focus escapes the dialog. Product dialogs also return escaped focus into the modal. This is an accessibility implementation improvement only; assistive-technology review remains deferred.

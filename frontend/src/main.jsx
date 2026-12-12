@@ -566,7 +566,7 @@ function App() {
       onShare={shareStore}
     />}
     {vendorOpen && <VendorModal onClose={() => setVendorOpen(false)}/>}
-    {toast && <div className="toast"><Check size={16}/>{toast}</div>}
+    {toast && <div className="toast" role="status" aria-live="polite"><Check size={16}/>{toast}</div>}
   </div>;
 }
 
