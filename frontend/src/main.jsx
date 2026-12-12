@@ -108,26 +108,38 @@ function ProductCard({ product, liked, saved, onLike, onSave, onOpen }) {
 }
 
 function useDialogKeyboard(onClose, dialogRef) {
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
   useEffect(() => {
+    const previouslyFocused = document.activeElement;
     const getFocusable = () => [...(dialogRef.current?.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])') ?? [])];
-    getFocusable()[0]?.focus();
+    const itemsAtOpen = getFocusable();
+    (itemsAtOpen[0] ?? dialogRef.current)?.focus();
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== 'Tab') return;
       const items = getFocusable();
-      if (!items.length) return;
+      if (!items.length) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+        return;
+      }
       const first = items[0];
       const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      const focusIsInside = dialogRef.current?.contains(document.activeElement);
+      if (event.shiftKey && (document.activeElement === first || !focusIsInside)) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && (document.activeElement === last || !focusIsInside)) { event.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [dialogRef, onClose]);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus?.();
+    };
+  }, [dialogRef]);
 }
 
 function ProductModal({ product, onClose, onContact, onStore, onShare, modalRef }) {
@@ -386,8 +398,9 @@ function App() {
         if (!items.length) return;
         const first = items[0];
         const last = items[items.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        const focusIsInside = productModalRef.current?.contains(document.activeElement);
+        if (event.shiftKey && (document.activeElement === first || !focusIsInside)) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && (document.activeElement === last || !focusIsInside)) { event.preventDefault(); first.focus(); }
       }
     };
     document.addEventListener('keydown', onKeyDown);

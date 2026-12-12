@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Strengthen dialog focus trapping and restoration (TODO-0062 in progress)
+
+- Store/vendor dialogs now retain a stable close callback, restore focus to the opener on dismissal, and trap Tab navigation even if focus escapes the dialog. Product dialogs also return escaped focus into the modal. This is an accessibility implementation improvement only; assistive-technology review remains deferred.
+
 ## 2026-12-11 — Log fatal HTTP listener failures without raw messages (TODO-0019 in progress)
 
 - The API now serializes only allow-listed error metadata for HTTP listener failures, stops accepting connections, drains cleanup, and closes the retention job/database pool on fatal listener errors. Raw messages are not emitted. Verification remains deferred.
