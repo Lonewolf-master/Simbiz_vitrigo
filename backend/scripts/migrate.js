@@ -19,5 +19,10 @@ try {
   }));
   process.exitCode = 1;
 } finally {
-  await pool.end();
+  try {
+    await pool.end();
+  } catch (error) {
+    console.error(JSON.stringify({ event: 'database_pool_close_failed', ...safeErrorFields(error) }));
+    process.exitCode = 1;
+  }
 }

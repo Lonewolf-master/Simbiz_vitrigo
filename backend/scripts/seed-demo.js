@@ -7,21 +7,29 @@ if (process.env.NODE_ENV === 'production' || process.env.ALLOW_DEMO_SEED !== 'tr
   process.exit(1);
 }
 
-const client = await pool.connect();
+let client;
 try {
+  client = await pool.connect();
   await client.query('BEGIN');
   const summary = await seedDemoCatalogue(client);
   await client.query('COMMIT');
   console.log(`Seeded ${summary.products} synthetic demo products across ${summary.categories} categories. The seeded demo accounts cannot sign in.`);
 } catch (error) {
-  try {
-    await client.query('ROLLBACK');
-  } catch (rollbackError) {
-    console.error(JSON.stringify({ event: 'demo_seed_rollback_failed', ...safeErrorFields(rollbackError) }));
+  if (client) {
+    try {
+      await client.query('ROLLBACK');
+    } catch (rollbackError) {
+      console.error(JSON.stringify({ event: 'demo_seed_rollback_failed', ...safeErrorFields(rollbackError) }));
+    }
   }
   console.error(JSON.stringify({ event: 'demo_seed_failed', ...safeErrorFields(error) }));
   process.exitCode = 1;
 } finally {
-  client.release();
-  await pool.end();
+  client?.release();
+  try {
+    await pool.end();
+  } catch (error) {
+    console.error(JSON.stringify({ event: 'database_pool_close_failed', ...safeErrorFields(error) }));
+    process.exitCode = 1;
+  }
 }

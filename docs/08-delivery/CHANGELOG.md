@@ -8,7 +8,7 @@ This is an append-only work log for implementation and delivery-document changes
 
 ## 2026-12-11 — Redact migration and seed CLI failures (TODO-0022/TODO-0019 in progress)
 
-- Migration and demo-seed command failures now log safe error metadata rather than raw exception messages. Migration failures include a validated migration filename; seed rollback failures are separately recorded without masking the original safe error. Runbook guidance updated; verification remains deferred.
+- Migration and demo-seed command failures now log safe error metadata rather than raw exception messages. Migration failures include a validated migration filename; seed connection/rollback failures and database-pool close failures are separately recorded without exposing internal messages. Runbook guidance updated; verification remains deferred.
 
 ## 2026-12-11 — Strictly allow-list structured error codes (TODO-0019 in progress)
 
