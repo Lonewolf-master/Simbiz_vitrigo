@@ -59,7 +59,7 @@ test('pilot/core migration creates bounded-context tables without exposing unimp
   const migrationRows = await database.query(
     'SELECT count(*)::int AS total FROM schema_migrations',
   );
-  assert.equal(migrationRows.rows[0].total, 11);
+  assert.equal(migrationRows.rows[0].total, 12);
 });
 
 test('initial migration creates the catalogue schema and seed is repeatable', async () => {
@@ -204,7 +204,11 @@ test('discovery metrics store daily category counts without search or identity f
     SELECT column_name FROM information_schema.columns
     WHERE table_name = 'discovery_daily_metrics'
   `);
-  assert.equal(columns.rows.some(({ column_name }) => /query|user|session|ip/i.test(column_name)), false);
+  assert.equal(columns.rows.some(({ column_name }) => /query|user|session|ip|product_id|store_id/i.test(column_name)), false);
+  await assert.rejects(
+    database.query(`INSERT INTO discovery_daily_metrics (category_slug, discovery_requests) VALUES ('private_label', 1)`),
+    /discovery_daily_metrics_category_slug_safe/,
+  );
 });
 
 test('discovery metric retention archives and purges by configured ages', async () => {

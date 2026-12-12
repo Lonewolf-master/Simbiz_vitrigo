@@ -25,6 +25,7 @@ The runner reads `backend/db/migrations/*.sql` in lexical order and records appl
 | `0009_category_hierarchy.sql` | Adds parent-category self-reference, active-child index, self-parent check, and cycle prevention | Supports category/subcategory browse without inventing taxonomy labels |
 | `0010_product_detail_metrics.sql` | Adds category/day product-detail request count to privacy-minimized discovery metrics | Aggregate product views; does not retain product ID or visitor identity |
 | `0011_store_detail_metrics.sql` | Adds all-category daily public store-detail request count | Aggregate store views; does not retain store slug or visitor identity |
+| `0012_discovery_metric_bucket_constraint.sql` | Restricts metric bucket labels to `all`, `other`, or lowercase canonical slugs | Prevents non-canonical/high-risk values reaching analytics rows |
 
 ## Execution rules
 

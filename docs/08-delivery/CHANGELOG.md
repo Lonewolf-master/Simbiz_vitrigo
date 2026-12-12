@@ -8,7 +8,7 @@ This is an append-only work log for implementation and delivery-document changes
 
 ## 2026-12-11 — Aggregate public detail views without visitor identifiers (TODO-0074 in progress)
 
-- Product-detail successes increment daily category aggregates; store-detail successes increment an all-category daily counter. Neither metric stores product/store identifiers, query text, user/session identifiers, or IP addresses, and writes do not delay public responses. Added migrations 0010–0011, database coverage, and controller coverage for asynchronous recording; verification remains deferred.
+- Product-detail successes increment daily category aggregates; store-detail successes increment an all-category daily counter. Neither metric stores product/store identifiers, query text, user/session identifiers, or IP addresses, and writes do not delay public responses. Migrations 0010–0012 add detail counters and constrain bucket labels to canonical slugs or safe aggregate buckets. Added database/controller coverage for asynchronous recording and privacy-safe schema; verification remains deferred.
 
 ## 2026-12-11 — Support the documented 320px mobile viewport (TODO-0059/TODO-0129 in progress)
 
