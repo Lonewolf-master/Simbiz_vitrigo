@@ -206,6 +206,13 @@ export function createCatalogueController(catalogueModel) {
         if (!store) {
           return res.status(404).json(errorView('STORE_NOT_FOUND', 'Store not found.', req.requestId));
         }
+        recordCatalogueMetric(
+          catalogueModel,
+          'recordStoreDetailView',
+          {},
+          req,
+          'store_detail_metric_write_failed',
+        );
         return res.json(storeDetailView(store));
       } catch (error) {
         return next(error);

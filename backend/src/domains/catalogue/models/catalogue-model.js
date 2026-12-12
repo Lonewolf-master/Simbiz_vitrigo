@@ -134,6 +134,15 @@ export function createCatalogueModel(database = pool, retention = runtimeConfig.
       );
     },
 
+    async recordStoreDetailView() {
+      await database.query(
+        `INSERT INTO discovery_daily_metrics (category_slug, store_detail_requests)
+         VALUES ('all', 1)
+         ON CONFLICT (metric_day, category_slug)
+         DO UPDATE SET store_detail_requests = discovery_daily_metrics.store_detail_requests + 1`,
+      );
+    },
+
     async list({ query, category, minPrice, maxPrice, availability, sort = 'recommended', attributeKey, attributeValue, limit, offset }) {
       const conditions = ['p.is_published = TRUE', 'c.is_active = TRUE'];
       const values = [];

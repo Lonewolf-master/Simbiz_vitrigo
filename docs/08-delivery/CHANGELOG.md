@@ -6,9 +6,9 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
-## 2026-12-11 — Aggregate product-detail views without visitor identifiers (TODO-0074 in progress)
+## 2026-12-11 — Aggregate public detail views without visitor identifiers (TODO-0074 in progress)
 
-- Product-detail successes now asynchronously increment the daily category aggregate alongside catalogue/no-result counts. The metric stores no product ID, query text, user/session identifier, or IP address and does not delay the public response. Added migration 0010, database coverage, and controller coverage for asynchronous category-only recording; verification remains deferred.
+- Product-detail successes increment daily category aggregates; store-detail successes increment an all-category daily counter. Neither metric stores product/store identifiers, query text, user/session identifiers, or IP addresses, and writes do not delay public responses. Added migrations 0010–0011, database coverage, and controller coverage for asynchronous recording; verification remains deferred.
 
 ## 2026-12-11 — Support the documented 320px mobile viewport (TODO-0059/TODO-0129 in progress)
 

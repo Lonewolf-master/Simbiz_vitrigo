@@ -7,9 +7,11 @@ let server;
 let baseUrl;
 
 const recordedProductViews = [];
+let recordedStoreViews = 0;
 const repository = {
   async health() { return true; },
   async recordProductDetailView(attributes) { recordedProductViews.push(attributes); },
+  async recordStoreDetailView() { recordedStoreViews += 1; },
   async categories() { return ['All goods', ...new Set(demoProducts.map(({ category }) => category))]; },
   async findCategoryBySlug(slug) {
     const product = demoProducts.find(({ category }) => slugify(category) === slug);
@@ -163,6 +165,14 @@ test('public store detail returns the store and published products', async () =>
   assert.equal(body.data.slug, 'mboa-woven');
   assert.equal(body.data.products.length, 1);
   assert.equal(body.data.products[0].id, '1');
+});
+
+test('public store detail emits an anonymous aggregate view metric', async () => {
+  recordedStoreViews = 0;
+  const { response } = await get('/api/stores/mboa-woven');
+  assert.equal(response.status, 200);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(recordedStoreViews, 1);
 });
 
 test('public store search returns paginated matching stores', async () => {

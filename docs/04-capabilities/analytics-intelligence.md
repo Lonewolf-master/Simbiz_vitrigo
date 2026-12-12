@@ -9,7 +9,7 @@
 
 ## Current implementation boundary (2026-12-11)
 
-The current pilot implementation records only asynchronous daily counts of public catalogue requests, no-result requests, and product-detail requests, grouped by canonical category. It does not retain query strings, user IDs, session IDs, client IP addresses, or filter values. These aggregate counts are stored in PostgreSQL; two-year archiving and seven-year deletion follow DEC-0018. No Kafka/ClickHouse/BigQuery pipeline, search-term analytics, dashboard, vendor reporting, or A/B testing is implemented by this slice. The architecture and detailed dashboards below are draft target design, not deployed capabilities or new approvals.
+The current pilot implementation records only asynchronous daily counts of public catalogue requests, no-result requests, and product-detail requests grouped by canonical category and store-detail requests in an all-category aggregate bucket. It does not retain query strings, user IDs, session IDs, client IP addresses, or filter values. These aggregate counts are stored in PostgreSQL; two-year archiving and seven-year deletion follow DEC-0018. No Kafka/ClickHouse/BigQuery pipeline, search-term analytics, dashboard, vendor reporting, or A/B testing is implemented by this slice. The architecture and detailed dashboards below are draft target design, not deployed capabilities or new approvals.
 
 ## 1. Overview
 
