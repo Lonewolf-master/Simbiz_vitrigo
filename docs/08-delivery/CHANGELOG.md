@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Strictly allow-list structured error codes (TODO-0019 in progress)
+
+- Safe error metadata now includes only five-digit PostgreSQL codes or a fixed set of known Node platform codes; arbitrary `E...` tokens are suppressed. Extended tests cover deceptive code strings and a known listener code. Verification remains deferred.
+
 ## 2026-12-11 — Bound HTTP method values in request logs (TODO-0019 in progress)
 
 - Structured request logs now normalize methods to a fixed allow-list (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, `HEAD`, or `OTHER`) instead of echoing arbitrary method tokens. Added unit coverage; verification remains deferred.
