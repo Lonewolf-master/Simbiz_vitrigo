@@ -16,7 +16,7 @@ This is an append-only work log for implementation and delivery-document changes
 
 ## 2026-12-11 — Improve sort control semantics (TODO-0062 in progress)
 
-- Sort selection is now a labelled control group with native buttons and `aria-pressed` state instead of menu roles without arrow-key navigation. This is a narrow accessibility improvement, not a WCAG conformance claim; review and test evidence remain deferred.
+- Sort selection is now a labelled control group with native buttons and `aria-pressed` state instead of menu roles without arrow-key navigation. Escape dismisses sort/filter popovers and focus returns to the invoking control when they close. This is a narrow accessibility improvement, not a WCAG conformance claim; review and test evidence remain deferred.
 
 ## 2026-12-11 — Surface store-search loading, empty, and retry states (TODO-0048 in progress)
 
