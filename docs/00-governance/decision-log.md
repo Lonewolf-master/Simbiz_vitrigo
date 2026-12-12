@@ -356,6 +356,22 @@ This log records all approved product and architectural decisions for the Local 
   - `06-operations/configuration.md` (capacity config)
 - **Traceability**: SRS §6.4, §8, §14, §16, MP §2.9, DEC-0008, ODP-0007
 
+### DEC-0020: English and French at Launch
+- **Date**: 2026-12-11
+- **Title**: English and French are required for the initial launch experience
+- **Status**: Confirmed
+- **Context**: ODP-0001 required Product Owner confirmation of launch languages for the Cameroon market.
+- **Decision**: The initial launch interface must support both English and French. This approval selects languages only; translation ownership, handling of user-generated text, and missing-string fallback remain open under ODP-0001. Automatic translation of user-generated content is not authorized by this decision.
+- **Rationale**: Supports the language needs of the Cameroon launch while keeping translation operations and content handling explicitly reviewable.
+- **Authority**: Product Owner (user direction, 2026-12-11)
+- **Affected Documents**:
+  - `01-product` language policy
+  - `03-interfaces/ux-ui.md`
+  - `06-operations/configuration.md`
+- **Traceability**: SRS §6.1, ODP-0001, TODO-0007
+
+---
+
 ## Decision Index
 
 | Decision ID | Title | Status | Date |
@@ -379,6 +395,7 @@ This log records all approved product and architectural decisions for the Local 
 | DEC-0017 | Currency and Money Representation | Confirmed | 2026-12-12 |
 | DEC-0018 | Data Retention and Deletion Schedules | Confirmed | 2026-12-12 |
 | DEC-0019 | Concurrency Targets and SLA Definitions | Confirmed | 2026-12-12 |
+| DEC-0020 | English and French at Launch | Confirmed | 2026-12-11 |
 
 ---
 

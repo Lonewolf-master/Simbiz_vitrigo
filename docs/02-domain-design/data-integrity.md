@@ -65,6 +65,8 @@ This document defines the data integrity rules and business logic constraints fo
 
 ## 3. Business Rule Enforcement
 
+> **Implementation boundary (2026-12-11):** The rule tables in this section describe the intended full schema unless specifically identified as a current pilot control; several trigger names below are target design, not objects present in migrations 0001–0008. The current code-level category-attribute validator used by demo seeding supports required fields, declared types/enums, numeric/string/array bounds, array item types, and rejects unknown fields by default. Product write APIs and PostgreSQL JSON Schema triggers are not implemented. Current SQL constraints are listed in the migration files and `database-schema.md`.
+
 ### 3.1 Category Attribute Schema Validation
 
 | Rule | ID | Enforcement | Description |

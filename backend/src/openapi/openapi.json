@@ -79,7 +79,7 @@
     "/categories/{slug}": {
       "get": {
         "tags": ["Catalogue"],
-        "summary": "Get a public category attribute schema",
+        "summary": "Get public category metadata, active subcategories, and attribute schema",
         "operationId": "getCategory",
         "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": {
@@ -155,7 +155,7 @@
             "in": "query",
             "required": false,
             "schema": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,49}:[^:]{1,100}$" },
-            "description": "Category-specific scalar attribute filter in key:value form; requires a selected category."
+            "description": "Category-specific scalar attribute filter in key:value form; requires a selected category and schema property marked filterable. Values are checked against declared scalar type, enum, and bounds."
           },
           {
             "name": "sort",
@@ -178,7 +178,10 @@
               }
             }
           },
-          "400": { "$ref": "#/components/responses/InvalidQuery" },
+          "400": {
+            "description": "Query parameters are invalid, or the requested category attribute is not marked filterable.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+          },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
@@ -294,6 +297,16 @@
             "properties": {
               "slug": { "type": "string" },
               "name": { "type": "string" },
+              "parent_slug": { "type": "string", "nullable": true },
+              "parent_name": { "type": "string", "nullable": true },
+              "subcategories": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["slug", "name"],
+                  "properties": { "slug": { "type": "string" }, "name": { "type": "string" } }
+                }
+              },
               "attribute_schema": { "type": "object", "additionalProperties": true }
             }
           }
@@ -470,10 +483,11 @@
         "properties": {
           "error": {
             "type": "object",
-            "required": ["code", "message"],
+            "required": ["code", "message", "request_id"],
             "properties": {
               "code": { "type": "string" },
-              "message": { "type": "string" }
+              "message": { "type": "string" },
+              "request_id": { "type": "string", "description": "Correlation identifier, when available." }
             }
           }
         }

@@ -2,10 +2,20 @@ import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { catalogueModel } from './domains/catalogue/models/catalogue-model.js';
 import { createGatewayRouter } from './gateway/router.js';
+import { safeErrorFields } from './observability/safe-error.js';
+import { createRequestMetrics } from './observability/request-metrics.js';
 
 export function createApp(catalogueModelInstance = catalogueModel) {
   const app = express();
+  const requestMetrics = createRequestMetrics();
+  app.locals.requestMetrics = requestMetrics;
   app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    next();
+  });
   app.use((req, res, next) => {
     const requestedId = req.get('x-request-id')?.trim();
     const requestId = requestedId && /^[A-Za-z0-9._:-]{1,100}$/.test(requestedId)
@@ -19,11 +29,13 @@ export function createApp(catalogueModelInstance = catalogueModel) {
     const startedAt = process.hrtime.bigint();
     res.on('finish', () => {
       const durationMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
+      const route = req.route?.path ? `${req.baseUrl}${req.route.path}` : 'unmatched';
+      requestMetrics.record({ method: req.method, route, status: res.statusCode, durationMs });
       console.log(JSON.stringify({
         event: 'http_request',
         request_id: req.requestId,
         method: req.method,
-        path: req.path,
+        route,
         status: res.statusCode,
         duration_ms: Math.round(durationMs * 100) / 100,
       }));
@@ -35,17 +47,29 @@ export function createApp(catalogueModelInstance = catalogueModel) {
   app.use('/api/v1', gatewayRouter);
   app.use('/api', gatewayRouter);
 
-  app.use((error, _req, res, _next) => {
+  app.use((error, req, res, _next) => {
+    const parserErrors = {
+      'entity.parse.failed': { status: 400, code: 'INVALID_JSON', message: 'Request body must be valid JSON.' },
+      'entity.too.large': { status: 413, code: 'REQUEST_TOO_LARGE', message: 'Request body exceeds the allowed size.' },
+      'encoding.unsupported': { status: 415, code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Request body encoding is not supported.' },
+      'charset.unsupported': { status: 415, code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Request body encoding is not supported.' },
+    };
+    const publicError = parserErrors[error?.type] ?? {
+      status: 503,
+      code: 'SERVICE_UNAVAILABLE',
+      message: 'The catalogue service is temporarily unavailable.',
+    };
     console.error(JSON.stringify({
       event: 'api_error',
-      request_id: _req.requestId,
-      message: error.message,
+      request_id: req.requestId,
+      ...safeErrorFields(error),
+      ...(parserErrors[error?.type] ? { error_code: publicError.code } : {}),
     }));
-    return res.status(503).json({
+    return res.status(publicError.status).json({
       error: {
-        code: 'SERVICE_UNAVAILABLE',
-        message: 'The catalogue service is temporarily unavailable.',
-        request_id: _req.requestId,
+        code: publicError.code,
+        message: publicError.message,
+        request_id: req.requestId,
       },
     });
   });

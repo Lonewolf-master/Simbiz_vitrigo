@@ -5,6 +5,8 @@ import {
   productListView,
   storeDetailView,
 } from '../views/catalogue-view.js';
+import { safeErrorFields } from '../../../observability/safe-error.js';
+import { validateAttributeFilterValue } from '../validation/attribute-validation.js';
 
 function parseProductListQuery(queryParams) {
   const rawQuery = queryParams.q ?? '';
@@ -104,7 +106,7 @@ export function createCatalogueController(catalogueModel) {
     async categoryDetail(req, res, next) {
       try {
         const category = await catalogueModel.findCategoryBySlug(req.params.slug);
-        if (!category) return res.status(404).json(errorView('CATEGORY_NOT_FOUND', 'Category not found.'));
+        if (!category) return res.status(404).json(errorView('CATEGORY_NOT_FOUND', 'Category not found.', req.requestId));
         return res.json({ data: category });
       } catch (error) {
         return next(error);
@@ -114,11 +116,21 @@ export function createCatalogueController(catalogueModel) {
     async listProducts(req, res, next) {
       const parsed = parseProductListQuery(req.query);
       if (parsed.error) {
-        return res.status(400).json(errorView('INVALID_QUERY', parsed.error));
+        return res.status(400).json(errorView('INVALID_QUERY', parsed.error, req.requestId));
       }
 
       const { query, category, page, limit, minPrice, maxPrice, availability, sort, attributeKey, attributeValue } = parsed.value;
       try {
+        if (attributeKey) {
+          const filterSchema = await catalogueModel.findCategoryFilterSchema(category);
+          const filterDefinition = filterSchema?.properties?.[attributeKey];
+          if (!filterDefinition?.filterable) {
+            return res.status(400).json(errorView('INVALID_ATTRIBUTE_FILTER', 'This category attribute is not filterable.', req.requestId));
+          }
+          if (!validateAttributeFilterValue(attributeValue, filterDefinition)) {
+            return res.status(400).json(errorView('INVALID_QUERY', 'The attribute filter value is not valid for this category.', req.requestId));
+          }
+        }
         const result = await catalogueModel.list({
           query,
           category,
@@ -131,6 +143,15 @@ export function createCatalogueController(catalogueModel) {
           limit,
           offset: (page - 1) * limit,
         });
+        if (typeof catalogueModel.recordDiscoveryOutcome === 'function') {
+          Promise.resolve()
+            .then(() => catalogueModel.recordDiscoveryOutcome({ category, noResults: result.total === 0 }))
+            .catch((error) => console.warn(JSON.stringify({
+              event: 'discovery_metric_write_failed',
+              request_id: req.requestId,
+              ...safeErrorFields(error),
+            })));
+        }
         return res.json(productListView({ result, page, limit }));
       } catch (error) {
         return next(error);
@@ -143,7 +164,7 @@ export function createCatalogueController(catalogueModel) {
         if (!product) {
           return res
             .status(404)
-            .json(errorView('PRODUCT_NOT_FOUND', 'Product not found.'));
+            .json(errorView('PRODUCT_NOT_FOUND', 'Product not found.', req.requestId));
         }
         return res.json(productDetailView(product));
       } catch (error) {
@@ -153,7 +174,7 @@ export function createCatalogueController(catalogueModel) {
 
     async listStores(req, res, next) {
       const parsed = parseStoreListQuery(req.query);
-      if (parsed.error) return res.status(400).json(errorView('INVALID_QUERY', parsed.error));
+      if (parsed.error) return res.status(400).json(errorView('INVALID_QUERY', parsed.error, req.requestId));
       const { query, page, limit } = parsed.value;
       try {
         const result = await catalogueModel.listStores({ query, limit, offset: (page - 1) * limit });
@@ -167,7 +188,7 @@ export function createCatalogueController(catalogueModel) {
       try {
         const store = await catalogueModel.findStoreBySlug(req.params.slug);
         if (!store) {
-          return res.status(404).json(errorView('STORE_NOT_FOUND', 'Store not found.'));
+          return res.status(404).json(errorView('STORE_NOT_FOUND', 'Store not found.', req.requestId));
         }
         return res.json(storeDetailView(store));
       } catch (error) {

@@ -13,7 +13,7 @@ This document defines the REST API contracts for the Local Goods Discovery & Ven
 
 > **Current implementation note (2026-12-11):** The running pilot exposes anonymous catalogue and health operations through the same-origin `/api/v1` gateway, with `/api` retained as a backward-compatible alias for the existing frontend. Implemented responses include an `X-Request-Id` response header; a valid caller-supplied value is preserved, otherwise the gateway generates a safe correlation ID. Planned authentication, write, social, and integration routes remain undocumented as implemented until their tasks and decisions are complete.
 
-The implemented gateway separates `GET /api/v1/live` process liveness from `GET /api/v1/health` database readiness. A live process may respond successfully while the database is unavailable; readiness is the deployment signal for serving catalogue traffic.
+`GET /api/v1/categories/{slug}` returns active category metadata, its active parent (if any), and active direct subcategories; the database supports recursive category hierarchy while product managers have not supplied additional taxonomy labels. The implemented gateway separates `GET /api/v1/live` process liveness from `GET /api/v1/health` database readiness. A live process may respond successfully while the database is unavailable; readiness is the deployment signal for serving catalogue traffic. Implemented JSON errors use `{ error: { code, message, request_id? } }`; the response header always carries a request ID. Malformed JSON returns `400 INVALID_JSON`, oversized bodies return `413 REQUEST_TOO_LARGE`, unsupported body encoding returns `415 UNSUPPORTED_MEDIA_TYPE`, and unexpected service failures return a generic `503 SERVICE_UNAVAILABLE`. Messages never include parser/database exception details.
 
 ### 1.1 API Design Principles
 
@@ -439,7 +439,7 @@ The implemented `GET /api/v1/stores` endpoint searches public stores by name, se
 The implemented `GET /api/v1/categories/{slug}` endpoint exposes active category metadata and its public attribute schema. Category creation, editing, deactivation, and product-write validation APIs remain unimplemented.
 
 Product filtering accepts either the category display name or the canonical category slug returned by category metadata.
-Category-specific scalar attribute filtering is available with `attribute=key:value` when a category is selected, for example `GET /api/v1/products?category=Fashion&attribute=color:blue`. The public read contract rejects attribute filters without a category and does not expose arbitrary SQL/JSON expressions.
+Category-specific scalar attribute filtering is available with `attribute=key:value` when a category is selected, for example `GET /api/v1/products?category=Fashion&attribute=color:blue`. The public read contract rejects attribute filters without a category, rejects schema properties not explicitly marked `filterable`, excludes array-valued fields from exact-match filtering, and does not expose arbitrary SQL/JSON expressions.
 
 **Response (200):**
 ```json

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createApp } from '../src/app.js';
-import { demoProducts, slugify } from '../src/demo/catalogue.js';
+import { categoryAttributeSchemas, demoProducts, slugify } from '../src/demo/catalogue.js';
 
 let server;
 let baseUrl;
@@ -10,8 +10,12 @@ const repository = {
   async health() { return true; },
   async categories() { return ['All goods', ...new Set(demoProducts.map(({ category }) => category))]; },
   async findCategoryBySlug(slug) {
-    const product = demoProducts.find(({ category }) => category.toLowerCase().replaceAll(' ', '-') === slug);
-    return product ? { slug, name: product.category, attribute_schema: { type: 'object' } } : null;
+    const product = demoProducts.find(({ category }) => slugify(category) === slug);
+    return product ? { slug, name: product.category, attribute_schema: categoryAttributeSchemas[product.category] } : null;
+  },
+  async findCategoryFilterSchema(nameOrSlug) {
+    const product = demoProducts.find(({ category }) => category.toLowerCase() === nameOrSlug.toLowerCase() || slugify(category) === nameOrSlug.toLowerCase());
+    return product ? categoryAttributeSchemas[product.category] : null;
   },
   async list({ query, category, minPrice, maxPrice, availability, sort = 'recommended', attributeKey, attributeValue, limit, offset }) {
     const normalizedQuery = query.toLowerCase();
@@ -73,6 +77,9 @@ test('health reports the API and configured data source are ready', async () => 
   assert.equal(body.status, 'ok');
   assert.equal(body.mode, 'postgresql');
   assert.match(response.headers.get('x-request-id'), /^[A-Za-z0-9._:-]{1,100}$/);
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(response.headers.get('x-frame-options'), 'DENY');
+  assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
 });
 
 test('liveness reports a running gateway without requiring the database', async () => {
@@ -212,10 +219,11 @@ test('catalogue supports explicit sort modes', async () => {
   assert.deepEqual(body.data.map(({ id }) => id), ['8', '5']);
 });
 
-test('invalid sort modes are rejected', async () => {
+test('invalid sort modes are rejected with a correlated stable error', async () => {
   const { response, body } = await get('/api/products?sort=popular');
   assert.equal(response.status, 400);
   assert.equal(body.error.code, 'INVALID_QUERY');
+  assert.equal(body.error.request_id, response.headers.get('x-request-id'));
 });
 
 test('invalid availability filters are rejected', async () => {
@@ -224,11 +232,21 @@ test('invalid availability filters are rejected', async () => {
   assert.equal(body.error.code, 'INVALID_QUERY');
 });
 
-test('attribute filters require a category and a safe key/value format', async () => {
+test('attribute filters require a category, a safe format, and an explicitly filterable field', async () => {
   const missingCategory = await get('/api/products?attribute=color:blue');
   assert.equal(missingCategory.response.status, 400);
   const invalidFormat = await get('/api/products?category=Fashion&attribute=color=blue');
   assert.equal(invalidFormat.response.status, 400);
+  const nonFilterableArray = await get('/api/products?category=Beauty&attribute=ingredients:shea');
+  assert.equal(nonFilterableArray.response.status, 400);
+  assert.equal(nonFilterableArray.body.error.code, 'INVALID_ATTRIBUTE_FILTER');
+});
+
+test('attribute filter values are checked against declared category constraints', async () => {
+  const invalidValue = await get('/api/products?category=Electronics&attribute=warranty_months:-1');
+  assert.equal(invalidValue.response.status, 400);
+  assert.equal(invalidValue.body.error.code, 'INVALID_QUERY');
+  assert.equal(invalidValue.body.error.request_id, invalidValue.response.headers.get('x-request-id'));
 });
 
 test('invalid price ranges are rejected with a structured error', async () => {
@@ -243,10 +261,11 @@ test('invalid pagination is rejected with a structured error', async () => {
   assert.equal(body.error.code, 'INVALID_QUERY');
 });
 
-test('unknown product returns a stable not-found response', async () => {
+test('unknown product returns a stable correlated not-found response', async () => {
   const { response, body } = await get('/api/products/not-a-product');
   assert.equal(response.status, 404);
   assert.equal(body.error.code, 'PRODUCT_NOT_FOUND');
+  assert.equal(body.error.request_id, response.headers.get('x-request-id'));
 });
 
 test('gateway publishes OpenAPI for only the implemented routes', async () => {
@@ -263,6 +282,19 @@ test('Swagger UI is served by the same-origin gateway', async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /text\/html/);
   assert.match(await response.text(), /Simbiz Vitrigo API Reference/);
+});
+
+test('malformed JSON receives a safe client error with request correlation', async () => {
+  const response = await fetch(`${baseUrl}/api/v1/products`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{"incomplete":',
+  });
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(body.error.code, 'INVALID_JSON');
+  assert.equal(body.error.request_id, response.headers.get('x-request-id'));
+  assert.doesNotMatch(JSON.stringify(body), /incomplete|Unexpected end/);
 });
 
 test('unknown gateway routes return a JSON not-found response', async () => {

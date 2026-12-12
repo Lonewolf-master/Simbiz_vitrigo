@@ -295,13 +295,15 @@ This document defines the user experience and interface specifications for the L
 | Aspect | Specification |
 |--------|---------------|
 | **Framework** | i18next (or similar) with JSON resource files |
-| **Default Language** | English (en) |
-| **RTL Support** | Not required for launch (French is LTR) |
-| **Date/Time** | Intl.DateTimeFormat with user locale |
-| **Numbers/Currency** | Intl.NumberFormat with ISO 4217 currency (ODP-0002) |
+| **Launch Languages** | English (`en`) and French (`fr`) per DEC-0020 |
+| **Default Language** | English (`en`) remains the working-language default unless ODP-0001 approves a different default |
+| **RTL Support** | Not required for launch (English and French are LTR) |
+| **Date/Time** | `Intl.DateTimeFormat` with the selected locale |
+| **Numbers/Currency** | `Intl.NumberFormat` with selected locale and ISO 4217 currency (DEC-0017) |
 | **Pluralization** | ICU MessageFormat for complex plurals |
 | **Translation Keys** | Namespaced by feature: `feed`, `product`, `dashboard`, `auth`, `common` |
-| **Missing Key Fallback** | Show key in development; fallback to English in production |
+| **User-Generated Text** | Display original vendor/customer text; automatic translation is not approved. Final policy remains open under ODP-0001. |
+| **Missing Key Fallback** | English fallback is proposed; confirm with the Product Owner under ODP-0001 before treating as final. |
 
 ---
 

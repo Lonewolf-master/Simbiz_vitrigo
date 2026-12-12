@@ -20,6 +20,9 @@ The runner reads `backend/db/migrations/*.sql` in lexical order and records appl
 | `0004_core_data_invariants.sql` | Non-empty catalogue identifiers and uppercase currency constraints | Implemented database constraints |
 | `0005_store_hierarchy_integrity.sql` | Same-vendor parent/sub-store trigger | Implemented database constraint |
 | `0006_product_availability.sql` | Public product availability state and index | Implemented database constraint/read foundation |
+| `0007_filterable_category_attributes.sql` | Marks approved scalar category attributes as filterable; array fields remain excluded from exact-match filtering | Implemented seed/schema metadata for discovery filters |
+| `0008_discovery_daily_metrics.sql` | Anonymous daily discovery/no-result counters bucketed by canonical category; configurable archive/delete lifecycle defaults to 2/7 years | Implemented persistence foundation; downstream dashboards remain open |
+| `0009_category_hierarchy.sql` | Adds parent-category self-reference, active-child index, self-parent check, and cycle prevention | Supports category/subcategory browse without inventing taxonomy labels |
 
 ## Execution rules
 

@@ -59,15 +59,14 @@ test('pilot/core migration creates bounded-context tables without exposing unimp
   const migrationRows = await database.query(
     'SELECT count(*)::int AS total FROM schema_migrations',
   );
-    assert.equal(migrationRows.rows[0].total, 6);
+  assert.equal(migrationRows.rows[0].total, 9);
 });
 
 test('initial migration creates the catalogue schema and seed is repeatable', async () => {
-  const first = await seedDemoCatalogue(database);
-  const second = await seedDemoCatalogue(database);
-  assert.equal(first.products, 8);
-  assert.equal(first.categories, 6);
-  assert.equal(second.products, 8);
+  const firstSeed = await seedDemoCatalogue(databasePool);
+  const secondSeed = await seedDemoCatalogue(databasePool);
+  assert.deepEqual(firstSeed, { products: 8, categories: 6 });
+  assert.deepEqual(secondSeed, firstSeed);
 
   const counts = await database.query(`
     SELECT
@@ -76,57 +75,36 @@ test('initial migration creates the catalogue schema and seed is repeatable', as
       (SELECT count(*)::int FROM users WHERE is_demo = TRUE) AS demo_users,
       (SELECT count(*)::int FROM stores WHERE is_demo = TRUE) AS stores
   `);
-  assert.deepEqual(counts.rows[0], {
-    products: 8,
-    categories: 6,
-    demo_users: 8,
-    stores: 8,
-  });
+  assert.deepEqual(counts.rows[0], { products: 8, categories: 6, demo_users: 8, stores: 8 });
 
   const demoUser = await database.query(
     'SELECT auth_enabled, password_hash FROM users WHERE email = $1',
     ['demo-vendor@simbiz.test'],
   );
-  assert.deepEqual(demoUser.rows[0], {
-    auth_enabled: false,
-    password_hash: null,
-  });
-  const demoMedia = await database.query(
-    'SELECT DISTINCT media_provider, media_public_id FROM products',
-  );
-  assert.deepEqual(demoMedia.rows, [
-    { media_provider: 'external-demo', media_public_id: null },
-  ]);
+  assert.deepEqual(demoUser.rows[0], { auth_enabled: false, password_hash: null });
+  const demoMedia = await database.query('SELECT DISTINCT media_provider, media_public_id FROM products');
+  assert.deepEqual(demoMedia.rows, [{ media_provider: 'external-demo', media_public_id: null }]);
   const attributes = await database.query(`
     SELECT c.attribute_schema, p.attributes
-    FROM products p
-    JOIN categories c ON c.id = p.category_id
+    FROM products p JOIN categories c ON c.id = p.category_id
     WHERE p.demo_key = '2'
   `);
   assert.equal(attributes.rows[0].attribute_schema.type, 'object');
   assert.equal(attributes.rows[0].attributes.condition, 'new');
+});
 
-  const repository = createCatalogueModel(database);
+test('discovery queries enforce category and availability filters with parameterized data', async () => {
+  const repository = createCatalogueModel(databasePool);
   assert.ok((await repository.categories()).includes('Fashion'));
-  const search = await repository.list({
-    query: 'RAFFIA',
-    category: '',
-    minPrice: null,
-    maxPrice: null,
-    limit: 12,
-    offset: 0,
-  });
-  assert.equal(search.total, 1);
-  assert.equal(search.data[0].id, '1');
-  assert.equal(search.data[0].image_alt_text, 'Handwoven raffia market tote');
-  const priceRange = await repository.list({
-    query: '',
-    category: '',
-    minPrice: 10000,
-    maxPrice: 20000,
-    limit: 12,
-    offset: 0,
-  });
+  const keywordSearch = await repository.list({ query: 'RAFFIA', category: '', minPrice: null, maxPrice: null, limit: 12, offset: 0 });
+  assert.equal(keywordSearch.total, 1);
+  assert.equal(keywordSearch.data[0].id, '1');
+  assert.equal(keywordSearch.data[0].image_alt_text, 'Handwoven raffia market tote');
+  const products = await repository.list({ query: 'headphones', category: 'Electronics', minPrice: 1000, maxPrice: 30000, availability: 'in_stock', sort: 'price_asc', attributeKey: 'brand', attributeValue: 'Sony', limit: 10, offset: 0 });
+  assert.equal(products.total, 1);
+  assert.equal(products.data[0].id, '1');
+
+  const priceRange = await repository.list({ query: '', category: '', minPrice: 5000, maxPrice: 10000, availability: null, sort: 'recommended', attributeKey: null, attributeValue: null, limit: 10, offset: 0 });
   assert.deepEqual(
     priceRange.data.map(({ id }) => id),
     ['1', '4', '6'],
@@ -164,4 +142,90 @@ test('initial migration creates the catalogue schema and seed is repeatable', as
     ),
     /same vendor/,
   );
+});
+
+test('category hierarchy exposes active direct children and rejects cycles', async () => {
+  const repository = createCatalogueModel(databasePool);
+  await database.query(`
+    UPDATE categories child
+       SET parent_category_id = parent.id
+      FROM categories parent
+     WHERE child.slug = 'fashion' AND parent.slug = 'electronics'
+  `);
+  try {
+    const parent = await repository.findCategoryBySlug('electronics');
+    assert.deepEqual(parent.subcategories, [{ slug: 'fashion', name: 'Fashion' }]);
+    await assert.rejects(
+      database.query("UPDATE categories SET parent_category_id = id WHERE slug = 'electronics'"),
+      /categories_parent_not_self/,
+    );
+    await assert.rejects(
+      database.query(`
+        UPDATE categories child
+           SET parent_category_id = parent.id
+          FROM categories parent
+         WHERE child.slug = 'electronics' AND parent.slug = 'fashion'
+      `),
+      /cannot contain a cycle/,
+    );
+  } finally {
+    await database.query("UPDATE categories SET parent_category_id = NULL WHERE slug = 'fashion'");
+  }
+});
+
+test('discovery metrics store daily category counts without search or identity fields', async () => {
+  const repository = createCatalogueModel(databasePool);
+  await repository.recordDiscoveryOutcome({ category: 'Fashion', noResults: true });
+  await repository.recordDiscoveryOutcome({ category: 'Fashion', noResults: false });
+  const metrics = await database.query(
+    `SELECT category_slug, discovery_requests, no_result_requests
+       FROM discovery_daily_metrics WHERE category_slug = 'fashion'`,
+  );
+  assert.equal(metrics.rows[0].discovery_requests, 2);
+  assert.equal(metrics.rows[0].no_result_requests, 1);
+  const columns = await database.query(`
+    SELECT column_name FROM information_schema.columns
+    WHERE table_name = 'discovery_daily_metrics'
+  `);
+  assert.equal(columns.rows.some(({ column_name }) => /query|user|session|ip/i.test(column_name)), false);
+});
+
+test('discovery metric retention archives and purges by configured ages', async () => {
+  const repository = createCatalogueModel(databasePool, { archiveAfterYears: 2, deleteAfterYears: 7 });
+  await database.query(`
+    INSERT INTO discovery_daily_metrics (metric_day, category_slug, discovery_requests, no_result_requests)
+    VALUES
+      ((CURRENT_DATE - INTERVAL '3 years')::date, 'retention-archive', 4, 1),
+      ((CURRENT_DATE - INTERVAL '8 years')::date, 'retention-delete', 4, 1)
+  `);
+  await repository.maintainDiscoveryMetrics();
+  const archived = await database.query(`
+    SELECT is_archived, archived_at FROM discovery_daily_metrics WHERE category_slug = 'retention-archive'
+  `);
+  assert.equal(archived.rows[0].is_archived, true);
+  assert.ok(archived.rows[0].archived_at);
+  const purged = await database.query(`
+    SELECT count(*)::int AS total FROM discovery_daily_metrics WHERE category_slug = 'retention-delete'
+  `);
+  assert.equal(purged.rows[0].total, 0);
+});
+
+test('public store discovery excludes stores with no published products', async () => {
+  const repository = createCatalogueModel(databasePool);
+  const storeResult = await database.query(`
+    SELECT s.id, s.slug FROM stores s
+    JOIN products p ON p.store_id = s.id
+    WHERE p.is_published = TRUE
+    GROUP BY s.id, s.slug
+    ORDER BY s.slug LIMIT 1
+  `);
+  const { id, slug } = storeResult.rows[0];
+  await database.query('UPDATE products SET is_published = FALSE WHERE store_id = $1', [id]);
+  try {
+    assert.equal(await repository.findStoreBySlug(slug), null);
+    const stores = await repository.listStores({ query: '', limit: 50, offset: 0 });
+    assert.equal(stores.data.some((store) => store.slug === slug), false);
+  } finally {
+    await database.query('UPDATE products SET is_published = TRUE WHERE store_id = $1', [id]);
+  }
 });

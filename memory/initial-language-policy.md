@@ -1,17 +1,22 @@
 ---
 name: initial-language-policy
-description: Policy for initial platform languages and future translation expansion
+description: Approved launch languages and unresolved translation operations
 metadata:
   type: project
 ---
 
-# Initial Language Policy (ODP-0001)
+# Initial Language Policy (ODP-0001 / DEC-0020)
 
-[[ODP-0001]] recommends:
-- Build i18n infrastructure (CON-0015) from start.
-- Launch with English active.
-- Enable French via feature flag post-pilot.
-- Support additional languages via future config/flags.
+## Approved
+- English and French are both required in the initial launch experience.
+- Provide locale-ready UI resources and an explicit user-selectable language choice.
+- Do not defer French behind a post-pilot feature flag.
 
-**Why:** Avoids re-engineering infrastructure while supporting market needs in Cameroon.
-**How to apply:** Use `react-i18next` or similar, store strings in JSON, keep language/locale as a configurable parameter (DEC-0006 principles).
+## Still unresolved
+- Translation owner and review process.
+- How user-generated product/store text is represented across locales.
+- Missing-translation fallback behavior.
+- Automatic translation is not authorized by the launch-language decision.
+
+**Authority:** Product Owner direction, 2026-12-11.
+**How to apply:** Build UI localization support for English and French. Keep user-authored text in its original form unless a separate approved content-translation policy is recorded. Do not claim TODO-0007 complete until the remaining policy and implementation are complete.

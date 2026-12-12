@@ -45,7 +45,7 @@ The following bounded domains are in-process modules. They communicate through e
 | Analytics & Intelligence | Events, aggregates, vendor/platform reports | Versioned event interfaces only |
 | Administration & Support | Reports, moderation, support cases, audit review | All domains through explicit interfaces |
 
-New code must preserve these boundaries even while the modules remain deployed as one process.
+New code must preserve these boundaries even while the modules remain deployed as one process. A backend architecture test scans domain JavaScript imports and rejects direct imports from one domain implementation into another; cross-domain calls must be introduced through explicit interfaces/composition rather than reaching into another domain's persistence. The gateway is the composition point. At present, only Catalogue is implemented as a business domain; the remaining domain rows are target boundaries, not claims that those modules exist.
 
 ---
 

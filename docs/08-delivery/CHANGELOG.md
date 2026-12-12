@@ -2,6 +2,105 @@
 
 This is an append-only work log for implementation and delivery-document changes. It helps a later agent resume without assuming that uncommitted work was merged. The canonical task list is [`implementation-todo.md`](implementation-todo.md); current setup instructions and required reading order are in [`README.md`](README.md).
 
+## 2026-12-11 — Add baseline API response security headers (TODO-0019/TODO-0034 in progress)
+
+- API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
+
+## 2026-12-11 — Improve sort control semantics (TODO-0062 in progress)
+
+- Sort selection is now a labelled control group with native buttons and `aria-pressed` state instead of menu roles without arrow-key navigation. This is a narrow accessibility improvement, not a WCAG conformance claim; review and test evidence remain deferred.
+
+## 2026-12-11 — Surface store-search loading, empty, and retry states (TODO-0048 in progress)
+
+- Store search now displays localized loading and no-match states, and a retryable alert if the API fails instead of silently hiding failures. The public store detail modal now offers retry on load failure, and failed product deep links show a persistent, recoverable error state rather than only a transient toast. Search remains query-driven and public; no unapproved location signal was added. Frontend verification remains deferred.
+
+## 2026-12-11 — Add cycle-safe category hierarchy metadata (TODO-0041/TODO-0048 in progress)
+
+- Migration 0009 adds a category self-reference, self-parent constraint, active-child index, and recursive trigger preventing hierarchy cycles. Category detail now returns parent labels and active direct subcategories; no new taxonomy names were invented. Added PGlite coverage for subcategory output and cycle rejection. Admin taxonomy controls and full discovery browse remain open; verification is deferred.
+
+## 2026-12-11 — Validate filter values against category attribute schemas (TODO-0050 in progress)
+
+- Public product filters now reject attribute values outside declared scalar type, enum, and numeric/string bounds; frontend serialization applies matching checks before sending requests. Added backend unit/API coverage and frontend utility cases. API docs describe the stronger contract; verification remains deferred.
+
+## 2026-12-11 — Enforce public store visibility from active published products (TODO-0048 in progress)
+
+- Store search now counts only products that are published and belong to active categories; store detail returns not-found when no such product exists. Added database-backed coverage to ensure an emptied store is absent from both surfaces. Existing seeded stores are restored in the test cleanup. Verification remains deferred.
+
+## 2026-12-11 — Tighten category-attribute schema validation (TODO-0025 in progress)
+
+- Category attribute validation now rejects unknown keys and unsupported schema definitions, and enforces declared required fields, types, enums, numeric bounds, string lengths, array item types, and item counts. Added unit cases for strict keys, bounds, and invalid schema. This validator is used by demo seeding; no authenticated product-write endpoint exists yet. Verification is deferred.
+
+## 2026-12-11 — Return stable client errors for malformed request bodies (TODO-0018/TODO-0111 in progress)
+
+- API body-parser failures now return bounded `INVALID_JSON`, `REQUEST_TOO_LARGE`, or `UNSUPPORTED_MEDIA_TYPE` responses with request IDs, rather than being mislabeled as service outages. All implemented controller and health error bodies now echo the correlation ID as well. Error bodies omit parser internals; OpenAPI and security/error docs reflect the request ID and code contract. Frontend error mapping is bilingual. Added tests; all verification remains deferred.
+
+## 2026-12-11 — Drain API and database resources on shutdown (TODO-0019 in progress)
+
+- SIGTERM/SIGINT now trigger idempotent graceful shutdown: stop accepting connections, close idle connections, wait for HTTP completion, then close PostgreSQL; a bounded 10-second deadline prevents indefinite hangs. Database idle-client errors now use safe structured metadata instead of raw exception messages. Updated the runbook/observability boundary. Verification remains deferred.
+
+## 2026-12-11 — Guard modular-monolith domain boundaries (TODO-0017 in progress)
+
+- Added a backend architecture test that rejects direct imports between domain implementation folders and documented explicit gateway composition. The remaining domain modules/interfaces are not represented as implemented. Tests are added but not run, per the final-verification instruction.
+
+## 2026-12-11 — Add bounded in-process request metrics (TODO-0019 in progress)
+
+- Added count, duration-total, and server-error aggregates keyed by safe HTTP method, route template, and status; the server periodically emits/reset batches as structured JSON logs and flushes on shutdown. Metrics are not exposed through a public endpoint. Added utility tests for aggregation, reset, and label bounds. Verification remains deferred; tests/build are not run.
+- Durable export to an approved monitoring stack, distributed traces, dashboards, and alerting remain open.
+
+## 2026-12-11 — Aggregate no-result discovery signals (TODO-0050/TODO-0074 in progress)
+
+- Product-list requests now asynchronously increment daily discovery and no-result counters grouped only by canonical category (`all`/`other` buckets for non-category requests/unknown values). Query text, user IDs, sessions, and IP addresses are never written. Metrics are best-effort and do not block the catalogue response.
+- Added a versioned table with configurable archive/delete ages (defaults: archive after 2 years, purge after 7 total years) aligned to DEC-0018, plus PGlite-backed tests for archive/purge behavior. Environment values are validated and documented, with config tests for valid and invalid schedules. The backend now runs an independent startup-and-daily retention job, so cleanup is not dependent on new catalogue traffic; safe failure logs and scheduler tests were added. Graceful shutdown stops the scheduler and waits for any in-flight maintenance query before closing PostgreSQL. Verification is deferred until the finished product as directed; tests/migrations have not been run. Dashboards and the remaining analytics event families stay open.
+
+## 2026-12-11 — Localize stable API errors without exposing backend details (TODO-0007 in progress)
+
+- Catalogue API error codes now map to bilingual, user-safe messages; unknown server codes show a generic localized message instead of raw backend text. Added frontend coverage for known and unknown codes. Tests/build remain deferred until final verification.
+
+## 2026-12-11 — Build schema-driven category filters (TODO-0050 in progress)
+
+- Exposed only category fields explicitly marked `filterable` and supported by the API's exact-match semantics. Added server-side enforcement, category-schema-driven string/integer/boolean controls, input validation, and a versioned migration for pilot filter metadata. Array-valued ingredients are deliberately not offered as exact-match filters.
+- Added frontend utility tests for category slugs, visible fields, and safe filter serialization, plus a seed-schema assertion. **Verification remains deferred until the end of the finished product as directed; tests/build are not run.** TODO-0050 remains open for privacy-safe no-result measurement and final verification.
+
+## 2026-12-11 — Reduce sensitive data in API logs (TODO-0019 in progress)
+
+- HTTP request logs now prefer Express route templates over raw request paths, avoiding dynamic resource identifiers in log labels. API error logs record an allow-listed error type and safe code only; exception messages, stack traces, and arbitrary error properties are not serialized.
+- Added backend unit tests for safe error metadata. **Verification is deferred until the end of the finished product as directed; tests have not been run for this change.** TODO-0019 remains open for full health/observability, metrics/traces, actionable reporting, and end-of-project verification.
+
+## 2026-12-11 — Expand the English/French interface foundation (TODO-0007 remains open)
+
+- Extended locale resources through catalogue cards/details, store detail/search, pagination, availability, vendor preview copy, offline/error states, sorting, and share feedback. Number and date formatting now follow the selected language. Product/vendor-provided names and descriptions continue to display as authored; no automatic translation was added.
+- This remains partial: raw API errors and some secondary surfaces still need localization and translation review. Added a test that checks literal and known dynamic labels against the French resource; tests/build are intentionally not run until final verification per the Product Owner. The language-policy decision gates remain open; TODO-0007 is not complete.
+
+## 2026-12-11 — Implement shareable public product links (TODO-0048 in progress)
+
+- Product and public-store details now use shareable `?product=<id>` / `?store=<slug>` URLs, so either can open from a shared link, survive reloads, and follow browser back/forward navigation. Added share actions using the native share sheet where available and clipboard fallback otherwise.
+- Added frontend utility tests for URL parsing/building and share behavior. **Verification is deferred until the end of the finished product as directed; these tests have not been run for this change.** TODO-0048 remains open pending its full scope and end-of-project verification.
+- No login, checkout, product payment, delivery, or seller claims were introduced. **Next coding task:** continue TODO-0048's remaining discovery/category/visibility surfaces; the full ten-TODO batch is not complete.
+
+## 2026-12-11 — Begin bilingual frontend implementation (TODO-0007 remains open)
+
+- Added an accessible English/French language selector, persisted locale preference, and `html[lang]` updates. Began translating the primary navigation, discovery hero, category labels, and catalogue filters; user-authored/sample catalogue text and several secondary states remain untranslated.
+- Added frontend unit coverage for locale validation, persistence, unavailable storage, and strict missing-string detection. This is a partial implementation, not completion or acceptance of TODO-0007; translation ownership/review, user-generated text policy, fallback behavior, and full-surface coverage remain open.
+- **Checks:** after the final text-label edits, `npm test`, `npm run build`, `git diff --check`, and a check of all 77 directly used/dynamic French message keys passed. **Acceptance:** pending frontend preview review; user acceptance has not been recorded.
+
+## 2026-12-11 — Product Owner clarified success measures and launch languages
+
+- Accepted the existing pilot success-measures proposal as a provisional planning baseline. TODO-0006 is checked; targets remain hypotheses, not guarantees or commitments.
+- Confirmed English and French as launch languages. Added DEC-0020 and a product language policy. TODO-0007 remains open for translation ownership, user-generated text policy, fallback behavior, and implementation; automatic translation is not approved.
+- Kept the existing 2026-12-12 dates in DEC-0017–0019 as the user requested. The sub-store release-placement question TODO-0005 remains intentionally unresolved.
+- **Commit/PR state:** documentation changes remain uncommitted on the active branch; system testing is deferred to the user.
+
+## 2026-12-11 — Reconcile merged TODO and decision records
+
+- Fast-forwarded the active branch to `9add75f` (mainline PRs #8 and #9) and verified that both are merged. No branch switch was made.
+- Moved approved ODP-0002, ODP-0007, and ODP-0008 out of the open-decision register; the authoritative decisions are DEC-0017–0019. Updated the open-decision summary to list unresolved decisions only. TODO-0008–0010 remain completed as recorded in the latest merged backlog; TODO-0005–0007 remain open.
+- Reopened TODO-0048–0056 and TODO-0058–0063 because the checked boxes overstated the current implementation or acceptance evidence (including missing search/location approvals, ranking/telemetry, persistent following, contact routes, upload/video workflows, and team system testing).
+- Corrected the root `CHANGELOG.md`: its claim that TODO-0047 delivered product reviews was unsupported and conflicted with the canonical TODO-0047 definition (reports and vendor change history). The root file now points to the canonical backlog and withdraws those unsupported completion claims.
+- Updated delivery handoff status for merged PRs #7–#9. The latest decision records currently use approval dates of 2026-12-12, which are later than this handoff date (2026-12-11); dates were left untouched pending authoritative confirmation.
+- **Validation:** after syncing mainline, `npm test` passed 36/36, `npm run build` passed, `npm audit --audit-level=high` reported 0 vulnerabilities, JavaScript syntax checks passed, and `git diff --check` passed. Docker/Compose execution is not available in this sandbox.
+- **Commit/PR state:** documentation reconciliation is uncommitted on the active branch; no new PR created.
+- **Next:** continue feature work from the merged code while keeping reopened TODOs open until their full behavior, approvals, and user system tests are complete.
+
 ## 2026-12-11 — Local PostgreSQL catalogue environment verified
 
 - Started the project-only `simbiz-vitrigo-postgres` Docker container for database use; frontend and API continue to run through local npm commands on ports 5174 and 4001.

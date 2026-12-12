@@ -12,6 +12,14 @@ const parsePort = (value) => {
 };
 
 const parseBoolean = (value) => value === 'true';
+const parseYears = (name, value, fallback) => {
+  const years = Number(value ?? fallback);
+  if (!Number.isSafeInteger(years) || years < 1 || years > 100) {
+    throw new Error(`${name} must be a whole number of years between 1 and 100.`);
+  }
+  return years;
+
+};
 
 const cloudinaryValues = [
   process.env.CLOUDINARY_CLOUD_NAME?.trim(),
@@ -23,12 +31,30 @@ if (cloudinaryValues.some(Boolean) && !cloudinaryValues.every(Boolean)) {
   throw new Error('Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET together.');
 }
 
+const discoveryMetricsArchiveAfterYears = parseYears(
+  'DISCOVERY_METRICS_ARCHIVE_AFTER_YEARS',
+  process.env.DISCOVERY_METRICS_ARCHIVE_AFTER_YEARS,
+  2,
+);
+const discoveryMetricsDeleteAfterYears = parseYears(
+  'DISCOVERY_METRICS_DELETE_AFTER_YEARS',
+  process.env.DISCOVERY_METRICS_DELETE_AFTER_YEARS,
+  7,
+);
+if (discoveryMetricsDeleteAfterYears <= discoveryMetricsArchiveAfterYears) {
+  throw new Error('DISCOVERY_METRICS_DELETE_AFTER_YEARS must exceed DISCOVERY_METRICS_ARCHIVE_AFTER_YEARS.');
+}
+
 export const runtimeConfig = Object.freeze({
   nodeEnv: process.env.NODE_ENV || 'development',
   port: parsePort(process.env.PORT || '4001'),
   databaseUrl: process.env.DATABASE_URL || 'postgresql://simbiz_dev:local-change-me@127.0.0.1:5432/simbiz_dev',
   pgPoolMax: parsePort(process.env.PG_POOL_MAX || '10'),
   allowDemoSeed: parseBoolean(process.env.ALLOW_DEMO_SEED),
+  discoveryMetricsRetention: {
+    archiveAfterYears: discoveryMetricsArchiveAfterYears,
+    deleteAfterYears: discoveryMetricsDeleteAfterYears,
+  },
   cloudinary: {
     cloudName: cloudinaryValues[0],
     apiKey: cloudinaryValues[1],

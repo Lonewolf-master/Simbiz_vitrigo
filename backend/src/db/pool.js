@@ -1,5 +1,6 @@
 import pg from 'pg';
 import { runtimeConfig } from '../config/env.js';
+import { safeErrorFields } from '../observability/safe-error.js';
 
 const { Pool } = pg;
 export const pool = new Pool({
@@ -10,5 +11,8 @@ export const pool = new Pool({
 });
 
 pool.on('error', (error) => {
-  console.error('Unexpected idle PostgreSQL client error:', error.message);
+  console.error(JSON.stringify({
+    event: 'postgres_idle_client_error',
+    ...safeErrorFields(error),
+  }));
 });

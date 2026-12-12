@@ -7,8 +7,10 @@
 ## Current controls
 
 - Browser requests use same-origin relative `/api` paths; secrets are server-side environment configuration.
+- API responses include `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`. These headers are defense-in-depth, not a substitute for full security headers/CSP review at the approved hosting edge.
 - Runtime configuration validates ports, database settings, and partial Cloudinary credentials.
-- API errors redact database/provider details and include a request ID for support correlation.
+- API errors redact database/provider/parser details and include a request ID for support correlation; structured logs use route templates rather than raw URLs.
+- Anonymous discovery analytics store only daily counts grouped by canonical category. They do not store query text, user IDs, session IDs, IP addresses, or filter values; records are archived after a configurable two-year default and deleted after a configurable seven-year default under DEC-0018. A daily backend job runs independently of catalogue traffic. This does not settle the broader identity/data-retention policy.
 - Demo users cannot sign in and seeded records are synthetic.
 - Public catalogue responses contain published product/store data only; no private messages, account records, or checkout data are exposed.
 
