@@ -2,6 +2,10 @@
 
 This is an append-only work log for implementation and delivery-document changes. It helps a later agent resume without assuming that uncommitted work was merged. The canonical task list is [`implementation-todo.md`](implementation-todo.md); current setup instructions and required reading order are in [`README.md`](README.md).
 
+## 2026-12-11 — Separate business verification from training certification in capability docs
+
+- Corrected role inheritance, onboarding transitions, data examples, expiry consequences, and training-badge language to follow confirmed `DEC-0007`: the statuses are independent and neither is evidence for the other. Marked remaining evidence, benefits, deadlines, and targets as proposals requiring approval; open gates remain open.
+
 ## 2026-12-11 — Require explicit production database configuration (TODO-0114 in progress)
 
 - Production configuration now refuses to start without an explicit `DATABASE_URL` and rejects `ALLOW_DEMO_SEED=true`; the seed flag accepts only literal `true`/`false` values. Local development defaults remain unchanged. Updated operations guidance and added configuration regression cases; verification remains deferred.

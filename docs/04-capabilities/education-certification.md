@@ -11,6 +11,8 @@
 
 This document defines the education and certification capability for the Local Goods Discovery & Vendor Commerce Platform. It covers vendor training certification, product certification, user education resources, and the certification lifecycle — distinct from business verification (BR-0013).
 
+> **Draft / decision boundary:** Under confirmed `DEC-0007`, training certification is independent from business verification. It neither grants nor requires a verified-business status. Course tiers, prerequisites, assessments, durations, badges, ranking effects, premium access, and target values below are proposals only unless separately confirmed; do not implement them as policy.
+
 ### 1.1 Scope
 
 | In Scope | Out of Scope |
@@ -42,7 +44,7 @@ This document defines the education and certification capability for the Local G
 
 | Certification | Description | Requirements | Benefits | Duration |
 |---------------|-------------|--------------|----------|----------|
-| **Basic Seller** | Foundational platform training | - Onboarding completion<br>- Product photography basics<br>- Description writing<br>- Platform features tour | Verified badge eligibility, basic analytics | 12 months |
+| **Basic Seller** | Proposed foundational platform training | Proposed course contents; completion criteria require approval | Training-certificate status only; not a Verified Business badge. Any additional benefit requires approval. | Proposed; not approved |
 | **Advanced Seller** | Enhanced selling skills | - Basic cert completed<br>- Sales optimization<br>- Customer engagement<br>- Inventory management | +5% feed boost, featured eligibility, priority support | 12 months |
 | **Certified Expert** | Master vendor status | - Advanced cert completed<br>- 6+ months active<br>- 50+ products sold<br>- Positive rating ≥4.5 | +15% feed boost, featured placement, API access, dedicated support | 12 months (renewable) |
 
@@ -68,7 +70,7 @@ This document defines the education and certification capability for the Local G
 
 ## 3. Training Modules
 
-### 3.1 Mandatory Onboarding Training
+### 3.1 Candidate Onboarding Training (Proposal)
 
 | Module | Duration | Format | Assessment | Certification |
 |--------|----------|--------|------------|---------------|
@@ -78,7 +80,7 @@ This document defines the education and certification capability for the Local G
 | **Storefront Setup** | 10 min | Walkthrough | Configure storefront | Basic Seller |
 | **WhatsApp Integration** | 10 min | Demo + steps | Set up WhatsApp click-to-chat | Basic Seller |
 
-**All onboarding modules must be completed before vendor status → verified.**
+Training completion updates only the separate training-certification dimension; it must not set, grant, or imply business verification. Course requirements and any required/optional designation remain open for approval.
 
 ### 3.2 Advanced Training Modules
 
@@ -190,7 +192,7 @@ flowchart TD
       "type": "basic_seller",
       "completed_at": "2025-01-20T10:30:00Z",
       "expires_at": "2026-01-20T10:30:00Z",
-      "badges": ["verified_seller"],
+      "badges": [],
       "modules": ["platform_orientation", "product_photography", "product_description", "storefront_setup", "whatsapp_integration"]
     },
     {
@@ -212,7 +214,7 @@ flowchart TD
 
 | Badge | When Displayed | On |
 |-------|----------------|-----|
-| **Verified Seller** | `certification_level >= basic` | Storefront header |
+| **Training Certificate** | Only after an approved training-certification status and badge policy | Storefront, if approved; never the Verified Business signal |
 | **Advanced Seller** | `certification_level = advanced` | Storefront badge |
 | **Certified Expert** | `certification_level = expert` | Storefront badge + profile |
 | **Quality Certified** | Product has ≥3 images + desc >100 chars | Product card |
@@ -228,7 +230,7 @@ flowchart TD
 | Metric | Definition | Target |
 |--------|------------|--------|
 | **Training Completion Rate** | Vendors who completed onboarding / total onboarded | > 80% |
-| **Certified Ratio** | Certified vendors / total verified vendors | > 30% |
+| **Certified Ratio** | Proposed training-certification adoption metric | Definition, denominator, target, and use require approval |
 | **Expert Ratio** | Certified Expert / total certified | > 10% |
 | **Renewal Rate** | Certifications renewed before expiry | > 70% |
 | **Module Pass Rate** | Quiz passes / total attempts | > 90% |
