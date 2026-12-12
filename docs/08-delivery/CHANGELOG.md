@@ -2,6 +2,10 @@
 
 This is an append-only work log for implementation and delivery-document changes. It helps a later agent resume without assuming that uncommitted work was merged. The canonical task list is [`implementation-todo.md`](implementation-todo.md); current setup instructions and required reading order are in [`README.md`](README.md).
 
+## 2026-12-11 — Require explicit production database configuration (TODO-0114 in progress)
+
+- Production configuration now refuses to start without an explicit `DATABASE_URL` and rejects `ALLOW_DEMO_SEED=true`; the seed flag accepts only literal `true`/`false` values. Local development defaults remain unchanged. Updated operations guidance and added configuration regression cases; verification remains deferred.
+
 ## 2026-12-11 — Restrict caller request IDs to UUID v4 (TODO-0019 in progress)
 
 - Correlation IDs now preserve caller input only when it matches UUID v4 syntax; arbitrary strings, phone-number-shaped values, and other UUID versions are replaced with a server-generated UUID v4 before they enter response headers or structured logs. Updated API/security docs and OpenAPI parameter/schema definitions across every implemented route; added regression cases. Verification remains deferred.
