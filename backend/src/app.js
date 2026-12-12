@@ -19,7 +19,7 @@ export function createApp(catalogueModelInstance = catalogueModel) {
   });
   app.use((req, res, next) => {
     const requestedId = req.get('x-request-id')?.trim();
-    const requestId = requestedId && /^[A-Za-z0-9._:-]{1,100}$/.test(requestedId)
+    const requestId = requestedId && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedId)
       ? requestedId
       : randomUUID();
     req.requestId = requestId;

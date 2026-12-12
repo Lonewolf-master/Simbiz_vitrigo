@@ -80,7 +80,7 @@ test('health reports the API and configured data source are ready', async () => 
   assert.equal(response.status, 200);
   assert.equal(body.status, 'ok');
   assert.equal(body.mode, 'postgresql');
-  assert.match(response.headers.get('x-request-id'), /^[A-Za-z0-9._:-]{1,100}$/);
+  assert.match(response.headers.get('x-request-id'), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(response.headers.get('x-frame-options'), 'DENY');
   assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
@@ -104,12 +104,24 @@ test('versioned gateway alias serves the same public health and catalogue routes
   assert.equal(products.body.data.length, 1);
 });
 
-test('preserves a safe caller request ID for correlation', async () => {
+test('preserves only UUID v4 caller request IDs for correlation', async () => {
+  const requestId = '11111111-1111-4111-8111-111111111111';
   const response = await fetch(`${baseUrl}/api/health`, {
-    headers: { 'X-Request-Id': 'team-test-001' },
+    headers: { 'X-Request-Id': requestId },
   });
   assert.equal(response.status, 200);
-  assert.equal(response.headers.get('x-request-id'), 'team-test-001');
+  assert.equal(response.headers.get('x-request-id'), requestId);
+});
+
+test('replaces request IDs that are not UUID v4 values', async () => {
+  for (const unsafeId of ['+237699123456', '11111111-1111-1111-8111-111111111111']) {
+    const response = await fetch(`${baseUrl}/api/health`, {
+      headers: { 'X-Request-Id': unsafeId },
+    });
+    assert.equal(response.status, 200);
+    assert.notEqual(response.headers.get('x-request-id'), unsafeId);
+    assert.match(response.headers.get('x-request-id'), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  }
 });
 
 test('categories are derived from the catalogue repository', async () => {

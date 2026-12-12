@@ -2,6 +2,14 @@
 
 This is an append-only work log for implementation and delivery-document changes. It helps a later agent resume without assuming that uncommitted work was merged. The canonical task list is [`implementation-todo.md`](implementation-todo.md); current setup instructions and required reading order are in [`README.md`](README.md).
 
+## 2026-12-11 — Restrict caller request IDs to UUID v4 (TODO-0019 in progress)
+
+- Correlation IDs now preserve caller input only when it matches UUID v4 syntax; arbitrary strings, phone-number-shaped values, and other UUID versions are replaced with a server-generated UUID v4 before they enter response headers or structured logs. Updated API/security docs and added regression cases. Verification remains deferred.
+
+## 2026-12-11 — Consolidate implemented API validation and retry boundaries (TODO-0111 in progress)
+
+- The standalone validation/error contract now records current product/store query constraints, duplicate-parameter rejection, category-attribute filter validation, implemented not-found and service-error codes, and the absence of write/idempotency behavior. Kept future authentication and write validation explicitly planned; verification remains deferred.
+
 ## 2026-12-11 — Add baseline API response security headers (TODO-0019/TODO-0034 in progress)
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
