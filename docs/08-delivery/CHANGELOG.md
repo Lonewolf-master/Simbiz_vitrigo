@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - Corrected role inheritance, onboarding transitions, data examples, expiry consequences, and training-badge language to follow confirmed `DEC-0007`: the statuses are independent and neither is evidence for the other. Marked remaining evidence, benefits, deadlines, and targets as proposals requiring approval; open gates remain open.
 
+## 2026-12-11 — Expand the testing strategy and evidence boundaries (TODO-0112 in progress)
+
+- Documented unit/database/API/E2E/security/privacy/accessibility/PWA/performance/operations verification levels, synthetic-data safeguards, evidence traceability, and unresolved target constraints. Test suites and CI configuration are explicitly not presented as passing evidence; execution remains deferred until implementation scope is complete.
+
 ## 2026-12-11 — Require explicit production database configuration (TODO-0114 in progress)
 
 - Production configuration now refuses to start without an explicit `DATABASE_URL` and rejects `ALLOW_DEMO_SEED=true`; the seed flag accepts only literal `true`/`false` values. Local development defaults remain unchanged. Updated operations guidance and added configuration regression cases; verification remains deferred.
