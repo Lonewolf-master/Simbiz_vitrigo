@@ -300,6 +300,62 @@ This log records all approved product and architectural decisions for the Local 
   - `06-operations/configuration.md` (planned)
 - **Supersedes / Superseded By**: Supersedes only the provider alternatives for media storage in DEC-0009; PostgreSQL, JSONB, and the database decision remain unchanged.
 
+---
+### DEC-0017: Currency and Money Representation
+- **Date**: 2026-12-12
+- **Title**: XAF default currency with ISO 4217 multi-currency framework; safe integer-based money representation
+- **Status**: Confirmed
+- **Context**: SRS §6.1 states "FCFA/XAF default currency; multi-currency possible." ODP-0002 required approval for currency approach.
+- **Decision**: XAF (ISO 4217 code: XAF) is the default display and pricing-entry currency for the pilot. All monetary values stored as integer minor units (e.g., price_cents for XAF, no decimals since XAF has no subunit). ISO 4217 three-letter currency codes used throughout data model and API. Multi-currency framework built in; additional currencies enabled via feature flags and configuration. No hard-coding of XAF in business logic — currency is a configurable parameter per DEC-0006.
+- **Rationale**: Matches pilot market (Cameroon uses XAF) while building extensible foundation for future markets. Integer minor-unit storage avoids floating-point precision issues. Aligns with SRS §6.1 "configurable parameter" principle and DEC-0006 value-first monetization.
+- **Authority**: Product Owner / Tech Lead
+- **Affected Documents**:
+  - `02-domain-design/database-schema.md` (price_cents integer, currency CHAR(3) columns)
+  - `04-capabilities/product-catalogue-and-storefronts.md` (pricing display, formatting)
+  - `06-operations/configuration.md` (currency config, feature flags)
+  - FR-0098, BR-0014
+- **Traceability**: SRS §6.1, MP §2.8, CON-0014, gap analysis FR-0098, DEC-0006, ODP-0002
+
+---
+### DEC-0018: Data Retention and Deletion Schedules
+- **Date**: 2026-12-12
+- **Title**: Business-aligned retention with configurable per-entity policies
+- **Status**: Confirmed
+- **Context**: SRS §6.4 lists "Content-retention periods" as not yet fixed. DEC-0014 (Soft Deletion) and privacy constraints (CON-0024–CON-0028) require defined policies. ODP-0008 required approval.
+- **Decision**: Base policy: 2 years active retention, 5 years archive, anonymized after. Per-entity configurable retention policies via configuration. Soft deletion (DEC-0014) applied where audit/moderation needs require history retention. Aligns with Cameroon OHADA (7-year accounting records), GDPR (right to erasure), and platform business needs.
+- **Rationale**: Balances analytics value, privacy compliance, and operational simplicity. Configurable per entity allows future market adaptation without code changes.
+- **Authority**: Legal / Product Owner / Tech Lead
+- **Affected Documents**:
+  - `05-security-quality/security-privacy.md`
+  - `05-security-quality/audit-and-observability.md`
+  - `06-operations/backup-recovery.md`
+  - `02-domain-design/data-integrity.md` (audit log retention)
+  - CON-0024–CON-0028
+- **Traceability**: SRS §6.4, §10.2, §15.2, DEC-0014, CON-0024–CON-0028, ODP-0008
+
+---
+### DEC-0019: Concurrency Targets and SLA Definitions
+- **Date**: 2026-12-12
+- **Title**: Data-driven SLA definition via pilot load testing
+- **Status**: Confirmed
+- **Context**: SRS §6.4 lists "Concurrency target, SLA" as not yet fixed. NFR requirements need concrete values. ODP-0007 required approval.
+- **Decision**: Pilot with observability instrumented (NFR-XXXX); load test with simulated traffic during pilot; define SLA targets for production based on measured baselines. Avoids premature optimization.
+- **Pilot Capacity Objectives** (for planning, not commitments):
+  - Traffic: ~100 concurrent users, ~1,000 daily active users
+  - Media: ~500 product uploads/day, ~2 GB/day media ingestion
+  - Latency: <500ms p95 API (measured via observability)
+  - Availability: 99.5% (excluding planned maintenance)
+  - Backup: RPO 1 hour, RTO 4 hours (managed PostgreSQL)
+  - Incident coverage: Business hours (WAT) with on-call escalation
+- **Rationale**: Data-driven approach avoids premature optimization; observability investment pays off for production; pilot scale allows safe experimentation.
+- **Authority**: Tech Lead / Product Owner
+- **Affected Documents**:
+  - `01-product/non-functional-requirements.md` (NFR-XXXX values)
+  - `06-operations/deployment-ci-cd.md` (capacity planning)
+  - `05-security-quality/audit-and-observability.md` (monitoring thresholds)
+  - `06-operations/configuration.md` (capacity config)
+- **Traceability**: SRS §6.4, §8, §14, §16, MP §2.9, DEC-0008, ODP-0007
+
 ## Decision Index
 
 | Decision ID | Title | Status | Date |
@@ -320,6 +376,9 @@ This log records all approved product and architectural decisions for the Local 
 | DEC-0014 | Soft Deletion / Archival | Confirmed | 2025-01-15 |
 | DEC-0015 | Permission-Based Authorization | Confirmed | 2025-01-15 |
 | DEC-0016 | Cloudinary for Product Media | Confirmed | 2026-12-11 |
+| DEC-0017 | Currency and Money Representation | Confirmed | 2026-12-12 |
+| DEC-0018 | Data Retention and Deletion Schedules | Confirmed | 2026-12-12 |
+| DEC-0019 | Concurrency Targets and SLA Definitions | Confirmed | 2026-12-12 |
 
 ---
 

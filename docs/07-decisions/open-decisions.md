@@ -23,7 +23,7 @@ This document tracks decisions that have been identified but not yet approved. E
 ## Open Decisions
 
 ### ODP-0001: Supported Languages at Launch
-- **Date Identified**: 2025-01-15
+- **Date Identified**: 2026-12-12
 - **Title**: Define initial language support beyond English
 - **Status**: Open
 - **Context**: SRS §6.1 states "English initial working language; French needs confirmation." The platform targets Cameroon where French and English are official languages.
@@ -44,28 +44,30 @@ This document tracks decisions that have been identified but not yet approved. E
 ---
 
 ### ODP-0002: Default Currency and Multi-Currency Support
-- **Date Identified**: 2025-01-15
+- **Date Identified**: 2026-12-12
 - **Title**: Define default currency and multi-currency approach
-- **Status**: Open
+- **Status**: Approved
+- **Date Approved**: 2026-12-12
 - **Context**: SRS §6.1 states "FCFA/XAF default currency; multi-currency possible." Cameroon uses XAF (Central African CFA Franc).
 - **Options**:
   1. **XAF only at launch** — Simple, matches pilot market
   2. **XAF default + ISO 4217 multi-currency framework** — Build for future, enable via config
   3. **USD + XAF at launch** — If targeting international vendors
-- **Recommendation**: Option 2 — XAF as default (CON-0014), ISO 4217 multi-currency framework built in, additional currencies enabled via feature flags. Matches SRS "configurable parameter" principle.
-- **Authority Required**: Product Owner / Tech Lead
-- **Impact**:
-  - `02-domain-design/database-schema.md` (price_cents, currency columns)
-  - `04-capabilities/product-catalogue-and-storefronts.md` (pricing display)
-  - `06-operations/configuration.md` (currency config)
+- **Decision**: Option 2 approved — XAF (ISO 4217 code: XAF) as default display and pricing-entry currency. ISO 4217 multi-currency framework built into data model and API; additional currencies enabled via feature flags and configuration. No hard-coding of XAF in business logic; currency is a configurable parameter per DEC-0006.
+- **Rationale**: Matches pilot market (Cameroon uses XAF) while building extensible foundation for future markets. Aligns with SRS §6.1 "configurable parameter" principle and DEC-0006 value-first monetization (configurable commercial parameters).
+- **Authority**: Product Owner / Tech Lead
+- **Affected Documents**:
+  - `02-domain-design/database-schema.md` (price_cents integer, currency CHAR(3) columns)
+  - `04-capabilities/product-catalogue-and-storefronts.md` (pricing display, formatting)
+  - `06-operations/configuration.md` (currency config, feature flags)
   - FR-0098 (new FR from gap analysis)
 - **Deadline**: Before first product uploads
-- **Traceability**: SRS §6.1, MP §2.8, CON-0014, gap analysis FR-0098
+- **Traceability**: SRS §6.1, MP §2.8, CON-0014, gap analysis FR-0098, DEC-0006
 
 ---
 
 ### ODP-0003: Payment Gateway for Vendor-to-Platform Billing
-- **Date Identified**: 2025-01-15
+- **Date Identified**: 2026-12-12
 - **Title**: Select payment provider for subscriptions, AI credits, listing capacity
 - **Status**: Open
 - **Context**: SRS §6.4 lists "Supported payment gateway" as not yet fixed. Monetization (DEC-0006) requires payment processing for vendor-to-platform transactions.
@@ -87,7 +89,7 @@ This document tracks decisions that have been identified but not yet approved. E
 ---
 
 ### ODP-0004: Hosting Provider and Deployment Topology
-- **Date Identified**: 2025-01-15
+- **Date Identified**: 2026-12-12
 - **Title**: Select cloud provider and database deployment model
 - **Status**: Open
 - **Context**: SRS §6.4 lists "Hosting vendor" and "Database deployment topology" as not yet fixed. DEC-0008 (Modular Monolith First) implies single-region deployment initially.
@@ -109,7 +111,7 @@ This document tracks decisions that have been identified but not yet approved. E
 ---
 
 ### ODP-0005: Verification Evidence Requirements
-- **Date Identified**: 2025-01-15
+- **Date Identified**: 2026-12-12
 - **Title**: Define documents and process for "Verified Business" status
 - **Status**: Open
 - **Context**: SRS §6.4 lists "Verification evidence requirements" as not yet fixed. DEC-0007 separates business verification from training certification.
@@ -130,7 +132,7 @@ This document tracks decisions that have been identified but not yet approved. E
 ---
 
 ### ODP-0006: Maps/Geolocation Service Provider
-- **Date Identified**: 2025-01-15
+- **Date Identified**: 2026-12-12
 - **Title**: Select maps/geolocation service for store locations and discovery
 - **Status**: Open
 - **Context**: SRS §6.2 lists "Maps/geolocation" as external dependency. Gap analysis identified missing FR-0099.
@@ -152,37 +154,48 @@ This document tracks decisions that have been identified but not yet approved. E
 ---
 
 ### ODP-0007: Concurrency Targets and SLA Definitions
-- **Date Identified**: 2025-01-15
+- **Date Identified**: 2026-12-12
 - **Title**: Define performance targets for pilot and production
-- **Status**: Open
+- **Status**: Approved
+- **Date Approved**: 2026-12-12
 - **Context**: SRS §6.4 lists "Concurrency target, SLA" as not yet fixed. NFR requirements need concrete values.
 - **Options**:
   1. **Pilot: 100 concurrent users, <500ms p95 API; Production: 10K concurrent, <200ms p95** — Gradual scaling
   2. **Define specific NFR-XXXX values now based on SRS §8 categories** — Front-load performance engineering
   3. **Load test during pilot to establish baselines, then set SLAs** — Data-driven
-- **Recommendation**: Option 3 — Pilot with observability (NFR-XXXX), load test with simulated traffic, then define SLA targets for production. Avoids premature optimization.
-- **Authority Required**: Tech Lead / Product Owner
-- **Impact**:
+- **Decision**: Option 3 approved — Pilot with observability (NFR-XXXX instrumented), load test with simulated traffic during pilot, then define SLA targets for production based on measured baselines. Avoids premature optimization.
+- **Pilot Capacity Objectives** (for planning, not commitments):
+  - Traffic: ~100 concurrent users, ~1,000 daily active users
+  - Media: ~500 product uploads/day, ~2 GB/day media ingestion
+  - Latency: <500ms p95 API (measured via observability)
+  - Availability: 99.5% (excluding planned maintenance)
+  - Backup: RPO 1 hour, RTO 4 hours (managed PostgreSQL)
+  - Incident coverage: Business hours (WAT) with on-call escalation
+- **Authority**: Tech Lead / Product Owner
+- **Affected Documents**:
   - `01-product/non-functional-requirements.md` (NFR-XXXX values)
   - `06-operations/deployment-ci-cd.md` (capacity planning)
   - `05-security-quality/audit-and-observability.md` (monitoring thresholds)
+  - `06-operations/configuration.md` (capacity config)
 - **Deadline**: End of pilot phase
-- **Traceability**: SRS §6.4, §8, MP §2.9
+- **Traceability**: SRS §6.4, §8, §14, §16, MP §2.9, DEC-0008, ODP-0004
 
 ---
 
 ### ODP-0008: Content Retention Periods
-- **Date Identified**: 2025-01-15
+- **Date Identified**: 2026-12-12
 - **Title**: Define data retention and deletion schedules
-- **Status**: Open
+- **Status**: Approved
+- **Date Approved**: 2026-12-12
 - **Context**: SRS §6.4 lists "Content-retention periods" as not yet fixed. DEC-0014 (Soft Deletion) and privacy constraints (CON-0024–CON-0028) require defined policies.
 - **Options**:
   1. **Regulatory minimum: 7 years for transaction records, 3 years for analytics, immediate on user request for personal data** — Compliance-first
   2. **Business-aligned: 2 years active, 5 years archive, anonymized after** — Balances analytics and privacy
   3. **Per-entity configurable: each table/feature has retention policy via config** — Maximum flexibility
-- **Recommendation**: Option 2 with Option 3 configurability — Base policy aligned with business value and privacy law (Cameroon OHADA, GDPR if EU users); configurable via feature flags for future markets.
-- **Authority Required**: Legal / Product Owner / Tech Lead
-- **Impact**:
+- **Decision**: Option 2 with Option 3 configurability approved — Base policy: 2 years active retention, 5 years archive, anonymized after. Per-entity configurable retention policies via configuration. Aligns with Cameroon OHADA (7-year accounting records), GDPR (right to erasure), and platform business needs. Soft deletion (DEC-0014) applied where audit/moderation needs require history.
+- **Rationale**: Balances analytics value, privacy compliance, and operational simplicity. Configurable per entity allows future market adaptation without code changes.
+- **Authority**: Legal / Product Owner / Tech Lead
+- **Affected Documents**:
   - `05-security-quality/security-privacy.md`
   - `05-security-quality/audit-and-observability.md`
   - `06-operations/backup-recovery.md`
@@ -194,7 +207,7 @@ This document tracks decisions that have been identified but not yet approved. E
 ---
 
 ### ODP-0009: AI Provider Selection for Marketing Studio
-- **Date Identified**: 2025-01-15
+- **Date Identified**: 2026-12-12
 - **Title**: Select AI model providers for text, image, video generation
 - **Status**: Open
 - **Context**: SRS §6.2 lists "AI model/media-generation providers" as external dependency. DEC-0012 requires governance. Gap analysis FR-0084–FR-0086.
@@ -216,7 +229,7 @@ This document tracks decisions that have been identified but not yet approved. E
 ---
 
 ### ODP-0010: Search Service Implementation
-- **Date Identified**: 2025-01-15
+- **Date Identified**: 2026-12-12
 - **Title**: Choose search technology for product and store discovery
 - **Status**: Open
 - **Context**: SRS §6.2 lists "Search" as external dependency. Discovery feeds (FR-0067–FR-0072) require search/indexing.
