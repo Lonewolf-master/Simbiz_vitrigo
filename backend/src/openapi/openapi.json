@@ -45,6 +45,7 @@
               }
             }
           },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": {
             "description": "Database is unavailable.",
             "content": {
@@ -72,6 +73,7 @@
               }
             }
           },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
@@ -85,6 +87,7 @@
         "responses": {
           "200": { "description": "Public category metadata and attribute schema.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CategoryResponse" } } } },
           "404": { "$ref": "#/components/responses/CategoryNotFound" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
@@ -182,6 +185,7 @@
             "description": "Query parameters are invalid, or the requested category attribute is not marked filterable.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
           },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
@@ -210,6 +214,7 @@
             }
           },
           "404": { "$ref": "#/components/responses/ProductNotFound" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
@@ -227,6 +232,7 @@
         "responses": {
           "200": { "description": "Paginated public stores.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StoreListResponse" } } } },
           "400": { "$ref": "#/components/responses/InvalidQuery" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
@@ -255,6 +261,7 @@
             }
           },
           "404": { "$ref": "#/components/responses/StoreNotFound" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
@@ -522,6 +529,10 @@
             }
           }
         },
+      "InternalServerError": {
+        "description": "Unexpected application failure; the response contains only safe public error details.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
       "ServiceUnavailable": {
         "description": "The catalogue service is temporarily unavailable.",
         "content": {

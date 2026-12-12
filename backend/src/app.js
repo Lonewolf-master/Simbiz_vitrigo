@@ -55,11 +55,20 @@ export function createApp(catalogueModelInstance = catalogueModel) {
       'encoding.unsupported': { status: 415, code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Request body encoding is not supported.' },
       'charset.unsupported': { status: 415, code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Request body encoding is not supported.' },
     };
-    const publicError = parserErrors[error?.type] ?? {
-      status: 503,
-      code: 'SERVICE_UNAVAILABLE',
-      message: 'The catalogue service is temporarily unavailable.',
-    };
+    const databaseCode = typeof error?.code === 'string' ? error.code : '';
+    const isTransientDatabaseFailure = /^08/.test(databaseCode)
+      || ['ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', '57P01', '57P03', '53300'].includes(databaseCode);
+    const publicError = parserErrors[error?.type] ?? (isTransientDatabaseFailure
+      ? {
+        status: 503,
+        code: 'SERVICE_UNAVAILABLE',
+        message: 'The catalogue service is temporarily unavailable.',
+      }
+      : {
+        status: 500,
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'An unexpected error occurred.',
+      });
     console.error(JSON.stringify({
       event: 'api_error',
       request_id: req.requestId,

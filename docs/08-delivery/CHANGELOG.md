@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Distinguish internal errors from transient service outages (TODO-0018/TODO-0111 in progress)
+
+- Unexpected application exceptions now return generic `500 INTERNAL_SERVER_ERROR`; known transient database/network failures retain generic `503 SERVICE_UNAVAILABLE`. Parser failures keep their dedicated 400/413/415 codes. OpenAPI now documents 500 responses, and API tests cover safe bodies/correlation for both classes. Verification remains deferred.
+
 ## 2026-12-11 — Prevent API response caching by browsers (TODO-0061/TODO-0019 in progress)
 
 - API responses now send `Cache-Control: no-store`, complementing the service-worker API bypass so catalogue visibility changes are not served from stale browser caches. Added header coverage and documented the offline/data-retention boundary; verification remains deferred.

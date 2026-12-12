@@ -296,6 +296,7 @@ test('gateway publishes OpenAPI for only the implemented routes', async () => {
   assert.deepEqual(Object.keys(body.paths).sort(), ['/categories', '/categories/{slug}', '/health', '/live', '/products', '/products/{id}', '/stores', '/stores/{slug}']);
   assert.equal(body.servers[0].url, '/api/v1');
   assert.equal(body.servers[1].url, '/api');
+  assert.equal(body.paths['/products'].get.responses['500'].$ref, '#/components/responses/InternalServerError');
 });
 
 test('Swagger UI is served by the same-origin gateway', async () => {
@@ -316,6 +317,38 @@ test('malformed JSON receives a safe client error with request correlation', asy
   assert.equal(body.error.code, 'INVALID_JSON');
   assert.equal(body.error.request_id, response.headers.get('x-request-id'));
   assert.doesNotMatch(JSON.stringify(body), /incomplete|Unexpected end/);
+});
+
+test('unexpected backend errors return generic 500 responses without internal details', async () => {
+  const failingApp = createApp({ ...repository, async categories() { throw new Error('private database host detail'); } });
+  const failingServer = failingApp.listen(0, '127.0.0.1');
+  await new Promise((resolve) => failingServer.once('listening', resolve));
+  try {
+    const response = await fetch(`http://127.0.0.1:${failingServer.address().port}/api/categories`);
+    const body = await response.json();
+    assert.equal(response.status, 500);
+    assert.equal(body.error.code, 'INTERNAL_SERVER_ERROR');
+    assert.equal(body.error.request_id, response.headers.get('x-request-id'));
+    assert.doesNotMatch(JSON.stringify(body), /private database host detail/);
+  } finally {
+    await new Promise((resolve, reject) => failingServer.close((error) => error ? reject(error) : resolve()));
+  }
+});
+
+test('transient database connection failures return retryable 503 responses', async () => {
+  const failure = Object.assign(new Error('private connection detail'), { code: 'ECONNREFUSED' });
+  const failingApp = createApp({ ...repository, async categories() { throw failure; } });
+  const failingServer = failingApp.listen(0, '127.0.0.1');
+  await new Promise((resolve) => failingServer.once('listening', resolve));
+  try {
+    const response = await fetch(`http://127.0.0.1:${failingServer.address().port}/api/categories`);
+    const body = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(body.error.code, 'SERVICE_UNAVAILABLE');
+    assert.doesNotMatch(JSON.stringify(body), /private connection detail/);
+  } finally {
+    await new Promise((resolve, reject) => failingServer.close((error) => error ? reject(error) : resolve()));
+  }
 });
 
 test('unknown gateway routes return a JSON not-found response', async () => {

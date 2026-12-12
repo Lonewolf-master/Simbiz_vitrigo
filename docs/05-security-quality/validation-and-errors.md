@@ -18,7 +18,7 @@ Gateway errors use a stable JSON envelope:
 }
 ```
 
-Every response includes `X-Request-Id`; every implemented JSON error body also includes the same `request_id`. A safe caller-provided value is preserved; otherwise the gateway generates one. Error messages do not include credentials, database details, parser exception text, query values, or personal/message content. Malformed JSON is `400 INVALID_JSON`, oversized JSON is `413 REQUEST_TOO_LARGE`, unsupported JSON charset/encoding is `415 UNSUPPORTED_MEDIA_TYPE`, and unexpected service exceptions receive a generic `503 SERVICE_UNAVAILABLE`.
+Every response includes `X-Request-Id`; every implemented JSON error body also includes the same `request_id`. A safe caller-provided value is preserved; otherwise the gateway generates one. Error messages do not include credentials, database details, parser exception text, query values, or personal/message content. Malformed JSON is `400 INVALID_JSON`, oversized JSON is `413 REQUEST_TOO_LARGE`, unsupported JSON charset/encoding is `415 UNSUPPORTED_MEDIA_TYPE`, and transient database/network failures receive `503 SERVICE_UNAVAILABLE`, while unexpected application exceptions receive a generic `500 INTERNAL_SERVER_ERROR`.
 
 ## Current catalogue validation
 
@@ -45,7 +45,8 @@ Database constraints additionally enforce non-negative prices, three-character c
 | `PRODUCT_NOT_FOUND` | Catalogue controller | Implemented |
 | `NOT_FOUND` | API gateway | Implemented |
 | `DATABASE_UNAVAILABLE` | Health controller | Implemented |
-| `SERVICE_UNAVAILABLE` | Application error handler | Implemented |
+| `SERVICE_UNAVAILABLE` | Application error handler | Implemented for transient database/network failures |
+| `INTERNAL_SERVER_ERROR` | Application error handler | Implemented for unexpected application failures; generic public message |
 | Authentication/authorization errors | Identity & Access | Planned |
 | Conflict, rate-limit, idempotency, moderation, and integration errors | Owning domain | Planned |
 
