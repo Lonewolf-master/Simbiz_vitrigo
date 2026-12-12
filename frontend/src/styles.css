@@ -101,6 +101,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid #9dbb78; outline-
 .filter-menu-actions .apply-filter { border-color: var(--green); background: var(--green); color: #fff; }
 .filter-error { margin: -5px 0 0; color: #a64242; font-size: 9px; line-height: 1.45; }
 .demo-interaction-note { margin: -7px 0 13px; color: #818a7e; font-size: 9px; }
+.app-update-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; padding: 11px 14px; border: 1px solid #d6e2cf; border-radius: 10px; background: #f4f8f0; color: #45614a; font-size: 12px; }
+.app-update-banner span { flex: 1 1 220px; }
+.app-update-banner button { padding: 7px 11px; border: 0; border-radius: 999px; background: #456b4c; color: #fff; font-weight: 700; }
 .shared-link-error { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; padding: 12px 14px; border: 1px solid #eed6c8; border-radius: 10px; background: #fff8f3; color: #805b4c; font-size: 12px; }
 .shared-link-error span { flex: 1 1 220px; }
 .shared-link-error button { padding: 7px 10px; border: 1px solid #dfc6b8; border-radius: 999px; background: #fff; color: #694737; font-weight: 700; }

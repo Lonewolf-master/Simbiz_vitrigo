@@ -12,6 +12,10 @@ async function cacheRuntimeAsset(request, response) {
   await Promise.all(expired.map((key) => cache.delete(key)));
 }
 
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(SHELL_CACHE)
     .then((cache) => cache.addAll(SHELL_URLS))

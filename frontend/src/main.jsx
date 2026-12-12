@@ -215,6 +215,7 @@ function App() {
   const [apiErrorCode, setApiErrorCode] = useState('');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [updateAvailable, setUpdateAvailable] = useState(false);
   const [networkAttempt, setNetworkAttempt] = useState(0);
   const productModalRef = useRef(null);
   const searchInputRef = useRef(null);
@@ -281,21 +282,68 @@ function App() {
   }, []);
 
   useEffect(() => {
+    let mounted = true;
+    let registration;
+    let installingWorker;
     const updateOnline = () => { setIsOnline(navigator.onLine); if (navigator.onLine) setNetworkAttempt((attempt) => attempt + 1); };
+    const onWorkerStateChange = () => {
+      if (mounted && installingWorker?.state === 'installed' && navigator.serviceWorker.controller) setUpdateAvailable(true);
+    };
+    const onUpdateFound = () => {
+      installingWorker = registration?.installing;
+      installingWorker?.addEventListener('statechange', onWorkerStateChange);
+    };
     window.addEventListener('online', updateOnline);
     window.addEventListener('offline', updateOnline);
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').then((registration) => registration.update()).catch(() => {});
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').then((currentRegistration) => {
+        if (!mounted) return;
+        registration = currentRegistration;
+        if (registration.waiting && navigator.serviceWorker.controller) setUpdateAvailable(true);
+        registration.addEventListener('updatefound', onUpdateFound);
+        if (registration.installing) onUpdateFound();
+        registration.update().catch(() => {});
+      }).catch(() => {});
+    }
     const onBeforeInstallPrompt = (event) => { event.preventDefault(); setInstallPrompt(event); };
     const onInstalled = () => setInstallPrompt(null);
     window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
     window.addEventListener('appinstalled', onInstalled);
-    return () => { window.removeEventListener('online', updateOnline); window.removeEventListener('offline', updateOnline); window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt); window.removeEventListener('appinstalled', onInstalled); };
+    return () => {
+      mounted = false;
+      registration?.removeEventListener('updatefound', onUpdateFound);
+      installingWorker?.removeEventListener('statechange', onWorkerStateChange);
+      window.removeEventListener('online', updateOnline);
+      window.removeEventListener('offline', updateOnline);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
   }, []);
 
   async function installApp() {
     if (!installPrompt) return;
-    await installPrompt.prompt();
-    setInstallPrompt(null);
+    try {
+      await installPrompt.prompt();
+    } catch {
+      // Browser installation may be unavailable or dismissed without a usable result.
+    } finally {
+      setInstallPrompt(null);
+    }
+  }
+
+  async function applyAppUpdate() {
+    if (!('serviceWorker' in navigator)) return;
+    try {
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (!registration?.waiting) {
+        setUpdateAvailable(false);
+        return;
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+      registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+    } catch {
+      setUpdateAvailable(false);
+    }
   }
 
   useEffect(() => {
@@ -480,6 +528,7 @@ function App() {
       <Header query={query} setQuery={setQuery} onVendor={() => setVendorOpen(true)} onInstall={installPrompt ? installApp : null} searchInputRef={searchInputRef} />
       <div className="content-wrap">
         {!isOnline && <div className="offline-banner" role="status"><CircleHelp size={17}/><span>{t('You’re offline. The app shell may be available, but catalogue data needs a connection.')}</span><button onClick={() => setNetworkAttempt((attempt) => attempt + 1)}>{t('Retry')}</button></div>}
+        {updateAvailable && <div className="app-update-banner" role="status"><span>{t('A new version is ready. Reload to update the app.')}</span><button type="button" onClick={applyAppUpdate}>{t('Reload to update')}</button></div>}
         {sharedProductStatus === 'error' && <div className="shared-link-error" role="alert"><span>{t('This shared product link is unavailable.')}</span><button onClick={() => setProductLinkAttempt((attempt) => attempt + 1)}>{t('Try again')}</button><button onClick={closeProduct}>{t('Back to catalogue')}</button></div>}
         <div className="welcome-row"><div><div className="section-kicker"><span className="live-dot"/> {t('MADE CLOSE TO HOME')}</div><h1>{t('Good finds,')} <em>{t('closer.')}</em></h1><p className="welcome-sub">{t('Meet the makers, shops, and small businesses around you.')}</p></div><div className="edition-label"><span>{t('YOUR LOCAL EDIT')}</span><b>Yaoundé <span>·</span> Cameroon</b></div></div>
         <section className="hero-card"><img className="hero-image" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1500&q=85" alt="A selection of thoughtfully made clothing and accessories"/><div className="hero-overlay"/><div className="hero-content"><span className="hero-pill"><Sparkles size={13}/> {t('DEMO PREVIEW · SAMPLE LISTINGS')}</span><h2>{t('Good things are')}<br/><i>{t('made nearby.')}</i></h2><p>{t('Discover products with a story, from the people')}<br className="desktop-only"/> {t('and places that make our neighbourhood.')}</p><button onClick={() => { setCategory('Handmade'); document.querySelector('.product-section')?.scrollIntoView({ behavior: 'smooth' }); }}>{t('Explore handmade')} <ArrowRight size={16}/></button></div><div className="hero-index"><span>01</span><i/>{t('A LITTLE CLOSER')}</div><div className="hero-dots"><b/><i/><i/></div></section>

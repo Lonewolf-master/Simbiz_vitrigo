@@ -21,6 +21,8 @@ const frenchMessages = Object.freeze({
   'Search products, stores, or a little inspiration...': 'Rechercher des produits, des boutiques ou de l’inspiration…',
   'Clear search': 'Effacer la recherche',
   Install: 'Installer',
+  'A new version is ready. Reload to update the app.': 'Une nouvelle version est prête. Rechargez pour mettre l’application à jour.',
+  'Reload to update': 'Recharger pour mettre à jour',
   'Sign in': 'Se connecter',
   'MADE CLOSE TO HOME': 'FAIT PRÈS DE CHEZ VOUS',
   'Good finds,': 'De belles trouvailles,',

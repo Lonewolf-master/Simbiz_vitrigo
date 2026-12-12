@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Offer user-controlled PWA update activation (TODO-0060 in progress)
+
+- The frontend now detects a waiting service worker and offers an explicit localized reload action; the new worker activates only after the user chooses to update. This avoids surprise reloads during active browsing. Added service-worker contract coverage; browser install/update verification remains deferred.
+
 ## 2026-12-11 — Bound PWA static caching and bypass API data (TODO-0060/TODO-0061 in progress)
 
 - Service worker caches only same-origin static destinations, caps runtime asset entries at 80, retains network-first navigation with the shell fallback, and continues to bypass API requests. Cache write failures no longer break an online navigation. Updated PWA docs and asset test assertions; offline/browser verification remains deferred.
