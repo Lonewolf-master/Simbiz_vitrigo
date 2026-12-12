@@ -6,6 +6,10 @@ This is an append-only work log for implementation and delivery-document changes
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Announce catalogue loading, errors, and empty states accessibly (TODO-0062 in progress)
+
+- Catalogue loading and empty results now expose status semantics; API failures use an alert region. This improves screen-reader feedback during asynchronous search without claiming WCAG conformance. Accessibility testing remains deferred.
+
 ## 2026-12-11 — Improve sort control semantics (TODO-0062 in progress)
 
 - Sort selection is now a labelled control group with native buttons and `aria-pressed` state instead of menu roles without arrow-key navigation. This is a narrow accessibility improvement, not a WCAG conformance claim; review and test evidence remain deferred.
