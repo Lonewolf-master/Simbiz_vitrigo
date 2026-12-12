@@ -309,6 +309,11 @@ test('gateway publishes OpenAPI for only the implemented routes', async () => {
   assert.equal(body.servers[0].url, '/api/v1');
   assert.equal(body.servers[1].url, '/api');
   assert.equal(body.paths['/products'].get.responses['500'].$ref, '#/components/responses/InternalServerError');
+  for (const path of Object.values(body.paths)) {
+    assert.deepEqual(path.parameters, [{ $ref: '#/components/parameters/RequestId' }]);
+  }
+  assert.equal(body.components.parameters.RequestId.name, 'X-Request-Id');
+  assert.match(body.components.parameters.RequestId.schema.pattern, /-4\[0-9a-fA-F\]/);
 });
 
 test('Swagger UI is served by the same-origin gateway', async () => {

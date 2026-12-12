@@ -4,7 +4,7 @@ This is an append-only work log for implementation and delivery-document changes
 
 ## 2026-12-11 — Restrict caller request IDs to UUID v4 (TODO-0019 in progress)
 
-- Correlation IDs now preserve caller input only when it matches UUID v4 syntax; arbitrary strings, phone-number-shaped values, and other UUID versions are replaced with a server-generated UUID v4 before they enter response headers or structured logs. Updated API/security docs and added regression cases. Verification remains deferred.
+- Correlation IDs now preserve caller input only when it matches UUID v4 syntax; arbitrary strings, phone-number-shaped values, and other UUID versions are replaced with a server-generated UUID v4 before they enter response headers or structured logs. Updated API/security docs and OpenAPI parameter/schema definitions across every implemented route; added regression cases. Verification remains deferred.
 
 ## 2026-12-11 — Consolidate implemented API validation and retry boundaries (TODO-0111 in progress)
 
