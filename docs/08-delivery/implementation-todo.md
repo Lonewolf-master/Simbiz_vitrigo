@@ -51,7 +51,7 @@ The repository currently contains a **prototype**, not a completed pilot platfor
 
 - Vite + React frontend and Node.js + Express backend are separated into `frontend/` and `backend/`; Vite proxies relative `/api/v1` requests to the Express modular-monolith gateway. `/api` remains a compatibility alias.
 - The discovery UI reads eight synthetic listings from PostgreSQL-backed public product/store/category routes, including filtering, sorting, pagination, product detail, variants/media metadata, and availability. Swagger UI and OpenAPI document only implemented routes.
-- Likes and saved items remain browser-local demo state. Authentication, vendor onboarding and write APIs, real contact destinations, authorized media upload, moderation administration, and production deployment are not connected.
+- Likes and saved items remain browser-local demo state. A responsive vendor-portal interface preview covers account entry and vendor-facing workspace areas, but authentication, vendor onboarding state handling and write APIs, real contact destinations, authorized media upload, moderation administration, and production deployment remain unimplemented. Portal edits are session-only; inquiries, vendor analytics, verification intake, support, and product publishing are not connected. TODO-0035–0040 remain open; this UI is not acceptance evidence.
 - Sample vendors, ratings, stock descriptions, and images are illustrative. They must not be represented as actual verified businesses or real inventory.
 
 Treat this as a starting slice only. Complete the relevant TODOs below before claiming any production capability.

@@ -2,6 +2,76 @@
 
 This is an append-only work log for implementation and delivery-document changes. It helps a later agent resume without assuming that uncommitted work was merged. The canonical task list is [`implementation-todo.md`](implementation-todo.md); current setup instructions and required reading order are in [`README.md`](README.md).
 
+## 2026-12-11 — Align vendor controls with touch-target guidance (TODO-0038 interface evidence only)
+
+- Raised primary/secondary buttons, form controls, navigation items, dismiss/edit/remove actions, and language selectors to at least 44px touch height where applicable; retained scrollable mobile navigation for all workspace sections.
+- **TODO status:** accessibility/UI evidence only; TODO-0038 and team acceptance remain open.
+- **Validation:** no tests or build were run. Diff/whitespace checks follow this entry.
+- **Working tree/PR:** uncommitted/unpushed on the active branch; PR #11 remains open.
+- **Next starting task:** `TODO-0038` — continue responsive vendor-workspace improvements without treating preview controls as production services.
+
+## 2026-12-11 — Add local product-draft filtering (TODO-0038 interface evidence only)
+
+- Added session-draft search across name/category/description and an availability filter, plus a recoverable no-match state and clear-filters action. New/edited drafts clear stale filters so the saved session draft remains visible.
+- Improved the public sample table's accessible name and column-header semantics; sample rows remain read-only and explicitly not vendor-owned.
+- **TODO status:** TODO-0038 remains open. Draft filtering is local preview behavior, not authenticated product management.
+- **Validation:** no tests or build were run; diff/whitespace checks are recorded following the edits.
+- **Working tree/PR:** updates remain uncommitted/unpushed on the active branch; PR #11 remains open.
+- **Next starting task:** `TODO-0038` — continue the dashboard's documented product and store workflows without implying persistence or ownership.
+
+## 2026-12-11 — Align dashboard metric cards with vendor UX (TODO-0038 interface evidence only)
+
+- Replaced the sample-catalogue count and placeholder trust/follower cards with the documented vendor metrics: product views, contact clicks, inquiries, and vendor-reported sales. Every value remains an em dash with a clear unavailable reason; public sample data is not attributed to a vendor.
+- **TODO status:** TODO-0038 remains open. No vendor-scoped analytics or outcome-reporting capability was added.
+- **Validation:** no tests or build were run; diff/whitespace checks follow this entry.
+- **Working tree/PR:** current edits are uncommitted/unpushed on the active branch; PR #11 remains open.
+- **Next starting task:** `TODO-0038` — continue the vendor dashboard preview against `ux-ui.md`, retaining clear data-ownership and product-scope boundaries.
+
+## 2026-12-11 — Add vendor media-library boundary (TODO-0038 interface evidence only)
+
+- Added a media-library navigation/page that clearly separates shared public sample images from vendor-owned media and states that upload, processing, ownership, moderation, and deletion are not connected.
+- Updated the root README's vendor-portal inventory. No file picker, upload API, or vendor media record was introduced.
+- **TODO status:** TODO-0038 remains open; this page is explanatory UI only and does not meet dashboard or media acceptance criteria.
+- **Validation:** no tests or build were run. `git diff --check` and whitespace scans are recorded after this edit.
+- **Working tree/PR:** changes remain uncommitted/unpushed on the active branch; PR #11 is open.
+- **Next starting task:** `TODO-0038` — keep filling the documented private-dashboard preview while maintaining strict vendor-data ownership boundaries.
+
+## 2026-12-11 — Continue vendor workspace interactions (TODO-0038 interface evidence only)
+
+- Added editable session-only product drafts and preview reset controls; all changes stay in component memory and are not sent to the API or persisted.
+- Improved status/error announcements, keyboard focus visibility, and small-text readability. The dashboard still displays empty moderation/activity states rather than fabricated vendor events.
+- **TODO status:** TODO-0038 remains open. No authenticated vendor data, product publishing, moderation, contact routing, or live analytics is implemented.
+- **Validation:** no tests or build were run. `git diff --check` and source whitespace scans were run after edits.
+- **Working tree/PR:** current branch changes remain uncommitted/unpushed; PR #11 remains open.
+- **Next starting task:** `TODO-0038` — continue the documented private-dashboard preview without inventing policy or exposing sample data as vendor-owned.
+
+## 2026-12-11 — Continue dashboard usability and accessibility (TODO-0038 interface evidence only)
+
+- Added a clear empty moderation/listing-review status instead of fabricated activity, live announcements for sample-catalogue loading/errors, retry behavior, keyboard focus visibility, and larger portal text sizing.
+- Local product drafts can now be created, edited and removed with session-only announcements. These actions do not create vendor records, publish products or send moderation requests.
+- **TODO status:** TODO-0038 remains open; the current dashboard is still a non-authenticated preview without private vendor data, review services, or acceptance evidence.
+- **Validation:** no tests or build were run. `git diff --check` and an untracked-file whitespace scan are recorded after these edits.
+- **Working tree/PR:** changes remain uncommitted/unpushed on the active branch; PR #11 remains open.
+- **Next starting task:** `TODO-0038` — continue aligning dashboard sections with documented vendor workflows, keeping private/account and non-transaction boundaries explicit.
+
+## 2026-12-11 — Continue vendor store and product previews (TODO-0036/0038 interface evidence only)
+
+- Expanded the store editor with session-only profile fields and explicit status tiles for public URL, private preview visibility, unavailable branding uploads, and the absence of a store record. The existing sub-store release decision remains open.
+- Added a non-fabricated recent-activity empty state and local product-draft editing/removal, with public sample listings kept read-only. Product media upload and publication remain unavailable; currency and field-length policies are not guessed.
+- **TODO status:** TODO-0036 and TODO-0038 remain open; this frontend preview does not implement the backed store/product workflows or meet acceptance evidence.
+- **Validation:** no tests or build were run, per the standing instruction. Source whitespace and tracked-diff checks are recorded after the edits below.
+- **Working tree/PR:** work remains uncommitted/unpushed on the active branch; PR #11 is open.
+- **Next starting task:** `TODO-0038` — continue aligning dashboard areas to the written vendor UX while preserving private-data and unsupported-service boundaries.
+
+## 2026-12-11 — Vendor portal interface preview (TODO-0035–0040 remain open)
+
+- Added a responsive vendor-facing interface preview with sign-in/create-account forms, an explicitly unavailable onboarding information page, session-only storefront/product editing, public sample catalogue reads, overview, analytics, inquiries, feedback, verification, settings, marketing, and help areas. Added `/vendor/sign-in` and `/vendor/create-account` entry paths and synchronized the portal language with discovery.
+- Updated the root README to state the interface/backend boundary. No account, vendor, inquiry, analytics, verification-intake, support, publishing, or media-upload API was added; no order/checkout/delivery workflow was introduced. Verification remains a non-submittable explanatory screen; business verification and training certification remain independent.
+- **TODO status:** interface work is exploratory evidence only. TODO-0035–0040, policy/release decision gates, frontend acceptance, and broad documentation reconciliation remain open.
+- **Validation:** no tests or build were run, per the standing instruction to defer verification until the finished product. `git diff --check` was run for tracked changes only; new untracked portal files have not had full verification.
+- **Working tree/PR:** changes are uncommitted and unpushed on the current branch; existing PR #11 remains open and these edits are not in it yet.
+- **Next starting task:** `TODO-0036` — continue refining the store-profile preview against the documented profile fields and visual references, while keeping the task unchecked until the backed store workflow and required decisions/acceptance exist.
+
 ## 2026-12-11 — Separate business verification from training certification in capability docs
 
 - Corrected role inheritance, onboarding transitions, data examples, expiry consequences, and training-badge language to follow confirmed `DEC-0007`: the statuses are independent and neither is evidence for the other. Marked remaining evidence, benefits, deadlines, and targets as proposals requiring approval; open gates remain open.

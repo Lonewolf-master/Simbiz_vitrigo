@@ -21,7 +21,7 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 |---|---|
 | Date | 2026-12-11 (UTC) |
 | Branch | `arena/2ac0221c-simbiz-vitrigo` (active) |
-| Latest committed implementation | `9add75f` — Merge PR #9, including the latest governance and implementation updates |
+| Latest committed implementation | `7e11b56` — Serialize concurrent database migration runners |
 | PR #3 | Merged into `main` |
 | PR #4 | Merged into `main`; frontend acceptance checkboxes remain open until the designated team tester reports test results |
 | PR #5 | Merged into `main` — PostgreSQL/Docker/seed follow-on |
@@ -29,8 +29,8 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 | PR #7 | Merged into `main`; MVC and price-filter update |
 | PR #8 | Merged into `main`; API, schema, CI, and operations follow-on |
 | PR #9 | Merged into `main`; decision-register and pilot-measures follow-on |
-| Current PR | None; this active branch is synced to `main` |
-| Local worktree | Latest pushed head is `9add75f`. Reconciliation edits to the backlog, decision register, root CHANGELOG, and handoff are uncommitted. Docker is unavailable in this sandbox; PGlite preview/test data is ephemeral. |
+| Current PR | [PR #11](https://github.com/Lonewolf-master/Simbiz_vitrigo/pull/11) is open against `main`; PR #10 is merged |
+| Local worktree | Latest committed/pushed head is `7e11b56`. Vendor-portal UI, README boundary, TODO checkpoint, changelog, and handoff updates are currently uncommitted. Do not treat them as merged or accepted. Docker is unavailable in this sandbox; PGlite preview/test data is ephemeral. |
 
 ### Prototype already present
 
@@ -39,7 +39,7 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 - `docker-compose.yml` defines frontend, backend, and PostgreSQL 16 services. `.env.example` and `backend/.env.example` contain local placeholders; actual `.env` files are gitignored.
 - Eight synthetic catalogue products, six categories, and disabled demo identities/vendors/stores are seeded by the local development setup. Public catalogue reads are database-backed and include pagination, sorting, price/availability/category-attribute filters, product details, and store search.
 - Cloudinary SDK configuration and backend-only credential slots are present. Signed image uploads are not implemented; existing third-party sample photos are not copied to Cloudinary.
-- Likes/saves remain local preview state. Authentication, vendor onboarding, authorization, product/media CRUD, real vendor contact, analytics pipelines, and admin moderation remain unimplemented.
+- Likes/saves remain local preview state. A responsive vendor-portal interface preview now covers account entry and the documented workspace areas, but it is not connected to authentication or vendor APIs; edits are session-only and inquiries, analytics, verification intake, and support are unavailable. Authentication, vendor onboarding state handling, authorization, product/media CRUD, real vendor contact, analytics pipelines, and admin moderation remain unimplemented.
 - Product/store data and ratings in the prototype are illustrative and must never be represented as verified businesses, real inventory, or confirmed sales.
 
 **Do not mark an implementation TODO complete merely because a UI or sample API exists.** Close a TODO only when its full acceptance evidence is met, tests pass, required documentation is updated, and the relevant authority-approved behavior is implemented.
@@ -50,7 +50,7 @@ Do not rely on this README or changelog instead of the SRS, decision log, canoni
 - Implementation status was reconciled against code and decisions: TODO-0008–0010 remain complete based on DEC-0017–0019; TODO-0048–0056, TODO-0058–0063 were reopened because their full scopes, approval gates, or acceptance evidence are not present. Checklist completion does not follow from a merged PR alone.
 - `TODO-0121`–`TODO-0130` cover the discovery/PWA frontend slice from merged PR #4; leave their completion checkboxes open until acceptance by the designated team tester is recorded. `TODO-0131`–`TODO-0134` cover the PostgreSQL/Docker/Cloudinary demo catalogue in merged PR #5; implementation merge does not replace the required acceptance. The new API gateway/pilot schema follow-on also remains unaccepted and must not close broader production parent TODOs.
 - TODO-0005 remains open by explicit direction (sub-store pilot placement unresolved). TODO-0006 is accepted as a provisional pilot-measures baseline; TODO-0007 is partially resolved (English and French at launch) but translation ownership, user-generated text handling, fallback, and implementation remain open. DEC-0017–0019 resolve TODO-0008–0010. TODO-0001 source inventory is drafted and awaiting document-viewer review; TODO-0002–0004 remain open. Do not silently skip or close those governance tasks.
-- Create the requested PR only after all ten active tasks have working frontend behavior and the user has received one browser-preview test per task.
+- Continue work on the current branch and PR #11; do not create a second PR for the same branch. Portal UI changes remain uncommitted and must not be represented as frontend acceptance or task completion.
 - The plan records known blockers, including the SRS/documentation open-decision numbering mismatch and the pilot timing conflict for sub-stores. Documentation targets once marked Planned are now present, but related review/traceability tasks remain open.
 - Work not dependent on an open decision may continue, consistent with `AGENTS.md` and `master.prompt.md`.
 

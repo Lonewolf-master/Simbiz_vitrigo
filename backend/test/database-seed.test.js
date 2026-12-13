@@ -100,14 +100,14 @@ test('discovery queries enforce category and availability filters with parameter
   assert.equal(keywordSearch.total, 1);
   assert.equal(keywordSearch.data[0].id, '1');
   assert.equal(keywordSearch.data[0].image_alt_text, 'Handwoven raffia market tote');
-  const products = await repository.list({ query: 'headphones', category: 'Electronics', minPrice: 1000, maxPrice: 30000, availability: 'in_stock', sort: 'price_asc', attributeKey: 'brand', attributeValue: 'Sony', limit: 10, offset: 0 });
+  const products = await repository.list({ query: 'headphones', category: 'Electronics', minPrice: 1000, maxPrice: 40000, availability: 'in_stock', sort: 'price_asc', attributeKey: 'brand', attributeValue: 'SoundCore', limit: 10, offset: 0 });
   assert.equal(products.total, 1);
-  assert.equal(products.data[0].id, '1');
+  assert.equal(products.data[0].id, '2');
 
   const priceRange = await repository.list({ query: '', category: '', minPrice: 5000, maxPrice: 10000, availability: null, sort: 'recommended', attributeKey: null, attributeValue: null, limit: 10, offset: 0 });
   assert.deepEqual(
     priceRange.data.map(({ id }) => id),
-    ['1', '4', '6'],
+    ['5', '8'],
   );
   assert.equal(
     (await repository.findById('2')).name,
@@ -157,7 +157,7 @@ test('category hierarchy exposes active direct children and rejects cycles', asy
     assert.deepEqual(parent.subcategories, [{ slug: 'fashion', name: 'Fashion' }]);
     await assert.rejects(
       database.query("UPDATE categories SET parent_category_id = id WHERE slug = 'electronics'"),
-      /categories_parent_not_self/,
+      /categories_parent_not_self|cannot contain a cycle/,
     );
     await assert.rejects(
       database.query(`

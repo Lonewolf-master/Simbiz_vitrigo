@@ -12,6 +12,7 @@ import { readSavedLanguage, translate, writeSavedLanguage } from './utils/langua
 import { createProductUrl, createStoreUrl, parseProductIdFromUrl, parseStoreSlugFromUrl, sharePublicUrl } from './utils/public-links.js';
 import { getFilterableCategoryAttributes, serializeAttributeFilter, slugifyCategory } from './utils/category-filter.js';
 import { getApiErrorMessage } from './utils/api-errors.js';
+import { VendorPortal } from './vendor-portal.jsx';
 
 const API_BASE = '/api/v1';
 const LanguageContext = createContext(null);
@@ -28,6 +29,11 @@ function LanguageProvider({ children }) {
     writeSavedLanguage(language, { setItem: (key, value) => window.localStorage.setItem(key, value) });
     document.documentElement.lang = language;
   }, [language]);
+  useEffect(() => {
+    const syncLanguage = (event) => setLanguage(event.detail === 'fr' ? 'fr' : 'en');
+    window.addEventListener('simbiz-language-change', syncLanguage);
+    return () => window.removeEventListener('simbiz-language-change', syncLanguage);
+  }, []);
   const t = (sourceText) => translate(language, sourceText);
   return <LanguageContext.Provider value={{ language, setLanguage, t }}>{children}</LanguageContext.Provider>;
 }
@@ -203,13 +209,6 @@ function PaginationControls({ meta, onPage }) {
   </nav>;
 }
 
-function VendorModal({ onClose }) {
-  const { t } = useLanguage();
-  const dialogRef = useRef(null);
-  useDialogKeyboard(onClose, dialogRef);
-  return <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section ref={dialogRef} className="small-modal" role="dialog" aria-modal="true" aria-label={t('Vendor access')} tabIndex={-1}><button className="modal-close" onClick={onClose} aria-label={t('Close')}><X size={20}/></button><div className="modal-symbol"><Store size={24}/></div><p className="section-kicker">{t('SELL WITH SIMBIZ')}</p><h2>{t('Bring your good things')}<br/>{t('to the neighbourhood.')}</h2><p className="small-modal-desc">{t('Vendor onboarding is part of the next build milestone. This preview uses sample listings and isn’t connected to accounts yet.')}</p><div className="notice-box"><Sparkles size={17}/><span>{t('Join the pilot waitlist and we’ll let you know when vendor setup opens.')}</span></div><label className="email-label" htmlFor="vendor-email">{t('Email address')}</label><div className="email-row"><input id="vendor-email" type="email" placeholder="you@example.com"/><button onClick={onClose}>{t('Notify me')} <ArrowRight size={15}/></button></div><small className="demo-footnote">{t('Demo only — your email won’t be sent or stored.')}</small></section></div>;
-}
-
 function App() {
   const { language, t } = useLanguage();
   const [query, setQuery] = useState('');
@@ -259,7 +258,7 @@ function App() {
     window.history.pushState({ storeSlug }, '', createStoreUrl(storeSlug, window.location.href));
   }
   const [selectedStoreSlug, setSelectedStoreSlug] = useState(() => parseProductIdFromUrl(window.location.href) ? null : parseStoreSlugFromUrl(window.location.href));
-  const [vendorOpen, setVendorOpen] = useState(false);
+  const [vendorPortalActive, setVendorPortalActive] = useState(() => window.location.pathname.startsWith('/vendor'));
   const [toast, setToast] = useState('');
   const [sortOpen, setSortOpen] = useState(false);
   const [sort, setSort] = useState('Recommended');
@@ -357,6 +356,12 @@ function App() {
       setUpdateAvailable(false);
     }
   }
+
+  useEffect(() => {
+    const syncPortalFromUrl = () => setVendorPortalActive(window.location.pathname.startsWith('/vendor'));
+    window.addEventListener('popstate', syncPortalFromUrl);
+    return () => window.removeEventListener('popstate', syncPortalFromUrl);
+  }, []);
 
   useEffect(() => {
     const syncProductFromUrl = () => {
@@ -497,6 +502,20 @@ function App() {
     return results;
   }, [products, category, query, feed, saved, sort, minPrice, maxPrice, availability]);
 
+  function openVendorPortal() {
+    if (!window.location.pathname.startsWith('/vendor')) {
+      window.history.pushState({ vendorPortal: true }, '', '/vendor/sign-in');
+    }
+    setVendorPortalActive(true);
+  }
+
+  function closeVendorPortal() {
+    if (window.location.pathname.startsWith('/vendor')) {
+      window.history.replaceState({}, '', '/');
+    }
+    setVendorPortalActive(false);
+  }
+
   function showToast(message) { setToast(message); window.clearTimeout(showToast.timer); showToast.timer = window.setTimeout(() => setToast(''), 3000); }
   function openProduct(product) {
     setSelectedProduct(product);
@@ -535,10 +554,12 @@ function App() {
   }
   function contactVendor(product) { closeProduct(); showToast(`${product.store}: ${t('Contact details will be available when vendor accounts are connected.')}`); }
 
+  if (vendorPortalActive) return <VendorPortal onBack={closeVendorPortal} initialMode={window.location.pathname.includes('create-account') ? 'create' : 'signin'} />;
+
   return <div className="app-shell">
-    <Sidebar active={feed} setActive={(next) => { setFeed(next); if (next === 'Explore') setCategory('All goods'); }} onVendor={() => setVendorOpen(true)} savedCount={saved.length} />
+    <Sidebar active={feed} setActive={(next) => { setFeed(next); if (next === 'Explore') setCategory('All goods'); }} onVendor={() => openVendorPortal()} savedCount={saved.length} />
     <main className="main-area">
-      <Header query={query} setQuery={setQuery} onVendor={() => setVendorOpen(true)} onInstall={installPrompt ? installApp : null} searchInputRef={searchInputRef} />
+      <Header query={query} setQuery={setQuery} onVendor={() => openVendorPortal()} onInstall={installPrompt ? installApp : null} searchInputRef={searchInputRef} />
       <div className="content-wrap">
         {!isOnline && <div className="offline-banner" role="status"><CircleHelp size={17}/><span>{t('You’re offline. The app shell may be available, but catalogue data needs a connection.')}</span><button onClick={() => setNetworkAttempt((attempt) => attempt + 1)}>{t('Retry')}</button></div>}
         {updateAvailable && <div className="app-update-banner" role="status"><span>{t('A new version is ready. Reload to update the app.')}</span><button type="button" onClick={applyAppUpdate}>{t('Reload to update')}</button></div>}
@@ -553,10 +574,10 @@ function App() {
           {filterableAttributes.length > 0 && <div className="attribute-filter"><label htmlFor="category-attribute-key">{t('Filter by')}</label><select id="category-attribute-key" value={attributeKey} onChange={(event) => { setAttributeKey(event.target.value); setAttributeValue(''); }}><option value="">{t('Any attribute')}</option>{filterableAttributes.map(([key]) => <option key={key} value={key}>{t(attributeLabelMessages[key])}</option>)}</select>{attributeKey && (attributeSchema.properties[attributeKey].type === 'boolean' ? <><label className="visually-hidden" htmlFor="category-attribute-value">{t('Value')}</label><select id="category-attribute-value" value={attributeValue} onChange={(event) => setAttributeValue(event.target.value)}><option value="">{t('Any value')}</option><option value="true">{t('Yes')}</option><option value="false">{t('No')}</option></select></> : <><label className="visually-hidden" htmlFor="category-attribute-value">{t('Value')}</label><input id="category-attribute-value" type={attributeSchema.properties[attributeKey].type === 'integer' ? 'number' : 'text'} min={attributeSchema.properties[attributeKey].minimum} step={attributeSchema.properties[attributeKey].type === 'integer' ? '1' : undefined} maxLength={100} value={attributeValue} onChange={(event) => { if (!event.target.value.includes(':')) setAttributeValue(event.target.value); }} placeholder={t('Value')} /></>)}</div>}
           {apiState === 'loading' ? <div className="empty-state" role="status" aria-live="polite"><div className="loading-mark"/><h3>{t('Finding good things…')}</h3><p>{t('Loading the local catalogue.')}</p></div> : apiState === 'error' ? <div className="empty-state" role="alert"><div className="empty-icon"><CircleHelp size={23}/></div><h3>{t('Catalogue request needs attention')}</h3><p>{getApiErrorMessage(language, apiErrorCode)}</p><button onClick={() => setNetworkAttempt((attempt) => attempt + 1)}>{t('Try again')} <ArrowRight size={15}/></button></div> : visibleProducts.length ? <><div className="product-grid">{visibleProducts.map((product) => <ProductCard key={product.id} product={product} liked={liked.includes(product.id)} saved={saved.includes(product.id)} onLike={() => toggle(setLiked, liked, product.id)} onSave={() => { toggle(setSaved, saved, product.id); showToast(saved.includes(product.id) ? t('Removed from your saved finds.') : t('Saved for later.')); }} onOpen={() => openProduct(product)} />)}</div><PaginationControls meta={productMeta} onPage={setProductPage} /></> : <div className="empty-state" role="status"><div className="empty-icon"><Search size={23}/></div><h3>{t('No finds just yet')}</h3><p>{t('Try another search or explore a different category.')}</p><button onClick={() => {setQuery('');setCategory('All goods');setFeed('For you');setMinPrice('');setMaxPrice('');setAvailability('');setProductPage(1);setPriceDraft({ min: '', max: '' });setPriceError('');}}>{t('Show all goods')} <ArrowRight size={15}/></button></div>}
         </section>
-        <section className="community-banner"><div className="community-mark"><Leaf size={19}/></div><div><span className="section-kicker">{t('A MORE LOCAL WAY TO DISCOVER')}</span><h3>{t('Every good find starts somewhere.')}</h3><p>{t('Get to know the people and small businesses behind the things you love.')}</p></div><button onClick={() => setVendorOpen(true)}>{t('Meet the makers')} <ArrowRight size={16}/></button><span className="banner-leaf leaf-one">✳</span><span className="banner-leaf leaf-two">✳</span></section>
+        <section className="community-banner"><div className="community-mark"><Leaf size={19}/></div><div><span className="section-kicker">{t('A MORE LOCAL WAY TO DISCOVER')}</span><h3>{t('Every good find starts somewhere.')}</h3><p>{t('Get to know the people and small businesses behind the things you love.')}</p></div><button onClick={() => openVendorPortal()}>{t('Meet the makers')} <ArrowRight size={16}/></button><span className="banner-leaf leaf-one">✳</span><span className="banner-leaf leaf-two">✳</span></section>
         <footer className="mobile-footer"><span>© 2026 Simbiz Vitrigo</span><span>{t('Made for local discovery')}</span></footer>
       </div>
-      <nav className="mobile-nav"><button className={feed === 'For you' ? 'active' : ''} onClick={() => setFeed('For you')}><Home size={20}/><span>{t('Home')}</span></button><button className={feed === 'Explore' ? 'active' : ''} onClick={() => setFeed('Explore')}><Compass size={20}/><span>{t('Explore')}</span></button><button className="add-nav" onClick={() => setVendorOpen(true)}><Plus size={21}/></button><button className={feed === 'Saved' ? 'active' : ''} onClick={() => setFeed('Saved')}><Bookmark size={20}/><span>{t('Saved')}</span></button><button onClick={() => setVendorOpen(true)}><div className="nav-avatar">A</div><span>{t('Profile')}</span></button></nav>
+      <nav className="mobile-nav"><button className={feed === 'For you' ? 'active' : ''} onClick={() => setFeed('For you')}><Home size={20}/><span>{t('Home')}</span></button><button className={feed === 'Explore' ? 'active' : ''} onClick={() => setFeed('Explore')}><Compass size={20}/><span>{t('Explore')}</span></button><button className="add-nav" onClick={() => openVendorPortal()}><Plus size={21}/></button><button className={feed === 'Saved' ? 'active' : ''} onClick={() => setFeed('Saved')}><Bookmark size={20}/><span>{t('Saved')}</span></button><button onClick={() => openVendorPortal()}><div className="nav-avatar">A</div><span>{t('Profile')}</span></button></nav>
     </main>
     <ProductModal product={selectedProduct} onClose={closeProduct} onContact={contactVendor} onShare={shareProduct} onStore={(product) => { closeProduct(); openStore(product.store_slug || product.store.toLowerCase().replaceAll(' ', '-')); }} modalRef={productModalRef}/>
     {selectedStoreSlug && <StoreModal
@@ -565,7 +586,7 @@ function App() {
       onProduct={(product) => { closeStore(); openProduct(product); }}
       onShare={shareStore}
     />}
-    {vendorOpen && <VendorModal onClose={() => setVendorOpen(false)}/>}
+
     {toast && <div className="toast" role="status" aria-live="polite"><Check size={16}/>{toast}</div>}
   </div>;
 }
