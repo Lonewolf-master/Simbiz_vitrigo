@@ -3,7 +3,7 @@
   "info": {
     "title": "Simbiz Vitrigo Public API",
     "version": "0.1.0",
-    "description": "Implemented anonymous catalogue and health endpoints exposed through the Express API gateway. Planned domain APIs are intentionally not listed as implemented."
+    "description": "Implemented anonymous catalogue and health endpoints exposed through the Express API gateway. Planned domain APIs are intentionally not listed as implemented. Every response includes an X-Request-Id UUID v4 correlation header; caller-provided values are preserved only when they match UUID v4 syntax."
   },
   "servers": [
     { "url": "/api/v1", "description": "Versioned same-origin API gateway" },
@@ -15,6 +15,7 @@
   ],
   "paths": {
     "/live": {
+      "parameters": [{ "$ref": "#/components/parameters/RequestId" }],
       "get": {
         "tags": ["Health"],
         "summary": "Check that the gateway process is running",
@@ -32,6 +33,7 @@
       }
     },
     "/health": {
+      "parameters": [{ "$ref": "#/components/parameters/RequestId" }],
       "get": {
         "tags": ["Health"],
         "summary": "Check API and database readiness",
@@ -45,6 +47,7 @@
               }
             }
           },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": {
             "description": "Database is unavailable.",
             "content": {
@@ -57,6 +60,7 @@
       }
     },
     "/categories": {
+      "parameters": [{ "$ref": "#/components/parameters/RequestId" }],
       "get": {
         "tags": ["Catalogue"],
         "summary": "List active catalogue categories",
@@ -72,11 +76,13 @@
               }
             }
           },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
     },
     "/categories/{slug}": {
+      "parameters": [{ "$ref": "#/components/parameters/RequestId" }],
       "get": {
         "tags": ["Catalogue"],
         "summary": "Get public category metadata, active subcategories, and attribute schema",
@@ -85,11 +91,13 @@
         "responses": {
           "200": { "description": "Public category metadata and attribute schema.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CategoryResponse" } } } },
           "404": { "$ref": "#/components/responses/CategoryNotFound" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
     },
     "/products": {
+      "parameters": [{ "$ref": "#/components/parameters/RequestId" }],
       "get": {
         "tags": ["Catalogue"],
         "summary": "Search and filter public products",
@@ -182,11 +190,13 @@
             "description": "Query parameters are invalid, or the requested category attribute is not marked filterable.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
           },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
     },
     "/products/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/RequestId" }],
       "get": {
         "tags": ["Catalogue"],
         "summary": "Get a public product by its demo key",
@@ -210,11 +220,13 @@
             }
           },
           "404": { "$ref": "#/components/responses/ProductNotFound" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
     },
     "/stores": {
+      "parameters": [{ "$ref": "#/components/parameters/RequestId" }],
       "get": {
         "tags": ["Catalogue"],
         "summary": "Search public stores",
@@ -227,11 +239,13 @@
         "responses": {
           "200": { "description": "Paginated public stores.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StoreListResponse" } } } },
           "400": { "$ref": "#/components/responses/InvalidQuery" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
     },
     "/stores/{slug}": {
+      "parameters": [{ "$ref": "#/components/parameters/RequestId" }],
       "get": {
         "tags": ["Catalogue"],
         "summary": "Get a public store and its published products",
@@ -255,12 +269,22 @@
             }
           },
           "404": { "$ref": "#/components/responses/StoreNotFound" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
           "503": { "$ref": "#/components/responses/ServiceUnavailable" }
         }
       }
     }
   },
   "components": {
+    "parameters": {
+      "RequestId": {
+        "name": "X-Request-Id",
+        "in": "header",
+        "required": false,
+        "description": "Optional caller correlation ID. Only UUID v4 values are preserved; all other values are replaced by a server-generated UUID v4.",
+        "schema": { "type": "string", "format": "uuid", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" }
+      }
+    },
     "schemas": {
       "HealthResponse": {
         "type": "object",
@@ -487,7 +511,7 @@
             "properties": {
               "code": { "type": "string" },
               "message": { "type": "string" },
-              "request_id": { "type": "string", "description": "Correlation identifier, when available." }
+              "request_id": { "type": "string", "format": "uuid", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$", "description": "UUID v4 correlation identifier matching the X-Request-Id response header." }
             }
           }
         }
@@ -522,6 +546,10 @@
             }
           }
         },
+      "InternalServerError": {
+        "description": "Unexpected application failure; the response contains only safe public error details.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
       "ServiceUnavailable": {
         "description": "The catalogue service is temporarily unavailable.",
         "content": {

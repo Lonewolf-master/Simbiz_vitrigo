@@ -6,8 +6,12 @@ import { categoryAttributeSchemas, demoProducts, slugify } from '../src/demo/cat
 let server;
 let baseUrl;
 
+const recordedProductViews = [];
+let recordedStoreViews = 0;
 const repository = {
   async health() { return true; },
+  async recordProductDetailView(attributes) { recordedProductViews.push(attributes); },
+  async recordStoreDetailView() { recordedStoreViews += 1; },
   async categories() { return ['All goods', ...new Set(demoProducts.map(({ category }) => category))]; },
   async findCategoryBySlug(slug) {
     const product = demoProducts.find(({ category }) => slugify(category) === slug);
@@ -76,10 +80,11 @@ test('health reports the API and configured data source are ready', async () => 
   assert.equal(response.status, 200);
   assert.equal(body.status, 'ok');
   assert.equal(body.mode, 'postgresql');
-  assert.match(response.headers.get('x-request-id'), /^[A-Za-z0-9._:-]{1,100}$/);
+  assert.match(response.headers.get('x-request-id'), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(response.headers.get('x-frame-options'), 'DENY');
   assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+  assert.equal(response.headers.get('cache-control'), 'no-store');
 });
 
 test('liveness reports a running gateway without requiring the database', async () => {
@@ -99,12 +104,24 @@ test('versioned gateway alias serves the same public health and catalogue routes
   assert.equal(products.body.data.length, 1);
 });
 
-test('preserves a safe caller request ID for correlation', async () => {
+test('preserves only UUID v4 caller request IDs for correlation', async () => {
+  const requestId = '11111111-1111-4111-8111-111111111111';
   const response = await fetch(`${baseUrl}/api/health`, {
-    headers: { 'X-Request-Id': 'team-test-001' },
+    headers: { 'X-Request-Id': requestId },
   });
   assert.equal(response.status, 200);
-  assert.equal(response.headers.get('x-request-id'), 'team-test-001');
+  assert.equal(response.headers.get('x-request-id'), requestId);
+});
+
+test('replaces request IDs that are not UUID v4 values', async () => {
+  for (const unsafeId of ['+237699123456', '11111111-1111-1111-8111-111111111111']) {
+    const response = await fetch(`${baseUrl}/api/health`, {
+      headers: { 'X-Request-Id': unsafeId },
+    });
+    assert.equal(response.status, 200);
+    assert.notEqual(response.headers.get('x-request-id'), unsafeId);
+    assert.match(response.headers.get('x-request-id'), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  }
 });
 
 test('categories are derived from the catalogue repository', async () => {
@@ -147,12 +164,28 @@ test('product details include category-specific demo attributes', async () => {
   assert.equal(body.data.media[0].is_primary, true);
 });
 
+test('public product detail emits only category-level view metrics asynchronously', async () => {
+  recordedProductViews.length = 0;
+  const { response } = await get('/api/products/2');
+  assert.equal(response.status, 200);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(recordedProductViews, [{ category: 'Electronics' }]);
+});
+
 test('public store detail returns the store and published products', async () => {
   const { response, body } = await get('/api/stores/mboa-woven');
   assert.equal(response.status, 200);
   assert.equal(body.data.slug, 'mboa-woven');
   assert.equal(body.data.products.length, 1);
   assert.equal(body.data.products[0].id, '1');
+});
+
+test('public store detail emits an anonymous aggregate view metric', async () => {
+  recordedStoreViews = 0;
+  const { response } = await get('/api/stores/mboa-woven');
+  assert.equal(response.status, 200);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(recordedStoreViews, 1);
 });
 
 test('public store search returns paginated matching stores', async () => {
@@ -275,6 +308,12 @@ test('gateway publishes OpenAPI for only the implemented routes', async () => {
   assert.deepEqual(Object.keys(body.paths).sort(), ['/categories', '/categories/{slug}', '/health', '/live', '/products', '/products/{id}', '/stores', '/stores/{slug}']);
   assert.equal(body.servers[0].url, '/api/v1');
   assert.equal(body.servers[1].url, '/api');
+  assert.equal(body.paths['/products'].get.responses['500'].$ref, '#/components/responses/InternalServerError');
+  for (const path of Object.values(body.paths)) {
+    assert.deepEqual(path.parameters, [{ $ref: '#/components/parameters/RequestId' }]);
+  }
+  assert.equal(body.components.parameters.RequestId.name, 'X-Request-Id');
+  assert.match(body.components.parameters.RequestId.schema.pattern, /-4\[0-9a-fA-F\]/);
 });
 
 test('Swagger UI is served by the same-origin gateway', async () => {
@@ -295,6 +334,38 @@ test('malformed JSON receives a safe client error with request correlation', asy
   assert.equal(body.error.code, 'INVALID_JSON');
   assert.equal(body.error.request_id, response.headers.get('x-request-id'));
   assert.doesNotMatch(JSON.stringify(body), /incomplete|Unexpected end/);
+});
+
+test('unexpected backend errors return generic 500 responses without internal details', async () => {
+  const failingApp = createApp({ ...repository, async categories() { throw new Error('private database host detail'); } });
+  const failingServer = failingApp.listen(0, '127.0.0.1');
+  await new Promise((resolve) => failingServer.once('listening', resolve));
+  try {
+    const response = await fetch(`http://127.0.0.1:${failingServer.address().port}/api/categories`);
+    const body = await response.json();
+    assert.equal(response.status, 500);
+    assert.equal(body.error.code, 'INTERNAL_SERVER_ERROR');
+    assert.equal(body.error.request_id, response.headers.get('x-request-id'));
+    assert.doesNotMatch(JSON.stringify(body), /private database host detail/);
+  } finally {
+    await new Promise((resolve, reject) => failingServer.close((error) => error ? reject(error) : resolve()));
+  }
+});
+
+test('transient database connection failures return retryable 503 responses', async () => {
+  const failure = Object.assign(new Error('private connection detail'), { code: 'ECONNREFUSED' });
+  const failingApp = createApp({ ...repository, async categories() { throw failure; } });
+  const failingServer = failingApp.listen(0, '127.0.0.1');
+  await new Promise((resolve) => failingServer.once('listening', resolve));
+  try {
+    const response = await fetch(`http://127.0.0.1:${failingServer.address().port}/api/categories`);
+    const body = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(body.error.code, 'SERVICE_UNAVAILABLE');
+    assert.doesNotMatch(JSON.stringify(body), /private connection detail/);
+  } finally {
+    await new Promise((resolve, reject) => failingServer.close((error) => error ? reject(error) : resolve()));
+  }
 });
 
 test('unknown gateway routes return a JSON not-found response', async () => {

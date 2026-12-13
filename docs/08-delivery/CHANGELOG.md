@@ -2,13 +2,159 @@
 
 This is an append-only work log for implementation and delivery-document changes. It helps a later agent resume without assuming that uncommitted work was merged. The canonical task list is [`implementation-todo.md`](implementation-todo.md); current setup instructions and required reading order are in [`README.md`](README.md).
 
+## 2026-12-11 — Align vendor controls with touch-target guidance (TODO-0038 interface evidence only)
+
+- Raised primary/secondary buttons, form controls, navigation items, dismiss/edit/remove actions, and language selectors to at least 44px touch height where applicable; retained scrollable mobile navigation for all workspace sections.
+- **TODO status:** accessibility/UI evidence only; TODO-0038 and team acceptance remain open.
+- **Validation:** no tests or build were run. Diff/whitespace checks follow this entry.
+- **Working tree/PR:** uncommitted/unpushed on the active branch; PR #11 remains open.
+- **Next starting task:** `TODO-0038` — continue responsive vendor-workspace improvements without treating preview controls as production services.
+
+## 2026-12-11 — Add local product-draft filtering (TODO-0038 interface evidence only)
+
+- Added session-draft search across name/category/description and an availability filter, plus a recoverable no-match state and clear-filters action. New/edited drafts clear stale filters so the saved session draft remains visible.
+- Improved the public sample table's accessible name and column-header semantics; sample rows remain read-only and explicitly not vendor-owned.
+- **TODO status:** TODO-0038 remains open. Draft filtering is local preview behavior, not authenticated product management.
+- **Validation:** no tests or build were run; diff/whitespace checks are recorded following the edits.
+- **Working tree/PR:** updates remain uncommitted/unpushed on the active branch; PR #11 remains open.
+- **Next starting task:** `TODO-0038` — continue the dashboard's documented product and store workflows without implying persistence or ownership.
+
+## 2026-12-11 — Align dashboard metric cards with vendor UX (TODO-0038 interface evidence only)
+
+- Replaced the sample-catalogue count and placeholder trust/follower cards with the documented vendor metrics: product views, contact clicks, inquiries, and vendor-reported sales. Every value remains an em dash with a clear unavailable reason; public sample data is not attributed to a vendor.
+- **TODO status:** TODO-0038 remains open. No vendor-scoped analytics or outcome-reporting capability was added.
+- **Validation:** no tests or build were run; diff/whitespace checks follow this entry.
+- **Working tree/PR:** current edits are uncommitted/unpushed on the active branch; PR #11 remains open.
+- **Next starting task:** `TODO-0038` — continue the vendor dashboard preview against `ux-ui.md`, retaining clear data-ownership and product-scope boundaries.
+
+## 2026-12-11 — Add vendor media-library boundary (TODO-0038 interface evidence only)
+
+- Added a media-library navigation/page that clearly separates shared public sample images from vendor-owned media and states that upload, processing, ownership, moderation, and deletion are not connected.
+- Updated the root README's vendor-portal inventory. No file picker, upload API, or vendor media record was introduced.
+- **TODO status:** TODO-0038 remains open; this page is explanatory UI only and does not meet dashboard or media acceptance criteria.
+- **Validation:** no tests or build were run. `git diff --check` and whitespace scans are recorded after this edit.
+- **Working tree/PR:** changes remain uncommitted/unpushed on the active branch; PR #11 is open.
+- **Next starting task:** `TODO-0038` — keep filling the documented private-dashboard preview while maintaining strict vendor-data ownership boundaries.
+
+## 2026-12-11 — Continue vendor workspace interactions (TODO-0038 interface evidence only)
+
+- Added editable session-only product drafts and preview reset controls; all changes stay in component memory and are not sent to the API or persisted.
+- Improved status/error announcements, keyboard focus visibility, and small-text readability. The dashboard still displays empty moderation/activity states rather than fabricated vendor events.
+- **TODO status:** TODO-0038 remains open. No authenticated vendor data, product publishing, moderation, contact routing, or live analytics is implemented.
+- **Validation:** no tests or build were run. `git diff --check` and source whitespace scans were run after edits.
+- **Working tree/PR:** current branch changes remain uncommitted/unpushed; PR #11 remains open.
+- **Next starting task:** `TODO-0038` — continue the documented private-dashboard preview without inventing policy or exposing sample data as vendor-owned.
+
+## 2026-12-11 — Continue dashboard usability and accessibility (TODO-0038 interface evidence only)
+
+- Added a clear empty moderation/listing-review status instead of fabricated activity, live announcements for sample-catalogue loading/errors, retry behavior, keyboard focus visibility, and larger portal text sizing.
+- Local product drafts can now be created, edited and removed with session-only announcements. These actions do not create vendor records, publish products or send moderation requests.
+- **TODO status:** TODO-0038 remains open; the current dashboard is still a non-authenticated preview without private vendor data, review services, or acceptance evidence.
+- **Validation:** no tests or build were run. `git diff --check` and an untracked-file whitespace scan are recorded after these edits.
+- **Working tree/PR:** changes remain uncommitted/unpushed on the active branch; PR #11 remains open.
+- **Next starting task:** `TODO-0038` — continue aligning dashboard sections with documented vendor workflows, keeping private/account and non-transaction boundaries explicit.
+
+## 2026-12-11 — Continue vendor store and product previews (TODO-0036/0038 interface evidence only)
+
+- Expanded the store editor with session-only profile fields and explicit status tiles for public URL, private preview visibility, unavailable branding uploads, and the absence of a store record. The existing sub-store release decision remains open.
+- Added a non-fabricated recent-activity empty state and local product-draft editing/removal, with public sample listings kept read-only. Product media upload and publication remain unavailable; currency and field-length policies are not guessed.
+- **TODO status:** TODO-0036 and TODO-0038 remain open; this frontend preview does not implement the backed store/product workflows or meet acceptance evidence.
+- **Validation:** no tests or build were run, per the standing instruction. Source whitespace and tracked-diff checks are recorded after the edits below.
+- **Working tree/PR:** work remains uncommitted/unpushed on the active branch; PR #11 is open.
+- **Next starting task:** `TODO-0038` — continue aligning dashboard areas to the written vendor UX while preserving private-data and unsupported-service boundaries.
+
+## 2026-12-11 — Vendor portal interface preview (TODO-0035–0040 remain open)
+
+- Added a responsive vendor-facing interface preview with sign-in/create-account forms, an explicitly unavailable onboarding information page, session-only storefront/product editing, public sample catalogue reads, overview, analytics, inquiries, feedback, verification, settings, marketing, and help areas. Added `/vendor/sign-in` and `/vendor/create-account` entry paths and synchronized the portal language with discovery.
+- Updated the root README to state the interface/backend boundary. No account, vendor, inquiry, analytics, verification-intake, support, publishing, or media-upload API was added; no order/checkout/delivery workflow was introduced. Verification remains a non-submittable explanatory screen; business verification and training certification remain independent.
+- **TODO status:** interface work is exploratory evidence only. TODO-0035–0040, policy/release decision gates, frontend acceptance, and broad documentation reconciliation remain open.
+- **Validation:** no tests or build were run, per the standing instruction to defer verification until the finished product. `git diff --check` was run for tracked changes only; new untracked portal files have not had full verification.
+- **Working tree/PR:** changes are uncommitted and unpushed on the current branch; existing PR #11 remains open and these edits are not in it yet.
+- **Next starting task:** `TODO-0036` — continue refining the store-profile preview against the documented profile fields and visual references, while keeping the task unchecked until the backed store workflow and required decisions/acceptance exist.
+
+## 2026-12-11 — Separate business verification from training certification in capability docs
+
+- Corrected role inheritance, onboarding transitions, data examples, expiry consequences, and training-badge language to follow confirmed `DEC-0007`: the statuses are independent and neither is evidence for the other. Marked remaining evidence, benefits, deadlines, and targets as proposals requiring approval; open gates remain open.
+
+## 2026-12-11 — Expand the testing strategy and evidence boundaries (TODO-0112 in progress)
+
+- Documented unit/database/API/E2E/security/privacy/accessibility/PWA/performance/operations verification levels, synthetic-data safeguards, evidence traceability, and unresolved target constraints. Test suites and CI configuration are explicitly not presented as passing evidence; execution remains deferred until implementation scope is complete.
+
+## 2026-12-11 — Serialize concurrent database migration runners (TODO-0022 in progress)
+
+- Migration execution now acquires a PostgreSQL session advisory lock on a dedicated connection, preventing separate runner processes from racing to apply the same filename. The lock is released after success/failure; if cleanup fails, the connection is discarded and safe CLI error handling reports metadata. Added lock lifecycle coverage and updated migration operations guidance; tests remain deferred.
+
+## 2026-12-11 — Require explicit production database configuration (TODO-0114 in progress)
+
+- Production configuration now refuses to start without an explicit `DATABASE_URL` and rejects `ALLOW_DEMO_SEED=true`; the seed flag accepts only literal `true`/`false` values. Local development defaults remain unchanged. Updated operations guidance and added configuration regression cases; verification remains deferred.
+
+## 2026-12-11 — Restrict caller request IDs to UUID v4 (TODO-0019 in progress)
+
+- Correlation IDs now preserve caller input only when it matches UUID v4 syntax; arbitrary strings, phone-number-shaped values, and other UUID versions are replaced with a server-generated UUID v4 before they enter response headers or structured logs. Updated API/security docs and OpenAPI parameter/schema definitions across every implemented route; added regression cases. Verification remains deferred.
+
+## 2026-12-11 — Consolidate implemented API validation and retry boundaries (TODO-0111 in progress)
+
+- The standalone validation/error contract now records current product/store query constraints, duplicate-parameter rejection, category-attribute filter validation, implemented not-found and service-error codes, and the absence of write/idempotency behavior. Kept future authentication and write validation explicitly planned; verification remains deferred.
+
 ## 2026-12-11 — Add baseline API response security headers (TODO-0019/TODO-0034 in progress)
 
 - API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`; added response-header assertions. This does not claim full CSP/edge-security review. Verification remains deferred.
 
+## 2026-12-11 — Redact migration and seed CLI failures (TODO-0022/TODO-0019 in progress)
+
+- Migration and demo-seed command failures now log safe error metadata rather than raw exception messages. Migration failures include a validated migration filename; seed connection/rollback failures and database-pool close failures are separately recorded without exposing internal messages. Runbook guidance updated; verification remains deferred.
+
+## 2026-12-11 — Strictly allow-list structured error codes (TODO-0019 in progress)
+
+- Safe error metadata now includes only five-digit PostgreSQL codes or a fixed set of known Node platform codes; arbitrary `E...` tokens are suppressed. Extended tests cover deceptive code strings and a known listener code. Verification remains deferred.
+
+## 2026-12-11 — Bound HTTP method values in request logs (TODO-0019 in progress)
+
+- Structured request logs now normalize methods to a fixed allow-list (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, `HEAD`, or `OTHER`) instead of echoing arbitrary method tokens. Added unit coverage; verification remains deferred.
+
+## 2026-12-11 — Announce transient action feedback to assistive technology (TODO-0062 in progress)
+
+- Toast feedback for local demo actions and sharing now uses a polite status region so screen readers receive updates without moving focus. This remains a narrow improvement, not a WCAG conformance claim.
+
+## 2026-12-11 — Strengthen dialog focus trapping and restoration (TODO-0062 in progress)
+
+- Store/vendor dialogs now retain a stable close callback, restore focus to the opener on dismissal, and trap Tab navigation even if focus escapes the dialog. Product dialogs also return escaped focus into the modal. This is an accessibility implementation improvement only; assistive-technology review remains deferred.
+
+## 2026-12-11 — Log fatal HTTP listener failures without raw messages (TODO-0019 in progress)
+
+- The API now serializes only allow-listed error metadata for HTTP listener failures, stops accepting connections, drains cleanup, and closes the retention job/database pool on fatal listener errors. Raw messages are not emitted. Verification remains deferred.
+
+## 2026-12-11 — Distinguish internal errors from transient service outages (TODO-0018/TODO-0111 in progress)
+
+- Unexpected application exceptions now return generic `500 INTERNAL_SERVER_ERROR`; known transient database/network failures retain generic `503 SERVICE_UNAVAILABLE`. Parser failures keep their dedicated 400/413/415 codes. OpenAPI now documents 500 responses, and API tests cover safe bodies/correlation for both classes. Verification remains deferred.
+
+## 2026-12-11 — Prevent API response caching by browsers (TODO-0061/TODO-0019 in progress)
+
+- API responses now send `Cache-Control: no-store`, complementing the service-worker API bypass so catalogue visibility changes are not served from stale browser caches. Added header coverage and documented the offline/data-retention boundary; verification remains deferred.
+
+## 2026-12-11 — Aggregate public detail views without visitor identifiers (TODO-0074 in progress)
+
+- Product-detail successes increment daily category aggregates; store-detail successes increment an all-category daily counter. Neither metric stores product/store identifiers, query text, user/session identifiers, or IP addresses, and writes do not delay public responses. Migrations 0010–0012 add detail counters and constrain bucket labels to canonical slugs or safe aggregate buckets. Added database/controller coverage for asynchronous recording and privacy-safe schema; verification remains deferred.
+
+## 2026-12-11 — Support the documented 320px mobile viewport (TODO-0059/TODO-0129 in progress)
+
+- Reduced the mobile body minimum width from 360px to 320px to match the documented responsive range; added a CSS contract test alongside the existing reduced-motion styling. Visual viewport/browser review is deferred.
+
+## 2026-12-11 — Offer user-controlled PWA update activation (TODO-0060 in progress)
+
+- The frontend now detects a waiting service worker and offers an explicit localized reload action; the new worker activates only after the user chooses to update. This avoids surprise reloads during active browsing. Added service-worker contract coverage; browser install/update verification remains deferred.
+
+## 2026-12-11 — Bound PWA static caching and bypass API data (TODO-0060/TODO-0061 in progress)
+
+- Service worker caches only same-origin static destinations, caps runtime asset entries at 80, retains network-first navigation with the shell fallback, and continues to bypass API requests. Cache write failures no longer break an online navigation. Updated PWA docs and asset test assertions; offline/browser verification remains deferred.
+
+## 2026-12-11 — Announce catalogue loading, errors, and empty states accessibly (TODO-0062 in progress)
+
+- Catalogue loading and empty results now expose status semantics; API failures use an alert region. This improves screen-reader feedback during asynchronous search without claiming WCAG conformance. Accessibility testing remains deferred.
+
 ## 2026-12-11 — Improve sort control semantics (TODO-0062 in progress)
 
-- Sort selection is now a labelled control group with native buttons and `aria-pressed` state instead of menu roles without arrow-key navigation. This is a narrow accessibility improvement, not a WCAG conformance claim; review and test evidence remain deferred.
+- Sort selection is now a labelled control group with native buttons and `aria-pressed` state instead of menu roles without arrow-key navigation. Escape dismisses sort/filter popovers and focus returns to the invoking control when they close. This is a narrow accessibility improvement, not a WCAG conformance claim; review and test evidence remain deferred.
 
 ## 2026-12-11 — Surface store-search loading, empty, and retry states (TODO-0048 in progress)
 
@@ -49,7 +195,7 @@ This is an append-only work log for implementation and delivery-document changes
 
 ## 2026-12-11 — Aggregate no-result discovery signals (TODO-0050/TODO-0074 in progress)
 
-- Product-list requests now asynchronously increment daily discovery and no-result counters grouped only by canonical category (`all`/`other` buckets for non-category requests/unknown values). Query text, user IDs, sessions, and IP addresses are never written. Metrics are best-effort and do not block the catalogue response.
+- Product-list requests now asynchronously increment daily discovery and no-result counters grouped only by bounded, validated canonical category slugs (`all`/`other` buckets for non-category requests/unknown values). Query text, user IDs, sessions, and IP addresses are never written. Metrics are best-effort and do not block the catalogue response.
 - Added a versioned table with configurable archive/delete ages (defaults: archive after 2 years, purge after 7 total years) aligned to DEC-0018, plus PGlite-backed tests for archive/purge behavior. Environment values are validated and documented, with config tests for valid and invalid schedules. The backend now runs an independent startup-and-daily retention job, so cleanup is not dependent on new catalogue traffic; safe failure logs and scheduler tests were added. Graceful shutdown stops the scheduler and waits for any in-flight maintenance query before closing PostgreSQL. Verification is deferred until the finished product as directed; tests/migrations have not been run. Dashboards and the remaining analytics event families stay open.
 
 ## 2026-12-11 — Localize stable API errors without exposing backend details (TODO-0007 in progress)

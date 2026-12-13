@@ -11,7 +11,21 @@ const parsePort = (value) => {
   return port;
 };
 
-const parseBoolean = (value) => value === 'true';
+const parseBoolean = (name, value) => {
+  if (value === undefined || value === 'false') return false;
+  if (value === 'true') return true;
+  throw new Error(`${name} must be true or false.`);
+};
+const allowDemoSeed = parseBoolean('ALLOW_DEMO_SEED', process.env.ALLOW_DEMO_SEED);
+const nodeEnv = process.env.NODE_ENV || 'development';
+const configuredDatabaseUrl = process.env.DATABASE_URL?.trim();
+if (nodeEnv === 'production' && !configuredDatabaseUrl) {
+  throw new Error('DATABASE_URL must be explicitly configured in production.');
+}
+if (nodeEnv === 'production' && allowDemoSeed) {
+  throw new Error('ALLOW_DEMO_SEED cannot be enabled in production.');
+}
+
 const parseYears = (name, value, fallback) => {
   const years = Number(value ?? fallback);
   if (!Number.isSafeInteger(years) || years < 1 || years > 100) {
@@ -46,11 +60,11 @@ if (discoveryMetricsDeleteAfterYears <= discoveryMetricsArchiveAfterYears) {
 }
 
 export const runtimeConfig = Object.freeze({
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   port: parsePort(process.env.PORT || '4001'),
-  databaseUrl: process.env.DATABASE_URL || 'postgresql://simbiz_dev:local-change-me@127.0.0.1:5432/simbiz_dev',
+  databaseUrl: configuredDatabaseUrl || 'postgresql://simbiz_dev:local-change-me@127.0.0.1:5432/simbiz_dev',
   pgPoolMax: parsePort(process.env.PG_POOL_MAX || '10'),
-  allowDemoSeed: parseBoolean(process.env.ALLOW_DEMO_SEED),
+  allowDemoSeed,
   discoveryMetricsRetention: {
     archiveAfterYears: discoveryMetricsArchiveAfterYears,
     deleteAfterYears: discoveryMetricsDeleteAfterYears,

@@ -10,6 +10,7 @@ const API_ERROR_MESSAGES = Object.freeze({
   STORE_NOT_FOUND: 'This store is no longer available.',
   CATEGORY_NOT_FOUND: 'This category is no longer available.',
   SERVICE_UNAVAILABLE: 'The catalogue service is temporarily unavailable.',
+  INTERNAL_SERVER_ERROR: 'An unexpected error occurred.',
 });
 
 export function getApiErrorMessage(language, errorCode) {

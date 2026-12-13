@@ -23,10 +23,14 @@ The runner reads `backend/db/migrations/*.sql` in lexical order and records appl
 | `0007_filterable_category_attributes.sql` | Marks approved scalar category attributes as filterable; array fields remain excluded from exact-match filtering | Implemented seed/schema metadata for discovery filters |
 | `0008_discovery_daily_metrics.sql` | Anonymous daily discovery/no-result counters bucketed by canonical category; configurable archive/delete lifecycle defaults to 2/7 years | Implemented persistence foundation; downstream dashboards remain open |
 | `0009_category_hierarchy.sql` | Adds parent-category self-reference, active-child index, self-parent check, and cycle prevention | Supports category/subcategory browse without inventing taxonomy labels |
+| `0010_product_detail_metrics.sql` | Adds category/day product-detail request count to privacy-minimized discovery metrics | Aggregate product views; does not retain product ID or visitor identity |
+| `0011_store_detail_metrics.sql` | Adds all-category daily public store-detail request count | Aggregate store views; does not retain store slug or visitor identity |
+| `0012_discovery_metric_bucket_constraint.sql` | Restricts metric bucket labels to `all`, `other`, or lowercase canonical slugs | Prevents non-canonical/high-risk values reaching analytics rows |
 
 ## Execution rules
 
 - Run `npm run db:migrate` with the target `DATABASE_URL` before starting application traffic.
+- A PostgreSQL session-level advisory lock serializes concurrent migration runners targeting the same database; the lock is released after success or failure, and a connection with lock-release failure is discarded.
 - Each migration runs in its own database transaction. A failure rolls back that migration and leaves its filename unapplied.
 - Re-running the command skips filenames already recorded in `schema_migrations`.
 - Review foreign keys, indexes, constraints, seed compatibility, and deployment sequencing before adding a migration.

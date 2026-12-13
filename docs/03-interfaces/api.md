@@ -11,9 +11,9 @@
 
 This document defines the REST API contracts for the Local Goods Discovery & Vendor Commerce Platform. The API follows RESTful principles with JSON request/response bodies, standard HTTP status codes, and OAuth 2.0 / JWT-based authentication.
 
-> **Current implementation note (2026-12-11):** The running pilot exposes anonymous catalogue and health operations through the same-origin `/api/v1` gateway, with `/api` retained as a backward-compatible alias for the existing frontend. Implemented responses include an `X-Request-Id` response header; a valid caller-supplied value is preserved, otherwise the gateway generates a safe correlation ID. Planned authentication, write, social, and integration routes remain undocumented as implemented until their tasks and decisions are complete.
+> **Current implementation note (2026-12-11):** The running pilot exposes anonymous catalogue and health operations through the same-origin `/api/v1` gateway, with `/api` retained as a backward-compatible alias for the existing frontend. Implemented responses include an `X-Request-Id` response header; a caller-supplied UUID v4 is preserved, otherwise the gateway generates a UUID v4 correlation ID. Planned authentication, write, social, and integration routes remain undocumented as implemented until their tasks and decisions are complete.
 
-`GET /api/v1/categories/{slug}` returns active category metadata, its active parent (if any), and active direct subcategories; the database supports recursive category hierarchy while product managers have not supplied additional taxonomy labels. The implemented gateway separates `GET /api/v1/live` process liveness from `GET /api/v1/health` database readiness. A live process may respond successfully while the database is unavailable; readiness is the deployment signal for serving catalogue traffic. Implemented JSON errors use `{ error: { code, message, request_id? } }`; the response header always carries a request ID. Malformed JSON returns `400 INVALID_JSON`, oversized bodies return `413 REQUEST_TOO_LARGE`, unsupported body encoding returns `415 UNSUPPORTED_MEDIA_TYPE`, and unexpected service failures return a generic `503 SERVICE_UNAVAILABLE`. Messages never include parser/database exception details.
+`GET /api/v1/categories/{slug}` returns active category metadata, its active parent (if any), and active direct subcategories; the database supports recursive category hierarchy while product managers have not supplied additional taxonomy labels. The implemented gateway separates `GET /api/v1/live` process liveness from `GET /api/v1/health` database readiness. A live process may respond successfully while the database is unavailable; readiness is the deployment signal for serving catalogue traffic. Implemented JSON errors use `{ error: { code, message, request_id? } }`; the response header always carries a request ID. API responses set `Cache-Control: no-store`; the service worker also bypasses API responses. Malformed JSON returns `400 INVALID_JSON`, oversized bodies return `413 REQUEST_TOO_LARGE`, unsupported body encoding returns `415 UNSUPPORTED_MEDIA_TYPE`, transient database/network failures return generic `503 SERVICE_UNAVAILABLE`, while unexpected application exceptions return generic `500 INTERNAL_SERVER_ERROR`. Messages never include parser/database exception details.
 
 ### 1.1 API Design Principles
 
@@ -52,7 +52,7 @@ This document defines the REST API contracts for the Local Goods Discovery & Ven
 | `Content-Type` | Yes (write) | `application/json` |
 | `Accept` | Yes | `application/json` |
 | `Accept-Language` | Optional | `en`, `fr` (ODP-0001) |
-| `X-Request-ID` | Optional | Client-generated UUID for tracing |
+| `X-Request-ID` | Optional | Client-generated UUID v4 for correlation; other values are replaced by the gateway |
 | `If-None-Match` | Optional | ETag for conditional requests |
 | `X-PWA-Version` | Optional | PWA client version for analytics |
 

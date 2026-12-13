@@ -28,6 +28,25 @@ const stopDiscoveryMetricsRetentionJob = startDiscoveryMetricsRetentionJob({ cat
 let shutdownStarted = false;
 const shutdownTimeoutMs = 10_000;
 
+server.on('error', (error) => {
+  console.error(JSON.stringify({ event: 'http_server_error', ...safeErrorFields(error) }));
+  if (shutdownStarted) return;
+  shutdownStarted = true;
+  clearInterval(metricsFlushTimer);
+  flushRequestMetrics();
+  server.closeAllConnections?.();
+  server.close(() => {
+    void (async () => {
+      await stopDiscoveryMetricsRetentionJob();
+      await pool.end();
+      process.exitCode = 1;
+    })().catch((cleanupError) => {
+      console.error(JSON.stringify({ event: 'server_error_cleanup_failed', ...safeErrorFields(cleanupError) }));
+      process.exitCode = 1;
+    });
+  });
+});
+
 async function shutdown(signal) {
   if (shutdownStarted) {
     console.warn(JSON.stringify({ event: 'shutdown_already_in_progress', signal }));

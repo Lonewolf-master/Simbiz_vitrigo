@@ -11,12 +11,14 @@
 
 This document defines the vendor onboarding and verification capability for the Local Goods Discovery & Vendor Commerce Platform. It covers the vendor registration flow, verification tiers, status lifecycle, and governance.
 
+> **Draft / decision boundary:** `DEC-0007` is confirmed: business verification and training certification are distinct and independent. This draft previously conflated them in statuses, transitions, benefits, and metrics; those examples are corrected below where applicable. Any remaining numeric targets, evidence requirements, SLAs, verification tiers, and benefits are proposals only and must not be implemented without the relevant stakeholder/legal approval.
+
 ### 1.1 Scope
 
 | In Scope | Out of Scope |
 |----------|--------------|
 | Vendor onboarding flow (individual & business) | Legal entity registration beyond business verification |
-| Business verification (status: verified, certified) | Tax registration or licensing (per local law) |
+| Business verification status lifecycle (separate from training certification) | Tax registration or licensing (per local law) |
 | Vendor profile management | Product catalog creation (separate workflow) |
 | Verification document collection | Payment processing setup (outside scope) |
 | Verification status lifecycle | Storefront design customization |
@@ -65,7 +67,7 @@ flowchart TD
     H --> I[Human Review (if AI flagged)]
     I --> J{Verification Outcome}
     
-    J -->|Approved| K[Set vendor.status = verified / certified]
+    J -->|Approved| K[Update business verification status only]
     J -->|Rejected| L[Notify Applicant, Re-open Application]
     J -->|Deferred| M[Request Additional Docs, Restart from G]
     
@@ -89,45 +91,34 @@ flowchart TD
 
 ---
 
-## 3. Verification Tiers & Status Lifecycle
+## 3. Business Verification and Independent Training Status
 
-### 3.1 Verification Statuses
+### 3.1 Business Verification Status
 
-| Status | Code | Description | Privileges | Duration |
-|--------|------|-------------|------------|----------|
-| **Unverified** | `unverified` | Initial state, no docs submitted | No product publish | Until docs submitted |
-| **Business Verified** | `verified` | Business docs validated | Publish products, no boost | 12 months (renewable) |
-| **Certified** | `certified` | Verified + training/compliance | +15% feed boost, featured eligibility | 12 months (renewable) |
-| **Suspended** | `suspended` | Verification failed or ToS violation | No product publish, removed from feeds | Until resolved |
-| **Banned** | `banned` | Repeated violations, fraud | Permanent removal | Permanent |
+| Status concept | Description |
+|--------|-------------|
+| **Unverified** | No approved business verification result is recorded. |
+| **Business Verified** | The approved business/identity evidence has passed the designated review. |
 
-### 3.2 Status Transition Diagram
+Exact evidence, transition states, expiry, privileges, appeals, and renewal policy remain subject to legal/product decisions. Suspension or account enforcement is a separate moderation/account state; do not encode it as a training-certification status.
+
+### 3.2 Independent Training Certification
+
+Training completion is tracked as a distinct status dimension under confirmed `DEC-0007`. It does not require business verification and does not confer a verified-business badge. Course content, assessment, status values, expiry, benefits, and eligibility remain subject to the approved education requirements and open decisions.
+
+### 3.3 Verification Flow
 
 ```mermaid
 flowchart TD
-    A[unverified] -->|Submit docs| B[verified]
-    B -->|Complete training| C[certified]
-    B -->|Violation| D[suspended]
-    C -->|Violation| D[suspended]
-    D -->|Appeal/Pay fine| B[verified]
-    D -->|Resolved| A[unverified]
-    B -->|12m renewal expired| A[unverified (re-verify)]
-    C -->|12m renewal expired| B[verified (re-verify)]
-    
-    style A fill:#f8d7da,stroke:#dc3545
-    style B fill:#d4edda,stroke:#28a745
-    style C fill:#cfe2f3,stroke:#17a2b8
-    style D fill:#fff3cd,stroke:#ffc107
-    style E fill:#f8d7da,stroke:#dc3545
+    A[Onboarding application] --> B[Evidence collection]
+    B --> C[Authorized review]
+    C --> D{Business verification outcome}
+    D -->|Approved| E[Record business verification status]
+    D -->|Not approved or more evidence needed| F[Record outcome under approved policy]
+    E -. independent track .-> G[Training certification may be pursued separately]
 ```
 
-### 3.3 Verification Criteria
-
-| Tier | Criteria | Automation | Human Review |
-|------|----------|------------|--------------|
-| **verified** | - Government ID valid + not expired<br>- Proof of address (if business)<br>- No fraud flag | AI document validation | Random 10% + all flagged |
-| **certified** | - verified tier completed<br>- Platform training completion (2-3 hrs)<br>- Product quality compliance (photos, descriptions)<br>- No prohibited category goods | Training tracking system | All certified applicants |
-| **suspended** | - Prohibited goods discovered<br>- IP violation confirmed<br>- Fraud reported <br>- ToS violation | Auto-flag on detection | Human review required |
+The flow intentionally does not define unapproved evidence types, service-level targets, status transitions, automated screening, appeals, or commercial privileges.
 
 ---
 
@@ -139,10 +130,9 @@ flowchart TD
 {
   "vendor_id": "ven_abc123",
   "user_id": "usr_abc123",
-  "status": "verified", // unverified / verified / certified / suspended / banned
-  "verification_status": "verified", // business_verification status
-  "certification_status": null, // null / completed / expired
-  "certification_completed_at": null,
+  "business_verification_status": "verified", // illustrative business verification status only
+  "training_certification_status": null, // independent illustrative training status
+  "training_certification_completed_at": null,
   "business_name": "Mama Afrique Fashion",
   "legal_name": "Mama Afrique Enterprises Ltd",
   "trade_name": "Mama Afrique Fashion",
@@ -152,9 +142,9 @@ flowchart TD
   "category": "Fashion",
   "subcategory": "Women's Clothing",
   "verified_at": "2025-01-10T10:30:00Z",
-  "certified_at": "2025-03-15T14:00:00Z",
-  "certification_expires_at": "2026-03-15T14:00:00Z",
-  "verification_method": "document_screening",
+  "training_certified_at": "2025-03-15T14:00:00Z",
+  "training_certification_expires_at": "2026-03-15T14:00:00Z",
+  "business_verification_method": "document_screening",
   "verification_documents": [
     { "doc_type": "government_id", "status": "verified", "uploaded_at": "2025-01-10T09:00:00Z" },
     { "doc_type": "business_registration", "status": "verified", "uploaded_at": "2025-01-10T09:15:00Z" },
@@ -165,7 +155,7 @@ flowchart TD
   "product_count": 34,
   "average_rating": 4.7,
   "response_time": "2 hours", // avg inquiry response
-  "status": "active",
+  "account_or_moderation_status": "active", // distinct from both verification dimensions
   "created_at": "2025-01-10T08:00:00Z",
   "updated_at": "2025-01-15T12:00:00Z",
   "is_featured": false,
@@ -229,7 +219,7 @@ flowchart TD
 | **Prohibited goods detected** | Auto-reject product, suspend vendor if repeat | < 24 hours |
 | **IP complaint received** | Remove product, flag vendor | < 48 hours |
 | **Legal request (police, court)** | Honor request, notify vendor | < 5 business days |
-| **Certification expiry** | Downgrade to verified, notify | 30 days before expiry |
+| **Training certification expiry** | Update training-certification status only; do not alter business-verification status | Timing and notification policy require approval |
 | **Suspension resolution** | Reinstate if grounds removed | < 24 hours |
 
 ---
@@ -275,7 +265,7 @@ flowchart TD
 | Metric | Definition | Target |
 |--------|------------|--------|
 | **Verification Rate** | Vendors verified / total onboarding | > 80% |
-| **Certified Ratio** | Certified / verified vendors | > 30% |
+| **Certified Ratio** | Proposed training-certification adoption metric | Definition, denominator, target, and use require approval |
 | **Suspension Rate** | Suspended / total vendors | < 5% |
 | **Profile Completeness** | Avg completeness score | > 80 |
 | **Re-instatement Rate** | Suspended vendors re-instated | < 20% |

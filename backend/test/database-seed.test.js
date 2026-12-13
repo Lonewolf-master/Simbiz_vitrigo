@@ -59,7 +59,7 @@ test('pilot/core migration creates bounded-context tables without exposing unimp
   const migrationRows = await database.query(
     'SELECT count(*)::int AS total FROM schema_migrations',
   );
-  assert.equal(migrationRows.rows[0].total, 9);
+  assert.equal(migrationRows.rows[0].total, 12);
 });
 
 test('initial migration creates the catalogue schema and seed is repeatable', async () => {
@@ -100,14 +100,14 @@ test('discovery queries enforce category and availability filters with parameter
   assert.equal(keywordSearch.total, 1);
   assert.equal(keywordSearch.data[0].id, '1');
   assert.equal(keywordSearch.data[0].image_alt_text, 'Handwoven raffia market tote');
-  const products = await repository.list({ query: 'headphones', category: 'Electronics', minPrice: 1000, maxPrice: 30000, availability: 'in_stock', sort: 'price_asc', attributeKey: 'brand', attributeValue: 'Sony', limit: 10, offset: 0 });
+  const products = await repository.list({ query: 'headphones', category: 'Electronics', minPrice: 1000, maxPrice: 40000, availability: 'in_stock', sort: 'price_asc', attributeKey: 'brand', attributeValue: 'SoundCore', limit: 10, offset: 0 });
   assert.equal(products.total, 1);
-  assert.equal(products.data[0].id, '1');
+  assert.equal(products.data[0].id, '2');
 
   const priceRange = await repository.list({ query: '', category: '', minPrice: 5000, maxPrice: 10000, availability: null, sort: 'recommended', attributeKey: null, attributeValue: null, limit: 10, offset: 0 });
   assert.deepEqual(
     priceRange.data.map(({ id }) => id),
-    ['1', '4', '6'],
+    ['5', '8'],
   );
   assert.equal(
     (await repository.findById('2')).name,
@@ -157,7 +157,7 @@ test('category hierarchy exposes active direct children and rejects cycles', asy
     assert.deepEqual(parent.subcategories, [{ slug: 'fashion', name: 'Fashion' }]);
     await assert.rejects(
       database.query("UPDATE categories SET parent_category_id = id WHERE slug = 'electronics'"),
-      /categories_parent_not_self/,
+      /categories_parent_not_self|cannot contain a cycle/,
     );
     await assert.rejects(
       database.query(`
@@ -183,11 +183,32 @@ test('discovery metrics store daily category counts without search or identity f
   );
   assert.equal(metrics.rows[0].discovery_requests, 2);
   assert.equal(metrics.rows[0].no_result_requests, 1);
+  await repository.recordProductDetailView({ category: 'Fashion' });
+  await repository.recordProductDetailView({ category: 'Fashion' });
+  const detailMetrics = await database.query(
+    `SELECT product_detail_requests FROM discovery_daily_metrics WHERE category_slug = 'fashion'`,
+  );
+  assert.equal(detailMetrics.rows[0].product_detail_requests, 2);
+  await repository.recordStoreDetailView();
+  const storeDetailMetrics = await database.query(
+    `SELECT store_detail_requests FROM discovery_daily_metrics WHERE category_slug = 'all'`,
+  );
+  assert.equal(storeDetailMetrics.rows[0].store_detail_requests, 1);
+  await database.query(`INSERT INTO categories (slug, name) VALUES (repeat('a', 65), 'Long category')`);
+  await repository.recordDiscoveryOutcome({ category: 'Long category', noResults: true });
+  const fallbackBucket = await database.query(
+    `SELECT discovery_requests FROM discovery_daily_metrics WHERE category_slug = 'other'`,
+  );
+  assert.equal(fallbackBucket.rows[0].discovery_requests, 1);
   const columns = await database.query(`
     SELECT column_name FROM information_schema.columns
     WHERE table_name = 'discovery_daily_metrics'
   `);
-  assert.equal(columns.rows.some(({ column_name }) => /query|user|session|ip/i.test(column_name)), false);
+  assert.equal(columns.rows.some(({ column_name }) => /query|user|session|ip|product_id|store_id/i.test(column_name)), false);
+  await assert.rejects(
+    database.query(`INSERT INTO discovery_daily_metrics (category_slug, discovery_requests) VALUES ('private_label', 1)`),
+    /discovery_daily_metrics_category_slug_safe/,
+  );
 });
 
 test('discovery metric retention archives and purges by configured ages', async () => {

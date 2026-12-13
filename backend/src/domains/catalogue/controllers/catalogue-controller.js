@@ -77,6 +77,17 @@ function parseProductListQuery(queryParams) {
   };
 }
 
+function recordCatalogueMetric(catalogueModel, method, attributes, req, event) {
+  if (typeof catalogueModel[method] !== 'function') return;
+  Promise.resolve()
+    .then(() => catalogueModel[method](attributes))
+    .catch((error) => console.warn(JSON.stringify({
+      event,
+      request_id: req.requestId,
+      ...safeErrorFields(error),
+    })));
+}
+
 function parseStoreListQuery(queryParams) {
   const rawQuery = queryParams.q ?? '';
   const rawPage = queryParams.page ?? '1';
@@ -143,15 +154,13 @@ export function createCatalogueController(catalogueModel) {
           limit,
           offset: (page - 1) * limit,
         });
-        if (typeof catalogueModel.recordDiscoveryOutcome === 'function') {
-          Promise.resolve()
-            .then(() => catalogueModel.recordDiscoveryOutcome({ category, noResults: result.total === 0 }))
-            .catch((error) => console.warn(JSON.stringify({
-              event: 'discovery_metric_write_failed',
-              request_id: req.requestId,
-              ...safeErrorFields(error),
-            })));
-        }
+        recordCatalogueMetric(
+          catalogueModel,
+          'recordDiscoveryOutcome',
+          { category, noResults: result.total === 0 },
+          req,
+          'discovery_metric_write_failed',
+        );
         return res.json(productListView({ result, page, limit }));
       } catch (error) {
         return next(error);
@@ -166,6 +175,13 @@ export function createCatalogueController(catalogueModel) {
             .status(404)
             .json(errorView('PRODUCT_NOT_FOUND', 'Product not found.', req.requestId));
         }
+        recordCatalogueMetric(
+          catalogueModel,
+          'recordProductDetailView',
+          { category: product.category },
+          req,
+          'product_detail_metric_write_failed',
+        );
         return res.json(productDetailView(product));
       } catch (error) {
         return next(error);
@@ -190,6 +206,13 @@ export function createCatalogueController(catalogueModel) {
         if (!store) {
           return res.status(404).json(errorView('STORE_NOT_FOUND', 'Store not found.', req.requestId));
         }
+        recordCatalogueMetric(
+          catalogueModel,
+          'recordStoreDetailView',
+          {},
+          req,
+          'store_detail_metric_write_failed',
+        );
         return res.json(storeDetailView(store));
       } catch (error) {
         return next(error);

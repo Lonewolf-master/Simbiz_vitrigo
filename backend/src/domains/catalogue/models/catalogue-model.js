@@ -32,6 +32,22 @@ const toVariant = (row) => ({
   currency: row.currency,
 });
 
+async function resolveMetricCategorySlug(database, category) {
+  if (!category || category.toLowerCase() === 'all goods') return 'all';
+  const categoryResult = await database.query(
+    `SELECT slug FROM categories
+      WHERE lower(name) = lower($1) OR lower(slug) = lower($1)
+      LIMIT 1`,
+    [category],
+  );
+  const candidateSlug = categoryResult.rows[0]?.slug;
+  return typeof candidateSlug === 'string'
+    && candidateSlug.length <= 64
+    && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(candidateSlug)
+    ? candidateSlug
+    : 'other';
+}
+
 export function createCatalogueModel(database = pool, retention = runtimeConfig.discoveryMetricsRetention) {
   return {
     async health() {
@@ -96,16 +112,7 @@ export function createCatalogueModel(database = pool, retention = runtimeConfig.
     }, 
 
     async recordDiscoveryOutcome({ category, noResults }) {
-      let categorySlug = 'all';
-      if (category && category.toLowerCase() !== 'all goods') {
-        const categoryResult = await database.query(
-          `SELECT slug FROM categories
-            WHERE lower(name) = lower($1) OR lower(slug) = lower($1)
-            LIMIT 1`,
-          [category],
-        );
-        categorySlug = categoryResult.rows[0]?.slug ?? 'other';
-      }
+      const categorySlug = await resolveMetricCategorySlug(database, category);
       await database.query(
         `INSERT INTO discovery_daily_metrics (category_slug, discovery_requests, no_result_requests)
          VALUES ($1, 1, $2)
@@ -113,6 +120,26 @@ export function createCatalogueModel(database = pool, retention = runtimeConfig.
          DO UPDATE SET discovery_requests = discovery_daily_metrics.discovery_requests + 1,
                        no_result_requests = discovery_daily_metrics.no_result_requests + EXCLUDED.no_result_requests`,
         [categorySlug, noResults ? 1 : 0],
+      );
+    },
+
+    async recordProductDetailView({ category }) {
+      const categorySlug = await resolveMetricCategorySlug(database, category);
+      await database.query(
+        `INSERT INTO discovery_daily_metrics (category_slug, product_detail_requests)
+         VALUES ($1, 1)
+         ON CONFLICT (metric_day, category_slug)
+         DO UPDATE SET product_detail_requests = discovery_daily_metrics.product_detail_requests + 1`,
+        [categorySlug],
+      );
+    },
+
+    async recordStoreDetailView() {
+      await database.query(
+        `INSERT INTO discovery_daily_metrics (category_slug, store_detail_requests)
+         VALUES ('all', 1)
+         ON CONFLICT (metric_day, category_slug)
+         DO UPDATE SET store_detail_requests = discovery_daily_metrics.store_detail_requests + 1`,
       );
     },
 

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { catalogueModel } from './domains/catalogue/models/catalogue-model.js';
 import { createGatewayRouter } from './gateway/router.js';
 import { safeErrorFields } from './observability/safe-error.js';
-import { createRequestMetrics } from './observability/request-metrics.js';
+import { createRequestMetrics, normalizeRequestMethod } from './observability/request-metrics.js';
 
 export function createApp(catalogueModelInstance = catalogueModel) {
   const app = express();
@@ -13,12 +13,13 @@ export function createApp(catalogueModelInstance = catalogueModel) {
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Referrer-Policy', 'no-referrer');
     next();
   });
   app.use((req, res, next) => {
     const requestedId = req.get('x-request-id')?.trim();
-    const requestId = requestedId && /^[A-Za-z0-9._:-]{1,100}$/.test(requestedId)
+    const requestId = requestedId && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedId)
       ? requestedId
       : randomUUID();
     req.requestId = requestId;
@@ -30,11 +31,12 @@ export function createApp(catalogueModelInstance = catalogueModel) {
     res.on('finish', () => {
       const durationMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
       const route = req.route?.path ? `${req.baseUrl}${req.route.path}` : 'unmatched';
-      requestMetrics.record({ method: req.method, route, status: res.statusCode, durationMs });
+      const method = normalizeRequestMethod(req.method);
+      requestMetrics.record({ method, route, status: res.statusCode, durationMs });
       console.log(JSON.stringify({
         event: 'http_request',
         request_id: req.requestId,
-        method: req.method,
+        method,
         route,
         status: res.statusCode,
         duration_ms: Math.round(durationMs * 100) / 100,
@@ -54,11 +56,20 @@ export function createApp(catalogueModelInstance = catalogueModel) {
       'encoding.unsupported': { status: 415, code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Request body encoding is not supported.' },
       'charset.unsupported': { status: 415, code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Request body encoding is not supported.' },
     };
-    const publicError = parserErrors[error?.type] ?? {
-      status: 503,
-      code: 'SERVICE_UNAVAILABLE',
-      message: 'The catalogue service is temporarily unavailable.',
-    };
+    const databaseCode = typeof error?.code === 'string' ? error.code : '';
+    const isTransientDatabaseFailure = /^08/.test(databaseCode)
+      || ['ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', '57P01', '57P03', '53300'].includes(databaseCode);
+    const publicError = parserErrors[error?.type] ?? (isTransientDatabaseFailure
+      ? {
+        status: 503,
+        code: 'SERVICE_UNAVAILABLE',
+        message: 'The catalogue service is temporarily unavailable.',
+      }
+      : {
+        status: 500,
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'An unexpected error occurred.',
+      });
     console.error(JSON.stringify({
       event: 'api_error',
       request_id: req.requestId,

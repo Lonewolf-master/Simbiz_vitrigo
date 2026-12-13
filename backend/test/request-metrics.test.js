@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequestMetrics } from '../src/observability/request-metrics.js';
+import { createRequestMetrics, normalizeRequestMethod } from '../src/observability/request-metrics.js';
+
+test('request methods are bounded before they reach structured logs or metric labels', () => {
+  assert.equal(normalizeRequestMethod('GET'), 'GET');
+  assert.equal(normalizeRequestMethod('UNRECOGNIZED-USER-VALUE'), 'OTHER');
+  assert.equal(normalizeRequestMethod(undefined), 'OTHER');
+});
 
 test('request metrics aggregate bounded route templates and duration/error totals', () => {
   const metrics = createRequestMetrics();

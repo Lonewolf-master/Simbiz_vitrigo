@@ -32,21 +32,21 @@ This document defines the authorization and permissions model for the Local Good
 |------|-------------|----------------|-----------------|
 | **customer** | Authenticated customer browsing and engaging | — | - Browse products and stores<br>- Follow stores and like products<br>- Save products<br>- Submit product/store reviews (if verified)<br>- Send WhatsApp inquiries<br>- View public vendor profiles |
 | **vendor** | Store owner with full store management | customer | - Manage store profile (name, description, logo, location, hours)<br>- Add, edit, publish, unpublish products<br>- View product analytics (views, clicks, inquiries)<br>- Receive and respond to WhatsApp inquiries<br>- Access vendor dashboard<br>- Generate AI marketing content (if enabled)<br>- Report sales from WhatsApp conversations |
-| **verified_vendor** | Vendor with "Verified Business" status | vendor | All vendor permissions +<br>- Display "Verified Business" badge<br>- Potential trust signal advantages<br>- May access verification-specific features |
-| **certified_vendor** | Vendor who completed education/certification | verified_vendor | All verified_vendor permissions +<br>- Display "Certified Vendor" badge<br>- Access vendor education course completion records<br>- May receive priority in search/ranking (configurable via feature flag)<br>- Eligible for premium features post-pilot |
+| **verified_vendor** | Vendor with approved "Verified Business" status | vendor | Vendor permissions +<br>- Display the approved "Verified Business" status<br>- Access verification-specific features only when separately approved |
+| **certified_vendor** | Vendor with an approved training certification | vendor | Vendor permissions +<br>- Display the approved training-certification status<br>- Access own vendor education completion records<br>- Any ranking or premium benefits require separate approval |
 | **admin** | Platform administrator | — | All vendor/verified_vendor/certified_vendor permissions +<br>- User management (suspend, unsuspend, delete)<br>- Store moderation (suspend, archive)<br>- Product moderation (approve, reject, remove)<br>- Vendor verification and certification<br>- Analytics access (aggregated platform data)<br>- Feature flag management<br>- System configuration<br>- Audit log access<br>- WhatsApp Business API approval<br>- Media management across all vendors |
 
-### 2.2 Role Hierarchy
+### 2.2 Role and status relationships
 
-```
+```text
 customer
-    ↑
-verified_vendor (requires BR-0023 approval)
-    ↑
-certified_vendor (requires BR-0024 completion)
+   ↑
+vendor (onboarding capability)
+   ├── business verification status (independent)
+   └── training certification status (independent)
 ```
 
-**Note**: `vendor` role is the base role unlocked after onboarding completes. `verified_vendor` requires business verification per FR-0016/FR-0081. `certified_vendor` requires education certification per FR-0015/FR-0044/FR-0082/FR-0083.
+Business verification and training certification are separate status dimensions under confirmed `DEC-0007`; neither implies nor requires the other. Do not model `certified_vendor` as inheriting from `verified_vendor`, combine the two into one lifecycle, or display one as evidence for the other. Specific role assignment, eligibility, and benefits remain subject to the relevant requirements and open decisions. The vendor capability is added to the user's single identity; it is not a second account.
 
 ---
 

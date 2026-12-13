@@ -18,4 +18,6 @@ test('unknown error types and unsafe codes are reduced to safe generic metadata'
     code: 'secret-customer-value',
     message: 'private data',
   }), { error_type: 'Error' });
+  assert.deepEqual(safeErrorFields({ name: 'Error', code: 'ECUSTOMER_PRIVATE_DETAIL' }), { error_type: 'Error' });
+  assert.deepEqual(safeErrorFields({ name: 'Error', code: 'EADDRINUSE' }), { error_type: 'Error', error_code: 'EADDRINUSE' });
 });
